@@ -75,6 +75,21 @@ then
         chown slurm:slurm /etc/slurm/slurm.conf
         chmod 644 /etc/slurm/slurm.conf
     fi
+    # qpu-aware-scheduling: Slurm 26.11 HRES files (only baked into 26.11.x images).
+    # slurmctld reads resources.yaml and qrmi_config.json as SlurmUser; the
+    # hres/lua script must be owned by root and writable only by root.
+    for f in resources.yaml qrmi_config.json; do
+        if [ -f "/etc/slurm.baked/$f" ]; then
+            cp "/etc/slurm.baked/$f" "/etc/slurm/$f"
+            chown root:slurm "/etc/slurm/$f"
+            chmod 640 "/etc/slurm/$f"
+        fi
+    done
+    if [ -f /etc/slurm.baked/qrmi_hres.lua ]; then
+        cp /etc/slurm.baked/qrmi_hres.lua /etc/slurm/qrmi_hres.lua
+        chown root:root /etc/slurm/qrmi_hres.lua
+        chmod 644 /etc/slurm/qrmi_hres.lua
+    fi
 
     if [ "$SSH_ENABLE" = "true" ]
     then

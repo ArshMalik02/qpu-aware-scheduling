@@ -1,0 +1,54 @@
+# resources.yaml: Hierarchical Resources (HRES) for Slurm 26.11. SIMULATED QPUs.
+#
+# One HRES resource per simulated QPU, each with one layer on its node, as in
+# qpu-aware-scheduling's GRES map (qpu0 -> c1, qpu1 -> c2). The hres/lua plugin
+# is qrmi_hres.lua (qrmi-community/slurm-hres-plugins), unmodified; the qrmi Lua
+# module it loads is our stand-in (/usr/share/lua/5.4/qrmi.lua) that reads the
+# simulated feed. Request with: sbatch --resources=qpu0:1 ...
+#
+# user_credentials is off: no per-user API keys exist for a simulated QPU.
+---
+- resource: qpu0
+  mode: MODE_1
+  disable_hres: false
+  plugin:
+    type: hres/lua
+    config:
+      - name: path
+        value: /etc/slurm/qrmi_hres.lua
+      - name: qrmi_config
+        value: /etc/slurm/qrmi_config.json
+      - name: user_credentials
+        value: "off"
+      - name: status_max_age
+        value: "60"
+    maintenance_cycle: 10
+    maintenance_timeout: 10
+  layers:
+    - layer_name: qpu0_c1
+      nodes:
+        - "c1"
+      count: 1
+      disable_layer: false
+- resource: qpu1
+  mode: MODE_1
+  disable_hres: false
+  plugin:
+    type: hres/lua
+    config:
+      - name: path
+        value: /etc/slurm/qrmi_hres.lua
+      - name: qrmi_config
+        value: /etc/slurm/qrmi_config.json
+      - name: user_credentials
+        value: "off"
+      - name: status_max_age
+        value: "60"
+    maintenance_cycle: 10
+    maintenance_timeout: 10
+  layers:
+    - layer_name: qpu1_c2
+      nodes:
+        - "c2"
+      count: 1
+      disable_layer: false

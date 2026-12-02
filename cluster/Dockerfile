@@ -357,6 +357,27 @@ RUN set -ex \
 # qpu:0 record from DEVLOG 2026-10-26). slurmctld re-syncs from this copy on start.
 RUN mkdir -p /etc/slurm.baked && cp /etc/slurm/slurm.conf /etc/slurm.baked/slurm.conf
 
+# qpu-aware-scheduling: Slurm 26.11 HRES (Hierarchical Resources) with the vendor
+# hres/lua plugin qrmi_hres.lua and our stand-in for its qrmi Lua module, which
+# reads the simulated feed. Installed only for 26.11.x builds; other versions
+# (the 26.05.2 default) get nothing from this step. See config/26.11/hres/SOURCE.md.
+COPY config/26.11/hres/ /tmp/hres/
+RUN set -ex \
+    && MAJOR_MINOR=$(echo ${SLURM_VERSION} | cut -d. -f1,2) \
+    && if [ "${MAJOR_MINOR}" = "26.11" ]; then \
+         install -o root -g root -m 0644 /tmp/hres/qrmi_hres.lua /etc/slurm/qrmi_hres.lua \
+         && install -o root -g slurm -m 0640 /tmp/hres/resources.yaml /etc/slurm/resources.yaml \
+         && install -o root -g slurm -m 0640 /tmp/hres/qrmi_config.json /etc/slurm/qrmi_config.json \
+         && install -D -o root -g root -m 0644 /tmp/hres/qrmi.lua /usr/share/lua/5.4/qrmi.lua \
+         && mkdir -p -m 0700 /var/spool/slurmctld/hres_qrmi \
+         && chown -R slurm:slurm /var/spool/slurmctld \
+         && cp -a /etc/slurm/qrmi_hres.lua /etc/slurm/resources.yaml /etc/slurm/qrmi_config.json /etc/slurm.baked/ \
+         && echo "HRES files installed for ${MAJOR_MINOR}"; \
+       else \
+         echo "No HRES files for ${MAJOR_MINOR}"; \
+       fi \
+    && rm -rf /tmp/hres
+
 # qpu-aware-scheduling: bake Qiskit + Aer (simulated QPU jobs in ../jobs/) into the image.
 # --only-binary makes a missing wheel fail the build instead of silently compiling Aer.
 # constraints-jobs.txt pins every transitive dependency (from pip freeze).

@@ -1,0 +1,20 @@
+{
+  "resources": [
+    {
+      "name": "qpu0",
+      "type": "qpu-aware-feed",
+      "environment": {
+        "QPU_FEED_URL": "http://feed:8787",
+        "QPU_FEED_QPU": "qpu0"
+      }
+    },
+    {
+      "name": "qpu1",
+      "type": "qpu-aware-feed",
+      "environment": {
+        "QPU_FEED_URL": "http://feed:8787",
+        "QPU_FEED_QPU": "qpu1"
+      }
+    }
+  ]
+}

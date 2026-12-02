@@ -195,6 +195,33 @@ class ForecastErrorTests(unittest.TestCase):
             self.assertEqual(st["next_recal"]["start"], r["published_start"])
 
 
+class OverrideTests(unittest.TestCase):
+    """Test-only status override (PUT /qpus/<id>/override), used by the HRES smoke test."""
+
+    cfg = f.FeedConfig(seed=42)
+    t = f.FeedConfig.epoch + timedelta(minutes=30)  # seed 42: online then
+
+    def test_no_override_is_unchanged(self):
+        self.assertEqual(f.qpu_state(self.cfg, "qpu0", self.t), f.qpu_state(self.cfg, "qpu0", self.t, None))
+        self.assertNotIn("status_override", f.qpu_state(self.cfg, "qpu0", self.t))
+
+    def test_paused_override(self):
+        base = f.qpu_state(self.cfg, "qpu0", self.t)
+        self.assertEqual(base["status"], "online")
+        s = f.qpu_state(self.cfg, "qpu0", self.t, {"status": "paused", "status_reason": "smoke test"})
+        self.assertEqual((s["status"], s["status_reason"], s["healthy"]), ("paused", "smoke test", True))
+        self.assertEqual(s["capacity"]["available_slots"], 0)
+        self.assertTrue(s["status_override"])
+        # everything else is the model's
+        self.assertEqual(s["next_recal"], base["next_recal"])
+        self.assertEqual(s["metrics"], base["metrics"])
+
+    def test_offline_override_is_unhealthy(self):
+        s = f.qpu_state(self.cfg, "qpu1", self.t, {"status": "offline", "status_reason": ""})
+        self.assertEqual((s["status"], s["healthy"]), ("offline", False))
+        self.assertIn("forced by override", s["status_reason"])
+
+
 class HttpTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -219,6 +246,32 @@ class HttpTests(unittest.TestCase):
         p = "/qpus/qpu0/state?at=2026-11-03T10:00:00Z"
         self.assertEqual(self.get(p), self.get(p))
         self.assertEqual(self.get(p)["updated_at"], "2026-11-03T10:00:00Z")
+
+    def send(self, method, path, body=None):
+        data = json.dumps(body).encode() if body is not None else None
+        req = urllib.request.Request(self.base + path, data=data, method=method)
+        with urllib.request.urlopen(req) as r:
+            return json.load(r)
+
+    def test_override_put_get_delete(self):
+        p = "/qpus/qpu1/state?at=2026-11-01T00:30:00Z"
+        before = self.get(p)
+        self.assertNotIn("status_override", before)
+        r = self.send("PUT", "/qpus/qpu1/override", {"status": "paused", "status_reason": "smoke"})
+        self.assertEqual(r["override"], {"status": "paused", "status_reason": "smoke"})
+        s = self.get(p)
+        self.assertEqual((s["status"], s["status_reason"], s["status_override"]), ("paused", "smoke", True))
+        self.assertEqual(self.get("/qpus/qpu1/override")["override"]["status"], "paused")
+        self.assertEqual(self.get("/qpus/qpu0/state?at=2026-11-01T00:30:00Z")["status"], before["status"])  # other QPU untouched
+        self.send("DELETE", "/qpus/qpu1/override")
+        self.assertEqual(self.get(p), before)
+
+    def test_override_rejects_bad_status_and_unknown_qpu(self):
+        for path, body, code in (("/qpus/qpu0/override", {"status": "broken"}, 400),
+                                 ("/qpus/nope/override", {"status": "paused"}, 404)):
+            with self.assertRaises(urllib.error.HTTPError) as e:
+                self.send("PUT", path, body)
+            self.assertEqual(e.exception.code, code)
 
     def test_404(self):
         with self.assertRaises(urllib.error.HTTPError) as e:
