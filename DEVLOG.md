@@ -1,3 +1,79 @@
+## 2026-12-02: Slurm 26.11.0 + the vendor HRES plugin, driven by the feed (simulated)
+
+**Goal:** a separate Slurm 26.11.0 cluster where the vendor HRES plugin holds a QPU job while our feed marks that QPU down. This is a smoke test, not results. Everything is **simulated**: the QPUs are the feed's, and no QRMI backend or real QPU is involved. The 26.05.2 default is unchanged. Setup: `cluster/README.md`, section "Slurm 26.11 + HRES".
+
+**Versions and sources:**
+- **Slurm 26.11.0:** release tarball `slurm-26.11.0.tar.bz2` from download.schedmd.com, sha256 `24673268f18ef653a2869d491bbb25c7d883c7ea796933706e745aa883aab033`. It builds the `hres_lua.so` plugin, linked against Lua 5.4 (`lua-5.4.4-4.el9`).
+- **Default cluster:** Slurm 26.05.2, as before.
+- **MariaDB 12.3.4:** image `mariadb:12`, digest `sha256:627879448e58…`. 26.11 needs MariaDB ≥ 10.2.7, so the version didn't need a bump. A setting did (below).
+- **HRES plugin:**
+  - `qrmi_hres.lua` isn't in the QRMI repo: `qiskit-community/qrmi` (`3c65a4d`) and `qiskit-community/spank-plugins` (`c5ec9e8`) have no HRES file on any branch.
+  - It's in `qrmi-community/slurm-hres-plugins`, at `containers/qrmi_hres.lua`: repo HEAD `72acb1d`; the file last changed in `4786a00` ("Use job.end_time and job.user_name from Slurm 26.11 HRES callbacks"). Vendored **unmodified** in `cluster/config/26.11/hres/` (sha256 `ed5df5d0…`, Apache-2.0).
+- **Version the plugin targets:**
+  - Its README says "Slurm 26-11-0-1 or later (HRES with hres/lua), QRMI 0.26.4 or later, Lua 5.4", and its `containers/.env` builds Slurm from git tag `slurm-26-11-0-1`. That is 26.11.0 GA; it does **not** pin 26.11.0rc2.
+  - Its install docs also say "Slurm master (26.11)".
+  - Tested here on the 26.11.0 GA tarball.
+
+**Separate cluster:**
+- **Fresh state:** `cluster/.env.26.11` sets `SLURM_VERSION=26.11.0` and compose project `qpu2611`. So 26.11 gets its own image tag and fresh volumes (`qpu2611_*`); slurmdbd 26.11 started on an empty database and created its tables. The 26.05.2 volumes (`qpu_*`) are never touched.
+- **One cluster at a time:** container names are fixed.
+- **What the image adds:** the Dockerfile installs the HRES files only for 26.11.x builds. The 26.05.2 build logs "No HRES files for 26.05".
+
+**Shim:**
+- **What it replaces:** the plugin reaches a backend only through `require("qrmi")`, normally a C binding over the Rust `libqrmi`.
+- **What it is:** `qrmi.lua`, a pure-Lua module with the same name, installed at `/usr/share/lua/5.4/qrmi.lua`. It implements only the calls the plugin makes: `load_config`/`resource_def`, `new_from_config`, `status`, `acquire`, `release`, `detach` and `free`.
+- **How it reads state:**
+  - `status()` reads `GET http://feed:8787/qpus/<id>/state`, which already has QRMI's `ResourceStatus` fields.
+  - Resource definitions are QRMI-format `qrmi_config.json` entries of type `qpu-aware-feed`.
+  - HTTP and JSON go through `python3 -I`, since Lua has neither.
+- **Tokens:** `acquire()` returns a label, because there's nothing to reserve.
+- **No QRMI build:** no Rust build is needed.
+- **Feed override:** the feed gained a test-only `PUT`/`DELETE /qpus/<id>/override`, to mark a QPU down on demand. Without an override, its output is byte-identical to before (34,560 states checked against `main`).
+
+**Smoke test** (`cluster/hres_smoke.sh`, log `results/hres/smoke_26.11.0.log`; wall-clock UTC, final run 2026-12-02):
+
+| Time | Event |
+|---|---|
+| 23:47:42 | qpu0 online. Job 1 `--resources=qpu0:1` submitted, RUNNING on c1 at once; COMPLETED 23:47:58 |
+| 23:47:59 | feed override: qpu0 `paused` |
+| 23:48:02 | plugin: `qpu0 layer qpu0_c1: paused (recalibration (smoke test, simulated)) -> disable_layer=true`; `scontrol show license qpu0` shows `DisableLayer=true` |
+| 23:48:02–03 | job 2 `--resources=qpu0:1` submitted; job 3 classical `-w c1` submitted |
+| 23:48:05 | job 3 (classical, c1) RUNNING; COMPLETED 23:48:10 |
+| 23:48:28 | job 2 still `PENDING`, `Reason=HRESDisabled` |
+| 23:48:28 | override cleared |
+| 23:48:41 | plugin: `online (calibrated (simulated)) -> disable_layer=false` |
+| 23:48:57 | job 2 RUNNING on c1 (`LicensesAlloc=qpu0(qpu0_c1*1):1`); COMPLETED 23:49:07 |
+
+- **Three runs:** two earlier runs (23:11 and 23:12) gave the same sequence.
+- **Restart delay:** a pending job started 1–2 s after the layer was re-enabled in those runs, and 16 s in the final run.
+
+**What broke, or needed changing:**
+1. **Dynamic nodes are fatal with HRES.**
+   - slurmctld exited at start: `fatal: _foreach_license_set_hres: HRES=qpu0 layer=qpu0_c1 can't set node_bitmap for nodes=c1`. Layers are resolved when slurmctld starts, before dynamic (`slurmd -Z`) nodes register.
+   - Fix: the 26.11 `slurm.conf` declares `NodeName=c1`/`c2` with `NodeAddr=qpu2611-cpu-worker-N`. The worker entrypoint starts `slurmd -N c<N>` when its name is in `slurm.conf`; 26.05.2 has no `NodeName` lines and still registers dynamically.
+   - Side effect: slurmctld logs `_set_node_addrs: failure on qpu2611-cpu-worker-N` at start, because the workers don't exist until slurmctld is healthy. It recovered once they started.
+2. **`innodb_snapshot_isolation`.**
+   - slurmdbd 26.11.0 logged: `error: innodb_snapshot_isolation is enabled, which is not supported by Slurm and will cause slurmdbd to fatal when a write conflicts with a concurrent transaction. Set innodb_snapshot_isolation=OFF.` MariaDB 12.3.4 reported it as 1.
+   - The mysql service now takes `MARIADB_INNODB_SNAPSHOT_ISOLATION`: default `ON` (MariaDB's own default, so 26.05.2 is unchanged), `OFF` in `.env.26.11`. After that, slurmdbd logged `innodb_snapshot_isolation: 0` and no error. slurmdbd 26.05.2 doesn't log this check.
+3. **No `scontrol show hres` in 26.11.0** ("invalid entity:hres for keyword:show"). HRES resources and layers show in `scontrol show license`.
+4. **YAML booleans.** slurmctld logs debug-level warnings that `disable_hres`/`disable_layer: false` were read as strings. The plugin's own `resources.yaml.example` writes them the same way, and they had no visible effect.
+5. **Job IDs restart.** After the 26.11 containers were recreated, job IDs restarted at 1, because `StateSaveLocation` isn't on a volume, while the accounting database kept the earlier jobs. `sacct -j 1,2,3` shows the latest of each; `--duplicates` shows both.
+6. **Build environment (this machine only, no repo change).**
+   - Docker builds failed in `dnf` with `SSL certificate problem: self-signed certificate in certificate chain`: outbound TLS from build containers is re-signed by an egress gateway CA. Pulls from Docker Hub hit `429 Too Many Requests`.
+   - Workaround: pull `rockylinux/rockylinux:9`, `golang:1.26-bookworm` and `mariadb:12` from `mirror.gcr.io` (same digests), then add the gateway CA to the two build bases as local-only images under the upstream tags.
+   - The repo's Dockerfile is unchanged by this.
+7. **Not set up:** the plugin's `TaskProlog` (QRMI variables for jobs) and per-user credentials (`user_credentials: off`).
+
+**The 26.05.2 default, after these changes** (same machine, unchanged commands):
+- `cluster/verify_qpu.sh`: PASS.
+- `jobs/verify_aer.sh`: PASS.
+- `policy/repro_rehold.sh`: PASS.
+- `policy/repro_badconstraints.sh`: PASS.
+- `make baseline-reactive SEED=1`: PASS, all four checks. Its output went to a scratch dir, not `results/`.
+- Unit tests: feed 27, workload 6, policy 25, OK.
+
+**Not done:** running the policies or a sweep on 26.11, and comparing HRES with the reactive loop. This entry only shows the plugin holding and releasing a job on the feed's state.
+
 ## 2026-11-23: Forecast error at N = 120, seeds 1–5, + fresh N = 0 control (simulated)
 
 **Setup:**

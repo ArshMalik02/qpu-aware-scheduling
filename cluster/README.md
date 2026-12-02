@@ -114,6 +114,7 @@ Without an override the feed's output is unchanged.
 - **Static nodes.** HRES resolves each layer's node list when slurmctld starts, before dynamic (`slurmd -Z`) nodes have registered. With dynamic nodes, slurmctld exits with `fatal: _foreach_license_set_hres: HRES=qpu0 layer=qpu0_c1 can't set node_bitmap for nodes=c1`.
   - So the 26.11 `slurm.conf` declares `NodeName=c1`/`c2`, each with `NodeAddr=qpu2611-cpu-worker-N`.
   - The worker entrypoint starts `slurmd -N c<N>` without `-Z` when `slurm.conf` declares its name. The 26.05.2 config has no `NodeName` lines, so it registers dynamically as before.
+- **MariaDB setting.** slurmdbd 26.11.0 logs an error while MariaDB's `innodb_snapshot_isolation` is ON (the MariaDB 12 default), so `.env.26.11` sets it OFF through `MARIADB_INNODB_SNAPSHOT_ISOLATION`. The default cluster keeps ON, as before.
 - **No TaskProlog.** The plugin's TaskProlog exports QRMI environment variables into jobs, which these simulated jobs don't need, so it isn't installed.
 - **Builds the same way.** Slurm is built from the `slurm-26.11.0.tar.bz2` release by this Dockerfile (the plugin's own cluster uses git tag `slurm-26-11-0-1`, the same release).
 

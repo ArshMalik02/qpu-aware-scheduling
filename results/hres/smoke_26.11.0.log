@@ -1,19 +1,21 @@
 
-[2026-12-02T23:12:47Z] == Versions
-[2026-12-02T23:12:47Z] $ ctl scontrol --version
+[2026-12-02T23:47:41Z] == Versions
+[2026-12-02T23:47:41Z] $ ctl scontrol --version
     slurm 26.11.0
-[2026-12-02T23:12:47Z] $ ctl sinfo -N -o %N %T %G
+[2026-12-02T23:47:42Z] $ ctl sinfo -N -o %N %T %G
     NODELIST STATE GRES
     c1 idle qpu:1
     c2 idle qpu:1
-[2026-12-02T23:12:47Z] $ docker exec mysql mariadb --version
+[2026-12-02T23:47:42Z] $ docker exec mysql mariadb --version
     mariadb from 12.3.4-MariaDB, client 15.2 for debian-linux-gnu (x86_64) using  EditLine wrapper
 
-[2026-12-02T23:12:47Z] == HRES plugin loaded (slurmctld.log)
-[2026-12-02T23:12:47Z] $ ctl grep -E hres_qrmi: qpu[01]: QRMI resource /var/log/slurm/slurmctld.log
+[2026-12-02T23:47:42Z] == HRES plugin loaded (slurmctld.log)
+[2026-12-02T23:47:42Z] $ ctl grep -E hres_qrmi: qpu[01]: QRMI resource /var/log/slurm/slurmctld.log
     [2026-12-02T23:10:21.900] lua: hres_qrmi: qpu1: QRMI resource qpu1 type=qpu-aware-feed release=deferred user_credentials=off user_keys= required=
     [2026-12-02T23:10:21.926] lua: hres_qrmi: qpu0: QRMI resource qpu0 type=qpu-aware-feed release=deferred user_credentials=off user_keys= required=
-[2026-12-02T23:12:47Z] $ ctl scontrol show license
+    [2026-12-02T23:46:57.033] lua: hres_qrmi: qpu1: QRMI resource qpu1 type=qpu-aware-feed release=deferred user_credentials=off user_keys= required=
+    [2026-12-02T23:46:57.061] lua: hres_qrmi: qpu0: QRMI resource qpu0 type=qpu-aware-feed release=deferred user_credentials=off user_keys= required=
+[2026-12-02T23:47:42Z] $ ctl scontrol show license
     LicenseName=qpu0
         Total=1 Used=0 Free=1 Reserved=0 Remote=no
         LayerName=qpu0_c1 Nodes=c1 Mode=1 DisableHRES=false DisableLayer=false ConfTotal=1 BaseUsage=0
@@ -23,108 +25,114 @@
         LayerName=qpu1_c2 Nodes=c2 Mode=1 DisableHRES=false DisableLayer=false ConfTotal=1 BaseUsage=0
         Base=(null)
 
-[2026-12-02T23:12:47Z] == Step 1: qpu0 up
-[2026-12-02T23:12:47Z] $ qstate
-    {'status': 'online', 'status_reason': 'calibrated (simulated)', 'healthy': True, 'status_override': None, 'updated_at': '2026-11-01T00:02:31Z'}
-[2026-12-02T23:12:47Z]    ok: plugin status cache: qpu0 online
-[2026-12-02T23:12:47Z]    cache: time=1796253165 status=online healthy=true busy=false available=1 max=1 reason=online (calibrated (simulated)) 
-[2026-12-02T23:12:47Z]    submitted job A=4 (--resources=qpu0:1)
-[2026-12-02T23:12:48Z]    ok: job A running
-[2026-12-02T23:12:48Z] $ ctl squeue -o %.6i %.10j %.10T %.20r %.6N %.30e
+[2026-12-02T23:47:42Z] == Step 1: qpu0 up
+[2026-12-02T23:47:42Z] $ qstate
+    {'status': 'online', 'status_reason': 'calibrated (simulated)', 'healthy': True, 'status_override': None, 'updated_at': '2026-11-01T00:00:56Z'}
+[2026-12-02T23:47:42Z]    ok: plugin status cache: qpu0 online
+[2026-12-02T23:47:42Z]    cache: time=1796255256 status=online healthy=true busy=false available=1 max=1 reason=online (calibrated (simulated)) 
+[2026-12-02T23:47:42Z]    submitted job A=1 (--resources=qpu0:1)
+[2026-12-02T23:47:43Z]    ok: job A running
+[2026-12-02T23:47:43Z] $ ctl squeue -o %.6i %.10j %.10T %.20r %.6N %.30e
      JOBID       NAME      STATE               REASON NODELIST                       END_TIME
-         4    hres-up    RUNNING                 None     c1                           NONE
-[2026-12-02T23:12:48Z] $ scontrol show job 4 (selected fields)
-    JobId=4
+         1    hres-up    RUNNING                 None     c1                           NONE
+[2026-12-02T23:47:43Z] $ scontrol show job 1 (selected fields)
+    JobId=1
     JobName=hres-up
     JobState=RUNNING
     Reason=None
-    SubmitTime=2026-12-02T23:12:47
-    StartTime=2026-12-02T23:12:47
+    SubmitTime=2026-12-02T23:47:42
+    StartTime=2026-12-02T23:47:42
     EndTime=Unknown
     NodeList=c1
     Licenses=qpu0:1
     LicensesAlloc=qpu0(qpu0_c1*1):1
-[2026-12-02T23:13:04Z]    ok: job A finished
+[2026-12-02T23:47:59Z]    ok: job A finished
 
-[2026-12-02T23:13:04Z] == Step 2: mark qpu0 down via the feed (override: paused)
-[2026-12-02T23:13:04Z] $ PUT http://feed:8787/qpus/qpu0/override
+[2026-12-02T23:47:59Z] == Step 2: mark qpu0 down via the feed (override: paused)
+[2026-12-02T23:47:59Z] $ PUT http://feed:8787/qpus/qpu0/override
     {'qpu': 'qpu0', 'override': {'status': 'paused', 'status_reason': 'recalibration (smoke test, simulated)'}, 'simulated': True}
-[2026-12-02T23:13:04Z] $ qstate
-    {'status': 'paused', 'status_reason': 'recalibration (smoke test, simulated)', 'healthy': True, 'status_override': True, 'updated_at': '2026-11-01T00:02:48Z'}
-[2026-12-02T23:13:11Z]    ok: plugin status cache: qpu0 paused
-[2026-12-02T23:13:11Z]    cache: time=1796253191 status=paused healthy=true busy=false available=0 max=1 reason=paused (recalibration (smoke test, simulated)) 
-[2026-12-02T23:13:12Z]    ok: layer qpu0_c1 DisableLayer=true
-[2026-12-02T23:13:12Z] $ ctl scontrol show license qpu0
+[2026-12-02T23:47:59Z] $ qstate
+    {'status': 'paused', 'status_reason': 'recalibration (smoke test, simulated)', 'healthy': True, 'status_override': True, 'updated_at': '2026-11-01T00:01:13Z'}
+[2026-12-02T23:48:02Z]    ok: plugin status cache: qpu0 paused
+[2026-12-02T23:48:02Z]    cache: time=1796255282 status=paused healthy=true busy=false available=0 max=1 reason=paused (recalibration (smoke test, simulated)) 
+[2026-12-02T23:48:02Z]    ok: layer qpu0_c1 DisableLayer=true
+[2026-12-02T23:48:02Z] $ ctl scontrol show license qpu0
     LicenseName=qpu0
         Total=1 Used=0 Free=1 Reserved=0 Remote=no
         LayerName=qpu0_c1 Nodes=c1 Mode=1 DisableHRES=false DisableLayer=true ConfTotal=1 BaseUsage=0
         Base=(null)
-[2026-12-02T23:13:12Z]    submitted job B=5 (--resources=qpu0:1)
-[2026-12-02T23:13:12Z]    submitted job C=6 (classical, -w c1, no --resources)
-[2026-12-02T23:13:37Z] $ ctl squeue -o %.6i %.10j %.10T %.20r %.6N %.30e
+[2026-12-02T23:48:02Z]    submitted job B=2 (--resources=qpu0:1)
+[2026-12-02T23:48:03Z]    submitted job C=3 (classical, -w c1, no --resources)
+[2026-12-02T23:48:28Z] $ ctl squeue -o %.6i %.10j %.10T %.20r %.6N %.30e
      JOBID       NAME      STATE               REASON NODELIST                       END_TIME
-         5  hres-down    PENDING         HRESDisabled                                  NONE
-[2026-12-02T23:13:37Z] $ scontrol show job 5 (selected fields)
-    JobId=5
+         2  hres-down    PENDING         HRESDisabled                                  NONE
+[2026-12-02T23:48:28Z] $ scontrol show job 2 (selected fields)
+    JobId=2
     JobName=hres-down
     JobState=PENDING
     Reason=HRESDisabled
-    SubmitTime=2026-12-02T23:13:12
-    StartTime=2026-12-02T23:13:37
+    SubmitTime=2026-12-02T23:48:02
+    StartTime=2026-12-02T23:48:28
     EndTime=Unknown
     NodeList=
     Licenses=qpu0:1
     LicensesAlloc=(null)
-[2026-12-02T23:13:37Z]    job B: PENDING|HRESDisabled
-[2026-12-02T23:13:37Z]    ok: classical job C finished
-[2026-12-02T23:13:37Z] $ ctl grep -E hres_qrmi: qpu0 /var/log/slurm/slurmctld.log
-    [2026-12-02T23:10:21.926] lua: hres_qrmi: qpu0: QRMI resource qpu0 type=qpu-aware-feed release=deferred user_credentials=off user_keys= required=
-    [2026-12-02T23:11:40.224] lua: hres_qrmi: qpu0 layer qpu0_c1: paused (recalibration (smoke test, simulated)) -> disable_layer=true
-    [2026-12-02T23:12:19.218] lua: hres_qrmi: qpu0 layer qpu0_c1: online (calibrated (simulated)) -> disable_layer=false
-    [2026-12-02T23:13:11.230] lua: hres_qrmi: qpu0 layer qpu0_c1: paused (recalibration (smoke test, simulated)) -> disable_layer=true
-
-[2026-12-02T23:13:37Z] == Step 3: mark qpu0 up (override cleared)
-[2026-12-02T23:13:37Z] $ DELETE http://feed:8787/qpus/qpu0/override
-    {'qpu': 'qpu0', 'override': None, 'simulated': True}
-[2026-12-02T23:13:37Z] $ qstate
-    {'status': 'online', 'status_reason': 'calibrated (simulated)', 'healthy': True, 'status_override': None, 'updated_at': '2026-11-01T00:03:21Z'}
-[2026-12-02T23:13:50Z]    ok: plugin status cache: qpu0 online
-[2026-12-02T23:13:50Z]    ok: layer qpu0_c1 DisableLayer=false
-[2026-12-02T23:13:50Z] $ ctl scontrol show license qpu0
-    LicenseName=qpu0
-        Total=1 Used=0 Free=1 Reserved=0 Remote=no
-        LayerName=qpu0_c1 Nodes=c1 Mode=1 DisableHRES=false DisableLayer=false ConfTotal=1 BaseUsage=0
-        Base=(null)
-[2026-12-02T23:13:52Z]    ok: job B started
-[2026-12-02T23:13:52Z] $ ctl squeue -o %.6i %.10j %.10T %.20r %.6N %.30e
-     JOBID       NAME      STATE               REASON NODELIST                       END_TIME
-         5  hres-down    RUNNING                 None     c1            2027-12-02T23:13:51
-[2026-12-02T23:13:52Z] $ scontrol show job 5 (selected fields)
-    JobId=5
-    JobName=hres-down
-    JobState=RUNNING
-    Reason=None
-    SubmitTime=2026-12-02T23:13:12
-    StartTime=2026-12-02T23:13:51
-    EndTime=2027-12-02T23:13:51
-    NodeList=c1
-    Licenses=qpu0:1
-    LicensesAlloc=qpu0(qpu0_c1*1):1
-[2026-12-02T23:14:03Z]    ok: job B finished
-
-[2026-12-02T23:14:03Z] == sacct
-[2026-12-02T23:14:06Z] $ ctl sacct -X -P -j 4,5,6 -o JobID,JobName,State,ExitCode,Submit,Start,End,NodeList
-    JobID|JobName|State|ExitCode|Submit|Start|End|NodeList
-    4|hres-up|COMPLETED|0:0|2026-12-02T23:12:47|2026-12-02T23:12:47|2026-12-02T23:13:03|c1
-    5|hres-down|COMPLETED|0:0|2026-12-02T23:13:12|2026-12-02T23:13:51|2026-12-02T23:14:02|c1
-    6|classical|COMPLETED|0:0|2026-12-02T23:13:12|2026-12-02T23:13:12|2026-12-02T23:13:18|c1
-[2026-12-02T23:14:06Z] $ ctl grep -E hres_qrmi: qpu0 /var/log/slurm/slurmctld.log
+[2026-12-02T23:48:28Z]    job B: PENDING|HRESDisabled
+[2026-12-02T23:48:28Z]    ok: classical job C finished
+[2026-12-02T23:48:28Z] $ ctl grep -E hres_qrmi: qpu0 /var/log/slurm/slurmctld.log
     [2026-12-02T23:10:21.926] lua: hres_qrmi: qpu0: QRMI resource qpu0 type=qpu-aware-feed release=deferred user_credentials=off user_keys= required=
     [2026-12-02T23:11:40.224] lua: hres_qrmi: qpu0 layer qpu0_c1: paused (recalibration (smoke test, simulated)) -> disable_layer=true
     [2026-12-02T23:12:19.218] lua: hres_qrmi: qpu0 layer qpu0_c1: online (calibrated (simulated)) -> disable_layer=false
     [2026-12-02T23:13:11.230] lua: hres_qrmi: qpu0 layer qpu0_c1: paused (recalibration (smoke test, simulated)) -> disable_layer=true
     [2026-12-02T23:13:50.216] lua: hres_qrmi: qpu0 layer qpu0_c1: online (calibrated (simulated)) -> disable_layer=false
+    [2026-12-02T23:46:57.061] lua: hres_qrmi: qpu0: QRMI resource qpu0 type=qpu-aware-feed release=deferred user_credentials=off user_keys= required=
+    [2026-12-02T23:48:02.257] lua: hres_qrmi: qpu0 layer qpu0_c1: paused (recalibration (smoke test, simulated)) -> disable_layer=true
 
-[2026-12-02T23:14:06Z] == Result
+[2026-12-02T23:48:28Z] == Step 3: mark qpu0 up (override cleared)
+[2026-12-02T23:48:28Z] $ DELETE http://feed:8787/qpus/qpu0/override
+    {'qpu': 'qpu0', 'override': None, 'simulated': True}
+[2026-12-02T23:48:28Z] $ qstate
+    {'status': 'online', 'status_reason': 'calibrated (simulated)', 'healthy': True, 'status_override': None, 'updated_at': '2026-11-01T00:01:42Z'}
+[2026-12-02T23:48:41Z]    ok: plugin status cache: qpu0 online
+[2026-12-02T23:48:41Z]    ok: layer qpu0_c1 DisableLayer=false
+[2026-12-02T23:48:41Z] $ ctl scontrol show license qpu0
+    LicenseName=qpu0
+        Total=1 Used=0 Free=1 Reserved=0 Remote=no
+        LayerName=qpu0_c1 Nodes=c1 Mode=1 DisableHRES=false DisableLayer=false ConfTotal=1 BaseUsage=0
+        Base=(null)
+[2026-12-02T23:48:57Z]    ok: job B started
+[2026-12-02T23:48:57Z] $ ctl squeue -o %.6i %.10j %.10T %.20r %.6N %.30e
+     JOBID       NAME      STATE               REASON NODELIST                       END_TIME
+         2  hres-down    RUNNING                 None     c1                           NONE
+[2026-12-02T23:48:57Z] $ scontrol show job 2 (selected fields)
+    JobId=2
+    JobName=hres-down
+    JobState=RUNNING
+    Reason=None
+    SubmitTime=2026-12-02T23:48:02
+    StartTime=2026-12-02T23:48:57
+    EndTime=Unknown
+    NodeList=c1
+    Licenses=qpu0:1
+    LicensesAlloc=qpu0(qpu0_c1*1):1
+[2026-12-02T23:49:07Z]    ok: job B finished
+
+[2026-12-02T23:49:07Z] == sacct
+[2026-12-02T23:49:10Z] $ ctl sacct -X -P -j 1,2,3 -o JobID,JobName,State,ExitCode,Submit,Start,End,NodeList
+    JobID|JobName|State|ExitCode|Submit|Start|End|NodeList
+    1|hres-up|COMPLETED|0:0|2026-12-02T23:47:42|2026-12-02T23:47:42|2026-12-02T23:47:58|c1
+    2|hres-down|COMPLETED|0:0|2026-12-02T23:48:02|2026-12-02T23:48:57|2026-12-02T23:49:07|c1
+    3|classical|COMPLETED|0:0|2026-12-02T23:48:03|2026-12-02T23:48:05|2026-12-02T23:48:10|c1
+[2026-12-02T23:49:10Z] $ ctl grep -E hres_qrmi: qpu0 /var/log/slurm/slurmctld.log
+    [2026-12-02T23:10:21.926] lua: hres_qrmi: qpu0: QRMI resource qpu0 type=qpu-aware-feed release=deferred user_credentials=off user_keys= required=
+    [2026-12-02T23:11:40.224] lua: hres_qrmi: qpu0 layer qpu0_c1: paused (recalibration (smoke test, simulated)) -> disable_layer=true
+    [2026-12-02T23:12:19.218] lua: hres_qrmi: qpu0 layer qpu0_c1: online (calibrated (simulated)) -> disable_layer=false
+    [2026-12-02T23:13:11.230] lua: hres_qrmi: qpu0 layer qpu0_c1: paused (recalibration (smoke test, simulated)) -> disable_layer=true
+    [2026-12-02T23:13:50.216] lua: hres_qrmi: qpu0 layer qpu0_c1: online (calibrated (simulated)) -> disable_layer=false
+    [2026-12-02T23:46:57.061] lua: hres_qrmi: qpu0: QRMI resource qpu0 type=qpu-aware-feed release=deferred user_credentials=off user_keys= required=
+    [2026-12-02T23:48:02.257] lua: hres_qrmi: qpu0 layer qpu0_c1: paused (recalibration (smoke test, simulated)) -> disable_layer=true
+    [2026-12-02T23:48:41.250] lua: hres_qrmi: qpu0 layer qpu0_c1: online (calibrated (simulated)) -> disable_layer=false
+
+[2026-12-02T23:49:10Z] == Result
     A (qpu0 up): COMPLETED   B (submitted while qpu0 down): COMPLETED   C (classical): COMPLETED
     all three COMPLETED (simulated)
