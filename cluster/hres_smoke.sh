@@ -47,8 +47,8 @@ run ctl scontrol --version
 run ctl sinfo -N -o "%N %T %G"
 run docker exec mysql mariadb --version
 say "HRES plugin loaded (slurmctld.log)"
-run ctl grep -E "hres_qrmi: qpu[01]: QRMI resource|hres" /var/log/slurm/slurmctld.log --max-count=6
-run ctl scontrol show hres
+run ctl grep -E "hres_qrmi: qpu[01]: QRMI resource" /var/log/slurm/slurmctld.log
+run ctl scontrol show license   # HRES resources and layers (26.11.0 has no 'show hres')
 
 say "Step 1: qpu0 up"
 feed DELETE >/dev/null 2>&1 || true
@@ -68,7 +68,8 @@ feed PUT '{"status": "paused", "status_reason": "recalibration (smoke test, simu
 run qstate
 wait_for 40 "plugin status cache: qpu0 paused" cache_status paused
 echo "[$(ts)]    cache: $(cache)"
-sleep 3
+wait_for 30 "layer qpu0_c1 DisableLayer=true" bash -c "docker exec slurmctld scontrol show license qpu0 | grep -q 'DisableLayer=true'"
+run ctl scontrol show license qpu0
 B=$(ctl sbatch --parsable -J hres-down --resources=qpu0:1 -o /dev/null --wrap "hostname; sleep 10")
 echo "[$(ts)]    submitted job B=$B (--resources=qpu0:1)"
 C=$(ctl sbatch --parsable -J classical -w c1 -o /dev/null --wrap "hostname; sleep 5")
@@ -85,6 +86,8 @@ echo "[$(ts)] \$ DELETE http://feed:8787/qpus/qpu0/override"
 feed DELETE | sed 's/^/    /'
 run qstate
 wait_for 40 "plugin status cache: qpu0 online" cache_status online
+wait_for 30 "layer qpu0_c1 DisableLayer=false" bash -c "docker exec slurmctld scontrol show license qpu0 | grep -q 'DisableLayer=false'"
+run ctl scontrol show license qpu0
 wait_for 90 "job B started" bash -c "docker exec slurmctld squeue -h -j $B -o %T | grep -q RUNNING || [ -z \"\$(docker exec slurmctld squeue -h -j $B)\" ]"
 run ctl squeue -o "%.6i %.10j %.10T %.20r %.6N %.30e"
 show_job "$B"

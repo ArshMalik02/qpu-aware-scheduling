@@ -186,6 +186,14 @@ then
     NODE_NAME="c${REPLICA}"
     hostname "${NODE_NAME}"
 
+    # qpu-aware-scheduling: Slurm 26.11 + HRES needs static nodes (see
+    # config/26.11/slurm.conf). If slurm.conf declares NodeName lines, start as that
+    # static node; otherwise (the 26.05.2 default) register dynamically as before.
+    if grep -qE "^NodeName=${NODE_NAME}[[:space:]]" /etc/slurm/slurm.conf; then
+        echo "---> Static CPU worker (NodeName=${NODE_NAME} in slurm.conf), starting slurmd -N ${NODE_NAME}"
+        exec /usr/sbin/slurmd -Dvvv -N "${NODE_NAME}"
+    fi
+
     echo "---> Dynamic CPU worker registering as: ${NODE_NAME}"
     echo "---> Starting slurmd in dynamic registration mode (-Z)..."
 
