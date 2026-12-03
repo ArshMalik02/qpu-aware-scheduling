@@ -8,7 +8,7 @@
 
 **Step 0: feed recal windows reach the plugin with no override.** Yes (`results/hres/step0_recal_26.11.0.log`).
 - **The feed:** during every recal window, `/qpus/<id>/state` returns `status: "paused"` (`healthy: true`, 0 slots), which is the plugin's disable condition. So the shim needed no change, and the feed's default output is untouched.
-- **Live check:** feed seed 101 at 36×, restarted 00:26:14Z. The plugin logged each change on its next 10 s maintenance cycle after the feed's window edge:
+- **Live check:** feed seed 101 at 36×, restarted 00:26:14Z. The plugin logged each change 11–14 s after the feed's window edge at three of the four edges (13 and 11 s at the two disables, 14 s at the qpu1 re-enable), and 2 s after it at the qpu0 re-enable:
 
 | Event | Expected (wall) | Plugin |
 |---|---|---|
@@ -75,7 +75,9 @@
 | Hybrid wait p95 | 8.4 | 13.8 | 78.6 | 183.6 | 124.8 |
 | Classical wait p95 | 1.8 | 6 | 0.6 | 1.2 | 15.6 |
 | Completion p95 | 117 | 117 | 118.2 | 216.6 | 169.8 |
-| Trade vs predictive, median ratio | 4.8 (n=5) | 6.1 (n=5) | 6.5 (n=3) | – (n=0) | |
+| Trade vs predictive, median ratio | 4.8 (n=5) | 6.1 (n=5) | 6.5 (n=3; excludes seeds 2 and 4, where predictive waited less) | – (n=0) | |
+
+*hres and reservations pin each QPU job to one QPU (26.11.0 rejects qpu0:1|qpu1:1); static/reactive/predictive use either QPU, so part of their wait gap may be request type, not mechanism.*
 
 **Observations** (five seeds, simulated; not claims about real QPUs):
 - **hres vs reactive.** The vendor plugin reacting to the feed gave about the same recal overlap as our reactive loop: median 65.4 vs 62.4 feed min, and per seed within 3 feed min except seed 3 (95.4 vs 106.8).
@@ -89,11 +91,17 @@
   - Against hres: on seeds 2 and 4 predictive had *less* total QPU+hybrid wait and less overlap; on seeds 1, 3 and 5 the ratio is 11, 1.5 and 6.5.
   - Against reservations: predictive waited less on every seed (470–1305 feed min less in total). Neither had real overlap, so no ratio is defined.
   - Predictive gets the GRES (any free QPU), while reservations and hres are pinned, so this comparison also mixes in the request type.
-- **Classical wait p95 was highest under predictive** (median 15.6 vs 0.6–6). On 26.05.2 this came with backfill starts behind released QPU jobs (DEVLOG 2026-11-22); not re-checked here.
+- **Classical wait p95 was highest under predictive** (median 15.6 vs 0.6–6). This PR's runs show the same backfill pattern as on 26.05.2 (DEVLOG 2026-11-22), from `sacct.txt` Flags and `queue.log`:
+  - **Predictive seeds 1–3** (classical p95 16.8, 15.6, 16.2): 5, 5 and 4 classical jobs were started by the backfill scheduler (`SchedBackfill`), and 6, 4 and 4 classical jobs were seen pending with reason `Priority`.
+  - **Predictive seeds 4–5** (p95 1.2 and 1.8): no backfill starts and no `Priority` waits.
+  - **Static and reactive:** 0–5 classical backfill starts per seed; their highest classical p95 (14.4, seed 2) also came with backfill starts.
+  - **hres and reservations:** 1 and 0 backfill starts in total.
+  - So classical jobs that queue behind pending higher-priority QPU jobs start through backfill, and wait longer. Why predictive produces more of those waits wasn't checked further.
 - **26.11.0 vs 26.05.2, same workloads and feed** (medians, 26.11.0 → 26.05.2):
   - Recal overlap: static 102.6 → 116.4, reactive 62.4 → 67.2, predictive 0 → 0.
   - QPU-only p95: static 25.8 → 24.6, reactive 38.4 → 31.2, predictive 114 → 121.8.
   - Hybrid p95: static 8.4 → 9, reactive 13.8 → 17.4, predictive 124.8 → 130.8.
+  - Classical p95: static 1.8 → 1.8, reactive 6 → 1.8, predictive 15.6 → 10.8.
   - Jobs land on different nodes between the versions (static seed 1: `hybrid-012` ran on c1 on 26.11.0, on c2 on 26.05.2), probably because 26.11 uses static nodes and 26.05.2 dynamic ones. So different jobs run into each recal. Not checked further.
 
 **What broke during the runs:**

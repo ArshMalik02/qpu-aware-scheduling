@@ -23,6 +23,8 @@ Everything is **simulated**: QPUs are Slurm GRES counters or HRES licenses on th
 | 5 | 7 | 2 | 2 | 2 | 0 |
 | **median** | 6 | 2 | 3 | 2 | 0 |
 
+*hres and reservations pin each QPU job to one QPU (26.11.0 rejects qpu0:1|qpu1:1); static/reactive/predictive use either QPU, so part of their wait gap may be request type, not mechanism.*
+
 ## Recal overlap (feed min)
 
 | Seed | static (26.11.0) | reactive (26.11.0) | hres (26.11.0) | reservations (26.11.0) | predictive (26.11.0) |
@@ -109,4 +111,6 @@ Everything is **simulated**: QPUs are Slurm GRES counters or HRES licenses on th
 | 3 | 4.8 (151.8 / 733.2) | 6.1 (106.8 / 651.6) | 1.5 (95.4 / 141) | n/a: predictive waits less (7.2 / -1305) |
 | 4 | 2 (57 / 116.4) | 2.3 (45 / 105.6) | n/a: predictive waits less (48 / -12.6) | n/a: predictive waits less (4.2 / -517.8) |
 | 5 | 7.4 (102.6 / 763.8) | 13 (39 / 508.8) | 6.5 (40.2 / 259.8) | n/a: predictive waits less (7.2 / -470.4) |
-| **median ratio** (seeds where defined) | 4.8 (n=5) | 6.1 (n=5) | 6.5 (n=3) | – (n=0) |
+| **median ratio** (seeds where defined) | 4.8 (n=5) | 6.1 (n=5) | 6.5 (n=3; excludes seeds 2 and 4, where predictive waited less) | – (n=0) |
+
+*hres and reservations pin each QPU job to one QPU (26.11.0 rejects qpu0:1|qpu1:1); static/reactive/predictive use either QPU, so part of their wait gap may be request type, not mechanism.*

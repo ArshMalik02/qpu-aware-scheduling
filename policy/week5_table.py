@@ -52,6 +52,9 @@ def true_overlap_feed_min(d: Path) -> float:
     return round(total / 60, 1)
 
 POLICIES = ("static", "reactive", "hres", "reservations", "predictive")
+PIN_NOTE = ("*hres and reservations pin each QPU job to one QPU (26.11.0 rejects qpu0:1|qpu1:1); "
+            "static/reactive/predictive use either QPU, so part of their wait gap may be request type, "
+            "not mechanism.*")
 SEEDS = (1, 2, 3, 4, 5)
 
 
@@ -149,6 +152,7 @@ def main(argv: list[str] | None = None) -> int:
         return v + ("†" if version(dirs[p, s]) == "26.05.2" else "")
 
     rows_csv = []
+    first = True
     for label, fn in METRICS:
         out += [f"## {label}", "", "| Seed | " + " | ".join(head) + " |", "|---|" + "---|" * len(POLICIES)]
         for s in SEEDS:
@@ -159,11 +163,16 @@ def main(argv: list[str] | None = None) -> int:
                                      "slurm_version": version(dirs[p, s]), "simulated": True})
         out.append("| **median** | " + " | ".join(fmt(med([val(p, s, fn) for s in SEEDS if (p, s) in S]))
                                                     for p in POLICIES) + " |")
+        if first:  # directly under the first results table
+            out.append("")
+            out.append(PIN_NOTE)
+            first = False
         out.append("")
 
     out += ["## Trade vs predictive (ratio extra/saved; saved / extra in feed min)", "",
             "| Seed | " + " | ".join(head[:4]) + " |", "|---|" + "---|" * 4]
     ratios = {p: [] for p in POLICIES[:4]}
+    waits_less = {p: [] for p in POLICIES[:4]}
     for s in SEEDS:
         cells = []
         for p in POLICIES[:4]:
@@ -174,6 +183,7 @@ def main(argv: list[str] | None = None) -> int:
                     cells.append(f"{fmt(t['ratio'])} ({fmt(t['saved'])} / {fmt(t['extra'])})")
                     ratios[p].append(t["ratio"])
                 elif t["extra"] <= 0:
+                    waits_less[p].append(s)
                     cells.append(f"n/a: predictive waits less ({fmt(t['saved'])} / {fmt(t['extra'])})")
                 else:
                     cells.append(f"n/a: no overlap saved ({fmt(t['saved'])} / {fmt(t['extra'])})")
@@ -184,9 +194,16 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 cells.append("–")
         out.append(f"| {s} | " + " | ".join(cells) + " |")
-    out.append("| **median ratio** (seeds where defined) | " +
-               " | ".join(f"{fmt(med(ratios[p]))} (n={len(ratios[p])})" if ratios[p] else "– (n=0)"
-                          for p in POLICIES[:4]) + " |")
+    def med_cell(p):
+        if not ratios[p]:
+            return "– (n=0)"
+        ex = waits_less[p]
+        why = (f"; excludes seed{'s' if len(ex) > 1 else ''} {' and '.join(map(str, ex))}, where predictive waited less"
+               if ex else "")
+        return f"{fmt(med(ratios[p]))} (n={len(ratios[p])}{why})"
+    out.append("| **median ratio** (seeds where defined) | " + " | ".join(med_cell(p) for p in POLICIES[:4]) + " |")
+    out.append("")
+    out.append(PIN_NOTE)
     out.append("")
     missing = [f"{p}/seed{s}" for p in POLICIES for s in SEEDS if (p, s) not in S]
     if missing:
