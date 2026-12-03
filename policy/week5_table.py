@@ -133,8 +133,11 @@ def main(argv: list[str] | None = None) -> int:
            "sacct has 1 s = 0.6 feed min resolution).",
            "- p95 is the value at index int(0.95·n), so for n ≤ 20 it is the maximum (one job).",
            "- **Trade vs predictive** = (extra QPU+hybrid wait predictive adds) / (recal overlap it saves), per seed; "
-           "it compares queue-wait minutes with QPU-recal minutes and isn't a cost model. – where the baseline's "
-           "overlap is no larger than predictive's.", ""]
+           "it compares queue-wait minutes with QPU-recal minutes and isn't a cost model. It is only defined where "
+           "predictive both saves overlap and adds wait; \"n/a: predictive waits less\" means predictive's total "
+           "QPU+hybrid wait was lower than the baseline's (negative extra), so there is no trade to price. Saved "
+           "overlap uses the PR #5 metric, so for reservations it is the poll-time artifact (see the true-window "
+           "row).", ""]
 
     def val(p, s, fn):
         return true_overlap_feed_min(dirs[p, s]) if fn == "TRUE" else fn(S[p, s])
@@ -166,16 +169,24 @@ def main(argv: list[str] | None = None) -> int:
         for p in POLICIES[:4]:
             if (p, s) in S and ("predictive", s) in S:
                 t = trade(dirs["predictive", s], dirs[p, s])
-                cells.append(f"{fmt(t['ratio'])} ({fmt(t['saved'])} / {fmt(t['extra'])})")
-                if t["ratio"] is not None:
+                ok = t["saved"] > 0 and t["extra"] > 0
+                if ok:
+                    cells.append(f"{fmt(t['ratio'])} ({fmt(t['saved'])} / {fmt(t['extra'])})")
                     ratios[p].append(t["ratio"])
-                rows_csv.append({"metric": "trade_ratio_vs_predictive", "policy": p, "seed": s, "value": t["ratio"],
+                elif t["extra"] <= 0:
+                    cells.append(f"n/a: predictive waits less ({fmt(t['saved'])} / {fmt(t['extra'])})")
+                else:
+                    cells.append(f"n/a: no overlap saved ({fmt(t['saved'])} / {fmt(t['extra'])})")
+                rows_csv.append({"metric": "trade_ratio_vs_predictive", "policy": p, "seed": s,
+                                 "value": t["ratio"] if ok else None,
                                  "slurm_version": f"{version(dirs[p, s])} vs {version(dirs['predictive', s])}",
                                  "simulated": True})
             else:
                 cells.append("–")
         out.append(f"| {s} | " + " | ".join(cells) + " |")
-    out.append("| **median ratio** | " + " | ".join(fmt(med(ratios[p])) for p in POLICIES[:4]) + " |")
+    out.append("| **median ratio** (seeds where defined) | " +
+               " | ".join(f"{fmt(med(ratios[p]))} (n={len(ratios[p])})" if ratios[p] else "– (n=0)"
+                          for p in POLICIES[:4]) + " |")
     out.append("")
     missing = [f"{p}/seed{s}" for p in POLICIES for s in SEEDS if (p, s) not in S]
     if missing:
