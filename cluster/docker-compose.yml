@@ -8,6 +8,10 @@ services:
     image: mariadb:12
     hostname: mysql
     container_name: mysql
+    # qpu-aware-scheduling: slurmdbd 26.11 logs that innodb_snapshot_isolation (ON by
+    # default since MariaDB 11.8) is not supported and can make it fatal on a write
+    # conflict. .env.26.11 sets OFF; the default keeps MariaDB's own default (ON).
+    command: ["--innodb-snapshot-isolation=${MARIADB_INNODB_SNAPSHOT_ISOLATION:-ON}"]
     environment:
       MYSQL_RANDOM_ROOT_PASSWORD: "yes"
       MYSQL_DATABASE: ${MYSQL_DATABASE:-slurm_acct_db}

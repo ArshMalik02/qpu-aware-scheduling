@@ -75,6 +75,21 @@ then
         chown slurm:slurm /etc/slurm/slurm.conf
         chmod 644 /etc/slurm/slurm.conf
     fi
+    # qpu-aware-scheduling: Slurm 26.11 HRES files (only baked into 26.11.x images).
+    # slurmctld reads resources.yaml and qrmi_config.json as SlurmUser; the
+    # hres/lua script must be owned by root and writable only by root.
+    for f in resources.yaml qrmi_config.json; do
+        if [ -f "/etc/slurm.baked/$f" ]; then
+            cp "/etc/slurm.baked/$f" "/etc/slurm/$f"
+            chown root:slurm "/etc/slurm/$f"
+            chmod 640 "/etc/slurm/$f"
+        fi
+    done
+    if [ -f /etc/slurm.baked/qrmi_hres.lua ]; then
+        cp /etc/slurm.baked/qrmi_hres.lua /etc/slurm/qrmi_hres.lua
+        chown root:root /etc/slurm/qrmi_hres.lua
+        chmod 644 /etc/slurm/qrmi_hres.lua
+    fi
 
     if [ "$SSH_ENABLE" = "true" ]
     then
@@ -170,6 +185,14 @@ then
     REPLICA=$(detect_replica_number "cpu-worker")
     NODE_NAME="c${REPLICA}"
     hostname "${NODE_NAME}"
+
+    # qpu-aware-scheduling: Slurm 26.11 + HRES needs static nodes (see
+    # config/26.11/slurm.conf). If slurm.conf declares NodeName lines, start as that
+    # static node; otherwise (the 26.05.2 default) register dynamically as before.
+    if grep -qE "^NodeName=${NODE_NAME}[[:space:]]" /etc/slurm/slurm.conf; then
+        echo "---> Static CPU worker (NodeName=${NODE_NAME} in slurm.conf), starting slurmd -N ${NODE_NAME}"
+        exec /usr/sbin/slurmd -Dvvv -N "${NODE_NAME}"
+    fi
 
     echo "---> Dynamic CPU worker registering as: ${NODE_NAME}"
     echo "---> Starting slurmd in dynamic registration mode (-Z)..."

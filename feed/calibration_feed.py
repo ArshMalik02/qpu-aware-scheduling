@@ -9,6 +9,8 @@ per-QPU state:
     GET /qpus                 -> list of QPU ids plus a state snapshot for each
     GET /qpus/<id>/state      -> state for one QPU
     GET /healthz              -> {"ok": true}
+    PUT /qpus/<id>/override   -> force status (test only), body {"status", "status_reason"}
+    DELETE /qpus/<id>/override -> back to the seeded model
 
 Both /qpus endpoints accept ?at=<ISO-8601 UTC time> to read state at a fixed
 moment instead of "now", which makes queries reproducible.
@@ -213,7 +215,17 @@ def _last_recal_end(windows: list[Window], t: datetime) -> datetime | None:
     return ended[-1].end if ended else None
 
 
-def qpu_state(cfg: FeedConfig, qpu: str, t: datetime) -> dict:
+OVERRIDE_STATUSES = ("online", "paused", "offline")
+
+
+def qpu_state(cfg: FeedConfig, qpu: str, t: datetime, override: dict | None = None) -> dict:
+    """State of one QPU at simulated time t.
+
+    override (test only, set through PUT /qpus/<id>/override): {"status", "status_reason"}
+    replaces the modelled status and reason; healthy and capacity follow from it as usual,
+    and the response gains "status_override": true. Without an override the result is
+    exactly the seeded model's.
+    """
     if qpu not in qpu_ids(cfg):
         raise KeyError(qpu)
     windows = _windows_around(cfg, qpu, t)
@@ -256,6 +268,10 @@ def qpu_state(cfg: FeedConfig, qpu: str, t: datetime) -> dict:
     # AR(1) factor above). Policies that need quality should read metrics{} directly.
     drift_score = (t1_drift + readout_drift + gate_drift) / 3
 
+    if override:
+        status = override["status"]
+        reason = override.get("status_reason") or f"{status}: forced by override (simulated)"
+
     # QRMI ResourceStatus-shaped fields (what the Slurm HRES plugin consumes).
     healthy = status != "offline"
     available = cfg.slots if status == "online" else 0
@@ -287,7 +303,7 @@ def qpu_state(cfg: FeedConfig, qpu: str, t: datetime) -> dict:
         "reason": reason,
         "updated_at": _iso(t),
         "simulated": True,
-    }
+    } | ({"status_override": True} if override else {})
 
 
 def _iso(t: datetime) -> str:
@@ -312,9 +328,12 @@ class SimClock:
 
 
 _STATE_PATH = re.compile(r"^/qpus/([^/]+)/state/?$")
+_OVERRIDE_PATH = re.compile(r"^/qpus/([^/]+)/override/?$")
 
 
 def make_handler(cfg: FeedConfig, clock: SimClock):
+    overrides: dict[str, dict] = {}  # qpu id -> {"status", "status_reason"}; test only
+
     class Handler(BaseHTTPRequestHandler):
         server_version = "SimCalibrationFeed/0.1"
 
@@ -341,17 +360,45 @@ def make_handler(cfg: FeedConfig, clock: SimClock):
                 return self._send(200, {"ok": True, "simulated": True})
             if url.path in ("/qpus", "/qpus/"):
                 return self._send(200, {
-                    "qpus": [qpu_state(cfg, i, t) for i in qpu_ids(cfg)],
+                    "qpus": [qpu_state(cfg, i, t, overrides.get(i)) for i in qpu_ids(cfg)],
                     "seed": cfg.seed,
                     "simulated": True,
                 })
             m = _STATE_PATH.match(url.path)
             if m:
                 try:
-                    return self._send(200, qpu_state(cfg, m.group(1), t))
+                    return self._send(200, qpu_state(cfg, m.group(1), t, overrides.get(m.group(1))))
                 except KeyError:
                     return self._send(404, {"error": f"unknown qpu {m.group(1)!r}"})
+            m = _OVERRIDE_PATH.match(url.path)
+            if m and m.group(1) in qpu_ids(cfg):
+                return self._send(200, {"qpu": m.group(1), "override": overrides.get(m.group(1)), "simulated": True})
             return self._send(404, {"error": "not found"})
+
+        def do_PUT(self):
+            """Force a QPU's status (test only): {"status": "online"|"paused"|"offline", "status_reason": str}."""
+            m = _OVERRIDE_PATH.match(urlparse(self.path).path)
+            if not m or m.group(1) not in qpu_ids(cfg):
+                return self._send(404, {"error": "not found"})
+            try:
+                body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+            except ValueError:
+                return self._send(400, {"error": "body must be JSON"})
+            if body.get("status") not in OVERRIDE_STATUSES:
+                return self._send(400, {"error": f"status must be one of {list(OVERRIDE_STATUSES)}"})
+            overrides[m.group(1)] = {"status": body["status"],
+                                     "status_reason": str(body.get("status_reason") or "")}
+            sys.stderr.write(f"feed: override {m.group(1)} -> {overrides[m.group(1)]}\n")
+            return self._send(200, {"qpu": m.group(1), "override": overrides[m.group(1)], "simulated": True})
+
+        def do_DELETE(self):
+            """Clear a QPU's override: back to the seeded model."""
+            m = _OVERRIDE_PATH.match(urlparse(self.path).path)
+            if not m or m.group(1) not in qpu_ids(cfg):
+                return self._send(404, {"error": "not found"})
+            overrides.pop(m.group(1), None)
+            sys.stderr.write(f"feed: override {m.group(1)} cleared\n")
+            return self._send(200, {"qpu": m.group(1), "override": None, "simulated": True})
 
     return Handler
 
