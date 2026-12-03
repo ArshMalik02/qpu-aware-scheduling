@@ -108,6 +108,8 @@ docker exec slurmctld python3 -c 'import urllib.request as u; u.urlopen(u.Reques
 
 Without an override the feed's output is unchanged.
 
+The override endpoint has no authentication: anyone who can reach the feed can change a QPU's reported state. It is for tests on this private Docker network only; don't expose the feed's port.
+
 **Requesting a QPU through HRES:** `sbatch --resources=qpu0:1 ...`. HRES state appears in `scontrol show license` (`DisableLayer=true` while the QPU is down). 26.11.0 has no `scontrol show hres`.
 
 **Differences from the 26.05.2 cluster:**

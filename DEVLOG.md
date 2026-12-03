@@ -58,10 +58,10 @@
 3. **No `scontrol show hres` in 26.11.0** ("invalid entity:hres for keyword:show"). HRES resources and layers show in `scontrol show license`.
 4. **YAML booleans.** slurmctld logs debug-level warnings that `disable_hres`/`disable_layer: false` were read as strings. The plugin's own `resources.yaml.example` writes them the same way, and they had no visible effect.
 5. **Job IDs restart.** After the 26.11 containers were recreated, job IDs restarted at 1, because `StateSaveLocation` isn't on a volume, while the accounting database kept the earlier jobs. `sacct -j 1,2,3` shows the latest of each; `--duplicates` shows both.
-6. **Build environment (this machine only, no repo change).**
-   - Docker builds failed in `dnf` with `SSL certificate problem: self-signed certificate in certificate chain`: outbound TLS from build containers is re-signed by an egress gateway CA. Pulls from Docker Hub hit `429 Too Many Requests`.
-   - Workaround: pull `rockylinux/rockylinux:9`, `golang:1.26-bookworm` and `mariadb:12` from `mirror.gcr.io` (same digests), then add the gateway CA to the two build bases as local-only images under the upstream tags.
-   - The repo's Dockerfile is unchanged by this.
+6. **Build environment (specific to the machine that built it, no repo change).**
+   - Docker builds failed in `dnf` with `SSL certificate problem: self-signed certificate in certificate chain`, because the host re-signs outbound TLS from build containers with a CA they don't trust. Pulls from Docker Hub also hit `429 Too Many Requests`.
+   - Workaround: pull the same base images (same digests) from a Docker Hub mirror, and add the host's CA to the two build bases as local-only images under the upstream tags.
+   - On a host without TLS interception or registry limits, none of this is needed. The repo's Dockerfile is unchanged.
 7. **Not set up:** the plugin's `TaskProlog` (QRMI variables for jobs) and per-user credentials (`user_credentials: off`).
 
 **The 26.05.2 default, after these changes** (same machine, unchanged commands):
