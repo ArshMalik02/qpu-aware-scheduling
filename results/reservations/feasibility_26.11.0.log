@@ -1,0 +1,91 @@
+# License-only reservation feasibility on Slurm 26.11.0 (SIMULATED QPUs; HRES licenses qpu0/qpu1)
+# Wall-clock UTC, 2026-12-03. Raw scontrol/sbatch/squeue/sacct output.
+
+## 1. Reservation with Licenses= and no nodes
+== 1. license-only reservation (no Nodes/NodeCnt), starting in 120 s for 2 min
+[00:27:45Z] $ scontrol create reservation ReservationName=recal_qpu0_test StartTime=2026-12-03T00:29:45 Duration=00:02:00 Licenses=qpu0:1 Users=root
+    Error creating the reservation: Invalid node name specified
+    (exit 1)
+[00:27:45Z] $ scontrol show reservation recal_qpu0_test
+    Reservation recal_qpu0_test not found
+    (exit 1)
+
+## 2. Variants
+[00:27:53Z] $ scontrol create reservation ReservationName=rt_NodeCnt_0_ StartTime=2026-12-03T00:30:23 Duration=00:02:00 Licenses=qpu0:1 Users=root NodeCnt=0
+    Error creating the reservation: Requested nodes are busy
+    Note, unless nodes are directly requested a reservation must exist in a single partition.
+    If no partition is requested the default partition is assumed.
+    (exit 1)
+[00:27:53Z] $ scontrol create reservation ReservationName=rt_Nodes__ StartTime=2026-12-03T00:30:23 Duration=00:02:00 Licenses=qpu0:1 Users=root Nodes=
+    Error creating the reservation: Invalid node name specified
+    (exit 1)
+[00:27:53Z] $ scontrol create reservation ReservationName=rt_Flags_LICENSE_ONLY_ StartTime=2026-12-03T00:30:23 Duration=00:02:00 Licenses=qpu0:1 Users=root Flags=LICENSE_ONLY
+    Reservation created: rt_Flags_LICENSE_ONLY_
+    (exit 0)
+[00:27:53Z] $ scontrol create reservation ReservationName=rt_Flags_LICENSE_ONLY_N StartTime=2026-12-03T00:30:23 Duration=00:02:00 Licenses=qpu0:1 Users=root Flags=LICENSE_ONLY NodeCnt=0
+    Error creating the reservation: Invalid license specification
+    (exit 1)
+[00:27:53Z] $ scontrol create reservation ReservationName=rt_Nodes_c1_ StartTime=2026-12-03T00:30:23 Duration=00:02:00 Licenses=qpu0:1 Users=root Nodes=c1
+    Error creating the reservation: Invalid license specification
+    (exit 1)
+[00:27:53Z] $ scontrol show reservation
+    ReservationName=rt_Flags_LICENSE_ONLY_ StartTime=2026-12-03T00:30:23 EndTime=2026-12-03T00:32:23 Duration=00:02:00
+       Nodes=(null) NodeCnt=0 CoreCnt=0 Features=(null) PartitionName=(null) Flags=ANY_NODES
+       TRES=(null)
+       AllowedPartitions=(null) QOS=(null)
+       Users=root Groups=(null) Accounts=(null) Licenses=qpu0:1 State=INACTIVE BurstBuffer=(null)
+       MaxStartDelay=(null)
+    
+    (exit 0)
+
+## 3. Jobs against rt_Flags_LICENSE_ONLY_ (00:30:23-00:32:23, Licenses=qpu0:1)
+[00:28:08Z] submitted L=10 (-L qpu0:1 --time=05:00, would overlap the reservation), S=11 (-L qpu0:1 --time=01:00, ends before it), C=12 (classical -w c1 --time=05:00)
+[00:28:16Z] $ squeue -o %i %j %T %r %N %l %S
+    JOBID NAME STATE REASON NODELIST TIME_LIMIT START_TIME
+    12 classical PENDING Resources  5:00 N/A
+    10 lic-long PENDING ReqNodeNotAvail, May be reserved for other job  5:00 N/A
+    11 lic-short RUNNING None c1 1:00 2026-12-03T00:28:08
+    (exit 0)
+       JobState=PENDING Reason=ReqNodeNotAvail,_May_be_reserved_for_other_job Dependency=(null)
+       RunTime=00:00:00 TimeLimit=00:05:00 TimeMin=N/A
+       StartTime=Unknown EndTime=Unknown Deadline=N/A
+       OverSubscribe=NO Exclusive=NO Contiguous=0 Licenses=qpu0:1 LicensesAlloc=(null) Network=(null)
+
+## 4. After lic-short finished
+[00:28:31Z] $ squeue -o %i %j %T %r %N %l %S
+    JOBID NAME STATE REASON NODELIST TIME_LIMIT START_TIME
+    10 lic-long PENDING ReqNodeNotAvail, May be reserved for other job  5:00 2026-12-03T00:28:31
+    12 classical RUNNING None c1 5:00 2026-12-03T00:28:29
+[00:28:31Z] $ sacct -X -P -j 10,11,12 -o JobID,JobName,State,Submit,Start,End,NodeList,ReqMem
+    JobID|JobName|State|Submit|Start|End|NodeList|ReqMem
+    10|lic-long|PENDING|2026-12-03T00:28:08|Unknown|Unknown|None assigned|2000M
+    11|lic-short|COMPLETED|2026-12-03T00:28:08|2026-12-03T00:28:08|2026-12-03T00:28:29|c1|2000M
+    12|classical|RUNNING|2026-12-03T00:28:08|2026-12-03T00:28:29|Unknown|c1|2000M
+[00:28:31Z] $ grep -E ^(DefMemPerNode|DefMemPerCPU|SelectTypeParameters) /etc/slurm/slurm.conf
+
+## 5. After the reservation ended
+    JobID|JobName|State|Submit|Start|End|NodeList
+    10|lic-long|COMPLETED|2026-12-03T00:28:08|2026-12-03T00:32:28|2026-12-03T00:32:48|c1
+    11|lic-short|COMPLETED|2026-12-03T00:28:08|2026-12-03T00:28:08|2026-12-03T00:28:29|c1
+    12|classical|COMPLETED|2026-12-03T00:28:08|2026-12-03T00:28:29|2026-12-03T00:28:49|c1
+
+## 6. Reservation times: Duration= rounds up to minutes, EndTime= keeps seconds
+[00:29:32Z] $ scontrol create reservation ReservationName=rt_secs StartTime=2026-12-03T00:59:32 Duration=00:01:07 Licenses=qpu1:1 Users=root Flags=LICENSE_ONLY
+    Reservation created: rt_secs
+    (exit 0)
+[00:29:32Z] $ scontrol show reservation rt_secs
+$ scontrol create reservation ReservationName=rt_end StartTime=2026-12-03T01:10:42 EndTime=2026-12-03T01:11:49 Licenses=qpu1:1 Users=root Flags=LICENSE_ONLY
+    Reservation created: rt_end
+    ReservationName=rt_end StartTime=2026-12-03T01:10:42 EndTime=2026-12-03T01:11:49 Duration=00:01:07
+
+## 7. Requesting either QPU license (OR) is rejected; AND is accepted
+$ sbatch --hold -L qpu0:1|qpu1:1 ...
+    sbatch: error: Batch job submission failed: Invalid license specification
+$ sbatch --hold --resources=qpu0:1|qpu1:1 ...
+    sbatch: error: Batch job submission failed: Invalid license specification
+$ sbatch --hold -L qpu0:1,qpu1:1 ...
+    13
+    Licenses=qpu0:1,qpu1:1
+$ sbatch --hold --resources=qpu0:1 ...
+    14
+    Licenses=qpu0:1

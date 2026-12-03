@@ -287,7 +287,9 @@ def main(argv: list[str] | None = None) -> int:
         # means "windows were observed" there, and 2-3 (QPU actually taken out) don't apply.
         "1_qpu_taken_out_and_restored": summary["transitions"]["QPU_OUT"] > 0 and summary["transitions"]["QPU_IN"] > 0,
     }
-    if policy != "static":
+    # Checks 2-3 need the loop to take QPUs out (reactive, predictive). static, hres and
+    # reservations run it with --observe-only (it only logs the recal windows).
+    if policy in ("reactive", "predictive"):
         checks["2_qpu_job_pending_while_qpu_out"] = len(pending_examples) > 0
         checks["3_classical_running_on_qpu_out_node"] = len(running_examples) > 0
     summary["checks"] = checks

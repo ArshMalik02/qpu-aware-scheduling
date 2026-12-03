@@ -1,0 +1,61 @@
+# GRES QPU mechanics used by static/reactive/predictive, on Slurm 26.11.0 static nodes (SIMULATED QPUs)
+# Wall-clock UTC, 2026-12-03.
+== A. take c1's QPU out (GRES) on a static node
+[00:27:04Z] $ scontrol update NodeName=c1 Gres=qpu:0
+    (exit 0)
+[00:27:04Z] $ sinfo -N -o %N %T %G
+    NODELIST STATE GRES
+    c1 idle qpu:0
+    c2 idle qpu:1
+    (exit 0)
+       Gres=qpu:0
+       State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A
+== B. QPU job with c1 out and c2 busy: expect PENDING (Resources); classical on c1 runs
+[00:27:12Z] $ squeue -o %i %j %T %r %N
+    JOBID NAME STATE REASON NODELIST
+    6 cjob PENDING Priority 
+    5 qjob PENDING Resources 
+    4 blk RUNNING None c2
+    (exit 0)
+== C. restore c1 (Gres=qpu:1): the pending QPU job should start on c1
+[00:27:13Z] $ scontrol update NodeName=c1 Gres=qpu:1
+    (exit 0)
+[00:27:19Z] $ squeue -o %i %j %T %r %N
+    JOBID NAME STATE REASON NODELIST
+    4 blk RUNNING None c2
+    (exit 0)
+== D. held submit + ExcNodeList + release (predictive gate)
+[00:27:21Z] $ squeue -h -j 7 -o %i %T %r
+    7 PENDING JobHeldUser
+    (exit 0)
+[00:27:21Z] $ scontrol update JobId=7 ExcNodeList=c2
+    (exit 0)
+[00:27:21Z] $ scontrol release 7
+    (exit 0)
+[00:27:25Z] $ sacct -X -n -P -j 7 -o JobID,State,NodeList
+    7|COMPLETED|c1
+    (exit 0)
+[00:27:25Z] $ scontrol uhold 999999
+    Invalid job id specified for job 999999
+    slurm_suspend error:Invalid job id specified
+    (exit 1)
+== E. every QPU out: plain QPU submit, held QPU submit
+[00:27:25Z] $ scontrol update NodeName=c1 Gres=qpu:0
+    (exit 0)
+[00:27:25Z] $ scontrol update NodeName=c2 Gres=qpu:0
+    (exit 0)
+[00:27:25Z] $ sbatch --parsable -J allout --gres=qpu:1 -o /dev/null --wrap true
+    sbatch: error: Batch job submission failed: Requested node configuration is not available
+    (exit 1)
+[00:27:25Z] $ sbatch --parsable --hold -J alloutheld --gres=qpu:1 -o /dev/null --wrap true
+    9
+    (exit 0)
+[00:27:25Z] $ scontrol update NodeName=c1 Gres=qpu:1
+    (exit 0)
+[00:27:25Z] $ scontrol update NodeName=c2 Gres=qpu:1
+    (exit 0)
+[00:27:27Z] $ sinfo -N -o %N %T %G
+    NODELIST STATE GRES
+    c1 idle qpu:1
+    c2 idle qpu:1
+    (exit 0)

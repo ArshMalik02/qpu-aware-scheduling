@@ -1,0 +1,26 @@
+# resources.noplugin.yaml: HRES resources for the "reservations" baseline. SIMULATED QPUs.
+#
+# Same resources and layers as resources.yaml (qpu0 -> c1, qpu1 -> c2) but with no
+# plugin, so nothing reads the feed or disables a layer: only the license-only
+# reservations made from the feed's published recal schedule (policy/make_reservations.py)
+# keep QPU jobs out of recal windows. policy/run_baseline.sh installs this file for
+# POLICY=reservations and the plugin version (resources.yaml) for every other policy.
+---
+- resource: qpu0
+  mode: MODE_1
+  disable_hres: false
+  layers:
+    - layer_name: qpu0_c1
+      nodes:
+        - "c1"
+      count: 1
+      disable_layer: false
+- resource: qpu1
+  mode: MODE_1
+  disable_hres: false
+  layers:
+    - layer_name: qpu1_c2
+      nodes:
+        - "c2"
+      count: 1
+      disable_layer: false

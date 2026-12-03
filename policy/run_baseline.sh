@@ -16,7 +16,16 @@
 #   DRAIN_MIN     max minutes to wait for the queue to empty afterwards (default 15)
 #   FORECAST_ERR_MIN  feed forecast error N (default 0 = exact): published next_recal.start
 #                 = true start + U(-N, +N) feed min; the recal itself stays at the true start
-#   DEST          where results go (default results/<policy>/seed<N>)
+#   DEST          where results go (default $RESULTS_DIR/<policy>/seed<N>)
+#   RESULTS_DIR   default results
+#   CLUSTER_ENV_FILE  compose env file for the cluster, e.g. .env.26.11 (default: none = 26.05.2)
+#
+# Slurm 26.11 only (CLUSTER_ENV_FILE=.env.26.11): the QPU is requested as an HRES license
+# (--licenses=qpu<k>:1, one QPU per job, round-robin) instead of the GRES:
+#   hres          the vendor HRES plugin alone (qrmi_hres.lua via the qrmi shim, reading the
+#                 feed); the loop only observes recal windows (reactive.py --observe-only)
+#   reservations  HRES licenses without the plugin, plus one license-only reservation per
+#                 published recal (policy/make_reservations.py); the loop only observes
 #
 # Unattended-safe: a non-empty queue before the run is cancelled (and waited out) instead
 # of failing; on any early exit the trap cancels this run's jobs, waits for the queue to
@@ -33,18 +42,28 @@ DRAIN_MIN=${DRAIN_MIN:-15}
 export FORECAST_ERR_MIN=${FORECAST_ERR_MIN:-0}
 INTERVAL_S=10
 RUN=/data/results/run
-DEST=${DEST:-results/${POLICY}/seed${SEED}}
+RESULTS_DIR=${RESULTS_DIR:-results}
+DEST=${DEST:-${RESULTS_DIR}/${POLICY}/seed${SEED}}
+CLUSTER_ENV_FILE=${CLUSTER_ENV_FILE:-}
+QPU_REQ=gres    # gres | license
+HRES_MODE=""    # "" | plugin | noplugin (26.11 resources.yaml for this run)
 
 case "$POLICY" in
     static)     LOOP="python3 /data/policy/reactive.py --observe-only --interval $INTERVAL_S"; HOLD="" ;;
     reactive)   LOOP="python3 /data/policy/reactive.py --interval $INTERVAL_S"; HOLD="" ;;
     predictive) LOOP="python3 /data/policy/predictive.py --interval $INTERVAL_S --feed-speed $FEED_SPEED"
                 HOLD="--hold-qpu" ;;
-    *) echo "unknown POLICY=$POLICY (static|reactive|predictive)" >&2; exit 2 ;;
+    hres)       LOOP="python3 /data/policy/reactive.py --observe-only --interval $INTERVAL_S"; HOLD=""
+                QPU_REQ=license; HRES_MODE=plugin ;;
+    reservations) LOOP="python3 /data/policy/reactive.py --observe-only --interval $INTERVAL_S"; HOLD=""
+                QPU_REQ=license; HRES_MODE=noplugin ;;
+    *) echo "unknown POLICY=$POLICY (static|reactive|predictive|hres|reservations)" >&2; exit 2 ;;
 esac
 
 ctl() { docker exec slurmctld "$@"; }
 cd "$(dirname "$0")/.."
+compose() { (cd cluster && docker compose ${CLUSTER_ENV_FILE:+--env-file "$CLUSTER_ENV_FILE"} --profile reactive "$@"); }
+del_reservations() { ctl python3 /data/policy/make_reservations.py delete --log "${1:-/dev/null}" >/dev/null 2>&1 || true; }
 
 stop_loop() { ctl pkill -TERM -f "/data/policy/(reactive|predictive).py" >/dev/null 2>&1 || true; }
 queue_empty() { [ -z "$(ctl squeue -h 2>/dev/null)" ]; }
@@ -65,13 +84,13 @@ on_exit() {
     ctl pkill -TERM -f "/data/workload/gen.py" >/dev/null 2>&1 || true  # stop submitting first
     cancel_and_wait "early exit" || true
     stop_loop
+    [ "$POLICY" = reservations ] && del_reservations
 }
 trap on_exit EXIT
 trap 'exit 130' INT TERM HUP  # so a killed run still goes through on_exit
 
 echo "==> [$POLICY seed $SEED] cluster + feed sidecar (feed seed $FEED_SEED, speed ${FEED_SPEED}x, forecast error ±${FORECAST_ERR_MIN} min; simulated)"
-( cd cluster && docker compose --profile reactive up -d >/dev/null && \
-  docker compose --profile reactive up -d --force-recreate feed >/dev/null )
+compose up -d >/dev/null && compose up -d --force-recreate feed >/dev/null
 for _ in $(seq 1 30); do
     ctl python3 -c "import urllib.request; urllib.request.urlopen('http://feed:8787/healthz')" 2>/dev/null && break
     sleep 2
@@ -106,12 +125,40 @@ docker cp --quiet policy slurmctld:/data/
 docker cp --quiet workload slurmctld:/data/
 docker cp --quiet feed slurmctld:/data/
 ctl rm -rf /data/jobs/results
+SLURM_VERSION_RUN=$(ctl scontrol --version | awk '{print $2}')
+
+# Slurm 26.11: this run's HRES config. hres/static/reactive/predictive use the baked
+# resources.yaml (the vendor plugin; GRES jobs don't request its licenses), reservations
+# uses HRES without the plugin. Leftover recal_* reservations are always removed.
+if ctl test -f /etc/slurm.baked/resources.yaml; then
+    del_reservations
+    src=/etc/slurm.baked/resources.yaml
+    if [ "$HRES_MODE" = noplugin ]; then
+        docker cp --quiet cluster/config/26.11/hres/resources.noplugin.yaml slurmctld:/tmp/resources.noplugin.yaml
+        src=/tmp/resources.noplugin.yaml
+    fi
+    echo "==> HRES config for $POLICY: $(basename "$src") (Slurm $SLURM_VERSION_RUN)"
+    ctl bash -c "cp $src /etc/slurm/resources.yaml && chown root:slurm /etc/slurm/resources.yaml && chmod 640 /etc/slurm/resources.yaml && scontrol reconfigure"
+    for _ in $(seq 1 30); do ctl scontrol show license qpu0 >/dev/null 2>&1 && break; sleep 2; done
+    sleep 12   # one maintenance cycle, so the plugin's status cache is fresh
+    ctl scontrol show license | sed 's/^/    /'
+elif [ -n "$HRES_MODE" ]; then
+    echo "FAIL: POLICY=$POLICY needs the Slurm 26.11 cluster (CLUSTER_ENV_FILE=.env.26.11); this is $SLURM_VERSION_RUN" >&2
+    exit 2
+fi
 start_utc=$(ctl date -u +%Y-%m-%dT%H:%M:%S)
 
 # Run config: summarize.py reads policy and feed_speed from here.
-printf '{"policy": "%s", "seed": %s, "feed_seed": %s, "feed_speed": %s, "forecast_err_min": %s, "run_min": %s, "rate_per_min": %s, "poll_interval_s": %s, "map": "qpu0=c1,qpu1=c2", "start_utc": "%s", "simulated": true}\n' \
-    "$POLICY" "$SEED" "$FEED_SEED" "$FEED_SPEED" "$FORECAST_ERR_MIN" "$RUN_MIN" "$RATE_PER_MIN" "$INTERVAL_S" "$start_utc" \
+printf '{"policy": "%s", "seed": %s, "feed_seed": %s, "feed_speed": %s, "forecast_err_min": %s, "run_min": %s, "rate_per_min": %s, "poll_interval_s": %s, "map": "qpu0=c1,qpu1=c2", "slurm_version": "%s", "qpu_request": "%s", "hres_config": "%s", "start_utc": "%s", "simulated": true}\n' \
+    "$POLICY" "$SEED" "$FEED_SEED" "$FEED_SPEED" "$FORECAST_ERR_MIN" "$RUN_MIN" "$RATE_PER_MIN" "$INTERVAL_S" "$SLURM_VERSION_RUN" "$QPU_REQ" "${HRES_MODE:-none}" "$start_utc" \
     | docker exec -i slurmctld tee "$RUN/run_config.json" >/dev/null
+
+if [ "$POLICY" = reservations ]; then
+    echo "==> License-only reservations from the feed's published recal schedule"
+    ctl python3 /data/policy/make_reservations.py create --seed "$FEED_SEED" --speed "$FEED_SPEED" \
+        --forecast-err-min "$FORECAST_ERR_MIN" --horizon-min $((RUN_MIN + DRAIN_MIN + 5)) \
+        --log "$RUN/reservations.log" | sed 's/^/    /'
+fi
 
 echo "==> Starting the $POLICY loop (poll ${INTERVAL_S} s, qpu0->c1, qpu1->c2)"
 ctl bash -c "cd /data/policy && nohup $LOOP --out-dir $RUN > $RUN/loop.out 2>&1 &"
@@ -119,7 +166,7 @@ ctl bash -c "cd /data/policy && nohup $LOOP --out-dir $RUN > $RUN/loop.out 2>&1 
 echo "==> Submitting the seeded workload (seed $SEED, ${RUN_MIN} min, ${RATE_PER_MIN}/min)"
 # In the background + wait, so a signal reaches the trap now, not after the arrival window.
 ctl python3 /data/workload/gen.py --seed "$SEED" --duration-min "$RUN_MIN" \
-    --rate-per-min "$RATE_PER_MIN" --manifest "$RUN/manifest.json" --submit $HOLD \
+    --rate-per-min "$RATE_PER_MIN" --manifest "$RUN/manifest.json" --submit $HOLD --qpu-request "$QPU_REQ" \
     --out-dir "$RUN/jobs" --submit-log "$RUN/submitted.log" &
 wait $!
 
@@ -161,7 +208,9 @@ ctl python3 /data/policy/summarize.py --run-dir "$RUN" || status=$?
 
 echo "==> Copying results to $DEST/"
 rm -rf "$DEST" && mkdir -p "$DEST"
-for f in run_config.json manifest.json submitted.log transitions.log queue.log loop.out sacct.txt jobs.csv summary.json forecast.log; do
+[ "$POLICY" = reservations ] && del_reservations "$RUN/reservations.log"
+for f in run_config.json manifest.json submitted.log transitions.log queue.log loop.out sacct.txt jobs.csv summary.json forecast.log reservations.log; do
+    ctl test -f "$RUN/$f" || continue
     docker cp --quiet "slurmctld:$RUN/$f" "$DEST/$f"
 done
 echo "    copied to $DEST/"

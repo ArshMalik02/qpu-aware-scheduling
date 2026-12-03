@@ -59,5 +59,32 @@ class GenTests(unittest.TestCase):
             self.assertNotIn("--hold", gen.sbatch_args(j, "/tmp/o"))
 
 
+
+class LicenseRequestTests(unittest.TestCase):
+    """--qpu-request license: Slurm 26.11 HRES licenses, one QPU per job, round-robin."""
+
+    def test_round_robin_over_qpu_jobs_only(self):
+        m = gen.make_manifest(1, 30, 1.5)
+        lic = gen.license_for(m)
+        qjobs = [j for j in m["jobs"] if j["qpu"]]
+        self.assertEqual(set(lic), {j["idx"] for j in qjobs})
+        self.assertEqual([lic[j["idx"]] for j in qjobs][:4], ["qpu0", "qpu1", "qpu0", "qpu1"])
+        counts = [list(lic.values()).count(q) for q in gen.QPU_LICENSES]
+        self.assertLessEqual(abs(counts[0] - counts[1]), 1)
+        self.assertEqual(lic, gen.license_for(gen.make_manifest(1, 30, 1.5)))  # deterministic
+
+    def test_sbatch_args_license_vs_gres(self):
+        m = gen.make_manifest(1, 30, 1.5)
+        q = next(j for j in m["jobs"] if j["qpu"])
+        c = next(j for j in m["jobs"] if not j["qpu"])
+        a_gres = gen.sbatch_args(q, "/o")
+        a_lic = gen.sbatch_args(q, "/o", license="qpu1")
+        self.assertIn("--gres=qpu:1", a_gres)
+        self.assertIn("--licenses=qpu1:1", a_lic)
+        self.assertNotIn("--gres=qpu:1", a_lic)
+        self.assertEqual([x for x in a_lic if x != "--licenses=qpu1:1"],
+                         [x for x in a_gres if x != "--gres=qpu:1"])
+        self.assertEqual(gen.sbatch_args(c, "/o", license="qpu0"), gen.sbatch_args(c, "/o"))  # classical untouched
+
 if __name__ == "__main__":
     unittest.main()

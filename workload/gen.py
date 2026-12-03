@@ -71,12 +71,29 @@ def make_manifest(seed: int, duration_min: float, rate_per_min: float) -> dict:
             "assumed": True, "simulated": True, "jobs": jobs}
 
 
-def sbatch_args(job: dict, out_dir: str, hold_qpu: bool = False) -> list[str]:
+QPU_LICENSES = ("qpu0", "qpu1")
+
+
+def license_for(manifest: dict) -> dict[int, str]:
+    """Slurm 26.11 HRES license per QPU/hybrid job: round-robin in manifest order (pure).
+
+    HRES licenses can't be requested as "either QPU" on 26.11.0 (`-L "qpu0:1|qpu1:1"`
+    is rejected with "Invalid license specification"), so each job names one QPU.
+    Round-robin over the QPU/hybrid jobs in manifest order keeps it deterministic and
+    balanced, and leaves the manifest itself unchanged.
+    """
+    qjobs = [j for j in manifest["jobs"] if j["qpu"]]
+    return {j["idx"]: QPU_LICENSES[k % len(QPU_LICENSES)] for k, j in enumerate(qjobs)}
+
+
+def sbatch_args(job: dict, out_dir: str, hold_qpu: bool = False, license: str | None = None) -> list[str]:
     name = f"{job['type']}-{job['idx']:03d}"
     args = ["sbatch", "--parsable", "-J", name, f"-c{job['cpus']}", "--mem=500M",
             time_arg(job["limit_s"]), "-o", f"{out_dir}/{name}_%j.out",
             f"--export=ALL,JOBS_OUT_DIR={out_dir}"]
-    if job["qpu"]:
+    if job["qpu"] and license:
+        args.append(f"--licenses={license}:1")   # Slurm 26.11 HRES license (layer on that QPU's node)
+    elif job["qpu"]:
         args.append("--gres=qpu:1")
         if hold_qpu:
             args.append("--hold")
@@ -91,7 +108,8 @@ NO_QPU_CONFIGURED = "Requested node configuration is not available"
 RETRY_S = 5.0
 
 
-def submit(manifest: dict, out_dir: str, log_path: Path, hold_qpu: bool = False) -> None:
+def submit(manifest: dict, out_dir: str, log_path: Path, hold_qpu: bool = False,
+           qpu_request: str = "gres") -> None:
     """sbatch each job at its arrival time.
 
     On 26.05.2, while every node's QPU is out (Gres=qpu:0 everywhere), sbatch rejects a
@@ -100,6 +118,7 @@ def submit(manifest: dict, out_dir: str, log_path: Path, hold_qpu: bool = False)
     seconds, without delaying other jobs; the delay is logged as submit_delay_s.
     """
     Path(out_dir).mkdir(parents=True, exist_ok=True)
+    licenses = license_for(manifest) if qpu_request == "license" else {}
     t0 = time.monotonic()
     pending = list(manifest["jobs"])   # not yet due or not yet accepted, in arrival order
     attempts: dict[int, int] = {}
@@ -108,7 +127,8 @@ def submit(manifest: dict, out_dir: str, log_path: Path, hold_qpu: bool = False)
             now = time.monotonic() - t0
             due = [j for j in pending if j["arrival_s"] <= now]
             for job in due:
-                res = subprocess.run(sbatch_args(job, out_dir, hold_qpu), capture_output=True, text=True)
+                res = subprocess.run(sbatch_args(job, out_dir, hold_qpu, licenses.get(job["idx"])),
+                                     capture_output=True, text=True)
                 attempts[job["idx"]] = attempts.get(job["idx"], 0) + 1
                 if res.returncode == 0:
                     jid = res.stdout.strip()
@@ -117,6 +137,8 @@ def submit(manifest: dict, out_dir: str, log_path: Path, hold_qpu: bool = False)
                            "arrival_s": job["arrival_s"], "submitted_after_s": after,
                            "submit_delay_s": round(after - job["arrival_s"], 2),
                            "rejected_attempts": attempts[job["idx"]] - 1}
+                    if job["idx"] in licenses:
+                        rec["qpu_license"] = licenses[job["idx"]]
                     log.write(json.dumps(rec) + "\n")
                     extra = f" (after {rec['rejected_attempts']} rejections)" if rec["rejected_attempts"] else ""
                     print(f"submitted {job['type']:9s} idx={job['idx']:3d} job={jid}{extra}", flush=True)
@@ -145,6 +167,9 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--submit-log", default="/data/results/reactive/submitted.log")
     p.add_argument("--hold-qpu", action="store_true",
                    help="submit QPU/hybrid jobs held (predictive policy releases them)")
+    p.add_argument("--qpu-request", choices=("gres", "license"), default="gres",
+                   help="gres: --gres=qpu:1 (any QPU; default). license: --licenses=qpu<k>:1, the "
+                        "Slurm 26.11 HRES license, one QPU per job round-robin (hres, reservations)")
     a = p.parse_args(argv)
     m = make_manifest(a.seed, a.duration_min, a.rate_per_min)
     Path(a.manifest).parent.mkdir(parents=True, exist_ok=True)
@@ -152,7 +177,7 @@ def main(argv: list[str] | None = None) -> None:
     counts = {k: sum(j["type"] == k for j in m["jobs"]) for k in MIX}
     print(f"manifest: {len(m['jobs'])} jobs {counts} (seed {a.seed}, simulated)", flush=True)
     if a.submit:
-        submit(m, a.out_dir, Path(a.submit_log), a.hold_qpu)
+        submit(m, a.out_dir, Path(a.submit_log), a.hold_qpu, a.qpu_request)
 
 
 if __name__ == "__main__":
