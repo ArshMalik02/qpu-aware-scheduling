@@ -100,13 +100,25 @@ echo "==> Preflight: c1 and c2 must be up, queue empty"
 # After a Docker restart slurmctld marks the nodes DOWN ("Node unexpectedly rebooted")
 # and every job would sit in ReqNodeNotAvail. Resume once, then require idle/mixed/alloc.
 stop_loop
+# Restore the QPU GRES first: on Slurm 26.11 static nodes, a slurmd that re-registers
+# while the loop has set qpu:0 and a job still holds the GRES is set INVAL + DRAIN
+# ("gres/qpu count changed and jobs are using them (1 != 0)"), and RESUME is refused
+# ("Invalid node state transition") until the count matches and slurmd re-registers.
+for n in c1 c2; do ctl scontrol update NodeName="$n" Gres=qpu:1 >/dev/null 2>&1 || true; done
+for n in c1 c2; do
+    if ctl scontrol show node "$n" | grep -q INVALID_REG; then
+        w=$(docker ps --format '{{.Names}}' | grep -E "cpu-worker-${n#c}$" | head -1)
+        echo "    $n is INVALID_REG; restarting ${w:-its worker} so slurmd re-registers"
+        [ -n "$w" ] && docker restart "$w" >/dev/null
+        for _ in $(seq 1 30); do ctl scontrol show node "$n" | grep -q INVALID_REG || break; sleep 2; done
+    fi
+done
 down=$(ctl sinfo -h -N -n c1,c2 -t down,drain,fail,unknown -o "%N" | sort -u | tr '\n' ' ')
 if [ -n "$down" ]; then
     echo "    nodes not up: $down; trying State=RESUME"
     for n in $down; do ctl scontrol update NodeName="$n" State=RESUME || true; done
     sleep 5
 fi
-for n in c1 c2; do ctl scontrol update NodeName="$n" Gres=qpu:1 >/dev/null 2>&1 || true; done
 bad=$(ctl sinfo -h -N -n c1,c2 -t down,drain,fail,unknown -o "%N %T %E" | sort -u)
 if [ -n "$bad" ]; then
     echo "FAIL: nodes still not up, not starting the run:" >&2
