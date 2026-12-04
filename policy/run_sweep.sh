@@ -22,6 +22,9 @@ set -uo pipefail
 SEEDS=${SEEDS:-1}
 POLICIES=${POLICIES:-static reactive predictive}
 FORCE=${FORCE:-0}
+export RESULTS_DIR=${RESULTS_DIR:-results}     # runs go to $RESULTS_DIR/<policy>/seed<N>/
+SKIP_AGGREGATE=${SKIP_AGGREGATE:-0}           # 1: don't rewrite the sweep table/chart
+# CLUSTER_ENV_FILE (e.g. .env.26.11) is passed through to run_baseline.sh.
 export RUN_MIN=${RUN_MIN:-30}
 export FEED_SPEED=${FEED_SPEED:-36}
 export RATE_PER_MIN=${RATE_PER_MIN:-1.5}
@@ -32,7 +35,7 @@ cd "$(dirname "$0")/.."
 # matches this sweep (feed_seed == 100+seed, run_min == RUN_MIN, feed_speed == FEED_SPEED),
 # so a run made with other settings is re-run rather than mixed in.
 passed() {
-    python3 - "results/$1/seed$2" "$2" "$RUN_MIN" "$FEED_SPEED" <<'PY' 2>/dev/null
+    python3 - "$RESULTS_DIR/$1/seed$2" "$2" "$RUN_MIN" "$FEED_SPEED" <<'PY' 2>/dev/null
 import json, sys
 d, seed, run_min, speed = sys.argv[1], int(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4])
 c = json.load(open(f"{d}/summary.json")).get("checks") or {}
@@ -74,12 +77,16 @@ for item in "${todo[@]}"; do
     [ "$ok" = 1 ] || failed+=("$policy/seed$seed")
 done
 
-echo "==> Aggregating"
-python3 policy/aggregate.py --results results
-if python3 -c "import matplotlib" 2>/dev/null; then
-    python3 policy/plot_sweep.py --results results
+if [ "$SKIP_AGGREGATE" = 1 ]; then
+    echo "==> SKIP_AGGREGATE=1: not touching the sweep table or chart"
 else
-    echo "    matplotlib not installed; run: python3 -m pip install -r feed/requirements-dev.txt && python3 policy/plot_sweep.py"
+    echo "==> Aggregating ($RESULTS_DIR)"
+    python3 policy/aggregate.py --results "$RESULTS_DIR"
+    if python3 -c "import matplotlib" 2>/dev/null; then
+        python3 policy/plot_sweep.py --results "$RESULTS_DIR"
+    else
+        echo "    matplotlib not installed; run: python3 -m pip install -r feed/requirements-dev.txt && python3 policy/plot_sweep.py"
+    fi
 fi
 
 if [ ${#failed[@]} -gt 0 ]; then

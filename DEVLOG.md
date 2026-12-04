@@ -1,3 +1,127 @@
+## 2026-12-03: Week 5, part 2: hres and reservations baselines on Slurm 26.11.0 (simulated)
+
+**Goal:** two new baselines against predictive on the Slurm 26.11.0 cluster (`--env-file .env.26.11`), with the PR #5 sweep settings: feed seed 100+N, 36×, 10 s poll, exact forecast, RUN_MIN 30, seeds 1–5, same workload. Everything is **simulated**. Combined table: `results/week5_combined.md` (and `.csv`), built by `policy/week5_table.py`.
+
+**Versions:**
+- Slurm 26.11.0 (image `slurm-docker-cluster:26.11.0` from PR #8), MariaDB 12.3.4 with `innodb_snapshot_isolation=OFF`.
+- Vendor plugin `qrmi_hres.lua` from `qrmi-community/slurm-hres-plugins` `72acb1d`, unmodified, through our `qrmi.lua` shim.
+
+**Step 0: feed recal windows reach the plugin with no override.** Yes (`results/hres/step0_recal_26.11.0.log`).
+- **The feed:** during every recal window, `/qpus/<id>/state` returns `status: "paused"` (`healthy: true`, 0 slots), which is the plugin's disable condition. So the shim needed no change, and the feed's default output is untouched.
+- **Live check:** feed seed 101 at 36×, restarted 00:26:14Z. The plugin logged each change 11–14 s after the feed's window edge at three of the four edges (13 and 11 s at the two disables, 14 s at the qpu1 re-enable), and 2 s after it at the qpu0 re-enable:
+
+| Event | Expected (wall) | Plugin |
+|---|---|---|
+| qpu0 full recal starts | 00:32:54Z | `00:33:07 qpu0 layer qpu0_c1: paused (full recalibration in progress (simulated)) -> disable_layer=true` |
+| qpu1 full recal starts | 00:34:01Z | `00:34:12 qpu1 layer qpu1_c2: paused (...) -> disable_layer=true` |
+| qpu0 full recal ends | 00:35:41Z | `00:35:43 qpu0 layer qpu0_c1: online (calibrated (simulated)) -> disable_layer=false` |
+| qpu1 full recal ends | 00:36:47Z | `00:37:01 qpu1 layer qpu1_c2: online (...) -> disable_layer=false` |
+
+**Step 1: static, reactive and predictive on 26.11.** Feasible (`results/slurm-26.11/gres_mechanics_26.11.0.log`).
+- **Why it works:** on this cluster the QPU is both a GRES (`Gres=qpu:1` on the static nodes) and an HRES license. The three policies use the GRES, as on 26.05.2.
+- **Checked on 26.11.0:**
+  - `scontrol update NodeName=c1 Gres=qpu:0/1` works on static nodes.
+  - A QPU job pends on `Resources` while c1's QPU is out, and starts on c1 once it's back.
+  - `--hold`, then `ExcNodeList`, then release runs the job on the allowed node.
+  - With every QPU out, a plain `--gres=qpu:1` submit is still rejected (`Requested node configuration is not available`), and a held one is accepted.
+- **Reruns:** all three are rerun on 26.11.0 into `results/slurm-26.11/<policy>/seed<N>/`, so every baseline is on one Slurm version. The vendor plugin is loaded during those runs, but GRES jobs don't request its licenses.
+
+**How hres and reservations request a QPU.**
+- **No "either QPU":** HRES licenses on 26.11.0 can't be requested that way.
+  - `sbatch -L "qpu0:1|qpu1:1"` and `--resources="qpu0:1|qpu1:1"` both fail with `Batch job submission failed: Invalid license specification`.
+  - `-L qpu0:1,qpu1:1` is accepted, but it means both.
+- **Assignment:** so `gen.py --qpu-request license` gives each QPU/hybrid job one license, round-robin in manifest order (`--licenses=qpu<k>:1`, logged as `qpu_license` in `submitted.log`). The manifest is unchanged.
+- **Effect:** under static, reactive and predictive, Slurm puts a job on whichever QPU is free. This pinning alone can lengthen hres and reservations waits, independent of HRES or reservations.
+
+**hres baseline.** The vendor plugin alone. `resources.yaml` defines `qpu0` (layer on c1) and `qpu1` (layer on c2), with `maintenance_cycle 10` and `user_credentials off`. The loop runs with `--observe-only`, only logging recal windows for the overlap metric, as static does.
+
+**Step 3: license-only reservations** (`results/reservations/feasibility_26.11.0.log`, raw output). These work, but only with `Flags=LICENSE_ONLY`:
+- `Licenses=qpu0:1` with no nodes: `Error creating the reservation: Invalid node name specified`.
+- `NodeCnt=0`: `Error creating the reservation: Requested nodes are busy` ("Note, unless nodes are directly requested a reservation must exist in a single partition...").
+- empty `Nodes=`: `Invalid node name specified`.
+- `Flags=LICENSE_ONLY`: `Reservation created`, shown as `Nodes=(null) NodeCnt=0 ... Flags=ANY_NODES ... Licenses=qpu0:1`.
+- **Does it gate starts? Yes.** With a `LICENSE_ONLY` reservation on `qpu0:1` from 00:30:23 to 00:32:23:
+  - A job `-L qpu0:1 --time=05:00` submitted at 00:28:08 pended with `Reason=ReqNodeNotAvail,_May_be_reserved_for_other_job` and started at **00:32:28**, after the reservation.
+  - A job `-L qpu0:1 --time=01:00` that ended before it ran at once.
+  - A classical job `-w c1 --time=05:00` ran at 00:28:29, overlapping the reservation window: it was held only by the test jobs' default whole-node memory, not by the reservation.
+- **Times:** `Duration=00:01:07` is rounded up to `00:02:00`, but `EndTime=` keeps seconds, so reservations use `StartTime` and `EndTime`.
+
+**reservations baseline.**
+- **Plugin off:** HRES runs without the plugin (`config/26.11/hres/resources.noplugin.yaml`, same resources and layers, no `plugin:`), so nothing reads the feed during the run. `run_baseline.sh` installs that file and runs `scontrol reconfigure`; every other 26.11 run reinstalls the plugin version.
+- **Reservations from the schedule:** before the workload starts, `policy/make_reservations.py` turns every recal the feed publishes over the run's horizon into one `Flags=LICENSE_ONLY` reservation on that QPU's license.
+  - The schedule comes from `forecast_log()`, the function the feed uses for `next_recal.start` (exact here); the feed itself only publishes one recal ahead.
+  - Windows are mapped to wall time through the feed's clock, at second precision.
+  - Every `scontrol` call and its output is logged in each run's `reservations.log`, and the reservations are deleted afterwards.
+- **Not on nodes:** no node reservations were used.
+
+**A measurement caveat found while testing reservations.**
+- **What happened:** in a short test run, `qpu-005` started at 00:47:18, 4 s after its reservation and the feed's recal ended (00:47:14). It was still counted as 4 wall s (2.4 feed min) of recal overlap, because the sweep metric's window ends at the loop's next poll (`QPU_IN` logged at 00:47:22).
+- **Why:** the PR #5 metric uses poll times, so a policy that frees a QPU exactly at the true end can be charged up to one poll (≤ 10 s wall, ≤ 6 feed min) of overlap that didn't happen on the feed.
+- **What the table does:** it keeps the PR #5 metric for comparability, and adds a row measured against the feed's true windows.
+
+**Build environment:** the images from PR #8 were reused; nothing was rebuilt.
+
+**Results (Slurm 26.11.0, all 25 runs; `results/week5_combined.md`, simulated).**
+- **Runs:** every run passed its checks, all jobs completed, and every manifest is byte-identical to that seed's PR #5 sweep run.
+- **Values:** median across seeds 1–5 [per-seed values are in the table], in feed minutes. QPU and hybrid p95 are one job each (n ≤ 20).
+
+| Metric | static | reactive | hres | reservations | predictive |
+|---|---|---|---|---|---|
+| Recal-overlap jobs | 6 | 2 | 3 | 2 | 0 |
+| Recal overlap (PR #5 metric, poll-time windows) | 102.6 | 62.4 | 65.4 | 6.6 | 0 |
+| Recal overlap vs the feed's true windows | 110.4 | 72.9 | 65.1 | 0 | 0 |
+| QPU-only wait median | 0 | 0 | 1.2 | 25.8 | 1.8 |
+| QPU-only wait p95 | 25.8 | 38.4 | 60 | 229.2 | 114 |
+| Hybrid wait p95 | 8.4 | 13.8 | 78.6 | 183.6 | 124.8 |
+| Classical wait p95 | 1.8 | 6 | 0.6 | 1.2 | 15.6 |
+| Completion p95 | 117 | 117 | 118.2 | 216.6 | 169.8 |
+| Trade vs predictive, median ratio | 4.8 (n=5) | 6.1 (n=5) | 6.5 (n=3; excludes seeds 2 and 4, where predictive waited less) | – (n=0) | |
+
+*hres and reservations pin each QPU job to one QPU (26.11.0 rejects qpu0:1|qpu1:1); static/reactive/predictive use either QPU, so part of their wait gap may be request type, not mechanism.*
+
+**Observations** (five seeds, simulated; not claims about real QPUs):
+- **hres vs reactive.** The vendor plugin reacting to the feed gave about the same recal overlap as our reactive loop: median 65.4 vs 62.4 feed min, and per seed within 3 feed min except seed 3 (95.4 vs 106.8).
+  - That's expected, since both disable a QPU once the feed says it isn't online, on a ~10 s cycle.
+  - hres waits were longer (QPU-only p95 60 vs 38.4, hybrid p95 78.6 vs 13.8). These runs can't separate how much of that comes from HRES and how much from each job being pinned to one QPU by round-robin. There is no GRES-pinned control.
+- **Reservations remove nearly all overlap with the true windows:** 0 on four seeds, 0.3 feed min (about 1 s, sacct resolution) on seed 1.
+  - The PR #5 metric still shows 0.6–7.2 feed min. That's the poll-time artifact: jobs that started within one poll after the reservation and the recal ended.
+  - They had the longest waits of all five: QPU-only p95 229.2, hybrid p95 183.6, completion p95 216.6. Again, pinning and reservation blocking can't be separated here.
+- **Trade vs predictive.**
+  - Against static and reactive, predictive adds 2–13× as many QPU+hybrid wait minutes as the recal minutes it saves (per seed).
+  - Against hres: on seeds 2 and 4 predictive had *less* total QPU+hybrid wait and less overlap; on seeds 1, 3 and 5 the ratio is 11, 1.5 and 6.5.
+  - Against reservations: predictive waited less on every seed (470–1305 feed min less in total). Neither had real overlap, so no ratio is defined.
+  - Predictive gets the GRES (any free QPU), while reservations and hres are pinned, so this comparison also mixes in the request type.
+- **Classical wait p95 was highest under predictive** (median 15.6 vs 0.6–6). This PR's runs show the same backfill pattern as on 26.05.2 (DEVLOG 2026-11-22), from `sacct.txt` Flags and `queue.log`:
+  - **Predictive seeds 1–3** (classical p95 16.8, 15.6, 16.2): 5, 5 and 4 classical jobs were started by the backfill scheduler (`SchedBackfill`), and 6, 4 and 4 classical jobs were seen pending with reason `Priority`.
+  - **Predictive seeds 4–5** (p95 1.2 and 1.8): no backfill starts and no `Priority` waits.
+  - **Static and reactive:** 0–5 classical backfill starts per seed; their highest classical p95 (14.4, seed 2) also came with backfill starts.
+  - **hres and reservations:** 1 and 0 backfill starts in total.
+  - So classical jobs that queue behind pending higher-priority QPU jobs start through backfill, and wait longer. Why predictive produces more of those waits wasn't checked further.
+- **26.11.0 vs 26.05.2, same workloads and feed** (medians, 26.11.0 → 26.05.2):
+  - Recal overlap: static 102.6 → 116.4, reactive 62.4 → 67.2, predictive 0 → 0.
+  - QPU-only p95: static 25.8 → 24.6, reactive 38.4 → 31.2, predictive 114 → 121.8.
+  - Hybrid p95: static 8.4 → 9, reactive 13.8 → 17.4, predictive 124.8 → 130.8.
+  - Classical p95: static 1.8 → 1.8, reactive 6 → 1.8, predictive 15.6 → 10.8.
+  - Jobs land on different nodes between the versions (static seed 1: `hybrid-012` ran on c1 on 26.11.0, on c2 on 26.05.2), probably because 26.11 uses static nodes and 26.05.2 dynamic ones. So different jobs run into each recal. Not checked further.
+
+**What broke during the runs:**
+1. **A static node set INVAL by the reactive loop.**
+   - Near the end of reactive seed 2 (10:11:38Z), c1's slurmd re-registered while the loop had set `Gres=qpu:0` and job 773 still held the GRES:
+     ```
+     _node_config_validate: gres/qpu: Count changed on node c1 (1 != 0)
+     error: Setting node c1 state to INVAL with reason:gres/qpu count changed and jobs are using them (1 != 0)
+     drain_nodes: node c1 state set to DRAIN
+     error: _slurm_rpc_node_registration node=c1: Invalid argument
+     ```
+   - All of seed 2's jobs had already started and completed, so its results stand.
+   - But the next run's preflight then failed: `State=RESUME` gave `slurm_update error: Invalid node state transition`, and both attempts of reactive seed 3 failed with `c1 inval gres/qpu count changed and jobs are using them (1 != 0)`.
+   - Recovery: `Gres=qpu:1`, then restart the worker, then `State=RESUME`. The preflight now does that, and the runner was restarted.
+   - It happened once across the 10 runs whose loop sets `Gres=qpu:0` (5 reactive, 5 predictive), and never on 26.05.2's dynamic nodes.
+2. **Container restart.** The machine restarted at ~10:35Z during reactive seed 3, and that run was lost.
+   - Docker and the cluster came back without a rebuild.
+   - No stale RUNNING or PENDING jobs were left in accounting, and job IDs continued (801+).
+   - The runner resumed and re-ran seed 3.
+
 ## 2026-12-02: Slurm 26.11.0 + the vendor HRES plugin, driven by the feed (simulated)
 
 **Goal:** a separate Slurm 26.11.0 cluster where the vendor HRES plugin holds a QPU job while our feed marks that QPU down. This is a smoke test, not results. Everything is **simulated**: the QPUs are the feed's, and no QRMI backend or real QPU is involved. The 26.05.2 default is unchanged. Setup: `cluster/README.md`, section "Slurm 26.11 + HRES".

@@ -1,0 +1,17 @@
+[2026-12-03T11:44:10Z] reactive loop: feed=http://feed:8787 map={'qpu0': 'c1', 'qpu1': 'c2'} interval=10.0s (simulated)
+[2026-12-03T11:47:20Z] feed=2026-11-01T02:02:40Z c2/qpu1 QPU_OUT qpu:1->0 (paused: full recalibration in progress (simulated))
+[2026-12-03T11:49:51Z] feed=2026-11-01T03:33:01Z c1/qpu0 QPU_OUT qpu:1->0 (paused: full recalibration in progress (simulated))
+[2026-12-03T11:50:11Z] feed=2026-11-01T03:45:04Z c2/qpu1 QPU_IN qpu:0->1 (online: calibrated (simulated))
+[2026-12-03T11:50:11Z] feed=2026-11-01T03:45:04Z job 892: BadConstraints after all QPUs were out; hold+release to re-validate
+[2026-12-03T11:50:11Z] feed=2026-11-01T03:45:04Z job 889: BadConstraints after all QPUs were out; hold+release to re-validate
+[2026-12-03T11:50:11Z] feed=2026-11-01T03:45:04Z job 888: BadConstraints after all QPUs were out; hold+release to re-validate
+[2026-12-03T11:52:32Z] feed=2026-11-01T05:09:23Z c1/qpu0 QPU_IN qpu:0->1 (online: calibrated (simulated))
+[2026-12-03T12:00:44Z] feed=2026-11-01T10:04:37Z c2/qpu1 QPU_OUT qpu:1->0 (paused: quick recalibration in progress (simulated))
+[2026-12-03T12:01:54Z] feed=2026-11-01T10:46:47Z c2/qpu1 QPU_IN qpu:0->1 (online: calibrated (simulated))
+[2026-12-03T12:02:44Z] feed=2026-11-01T11:16:54Z c1/qpu0 QPU_OUT qpu:1->0 (paused: quick recalibration in progress (simulated))
+[2026-12-03T12:03:44Z] feed=2026-11-01T11:53:03Z c1/qpu0 QPU_IN qpu:0->1 (online: calibrated (simulated))
+[2026-12-03T12:12:16Z] feed=2026-11-01T17:00:18Z c2/qpu1 QPU_OUT qpu:1->0 (paused: quick recalibration in progress (simulated))
+[2026-12-03T12:13:27Z] feed=2026-11-01T17:42:28Z c2/qpu1 QPU_IN qpu:0->1 (online: calibrated (simulated))
+[2026-12-03T12:13:57Z] feed=2026-11-01T18:00:32Z c1/qpu0 QPU_OUT qpu:1->0 (paused: quick recalibration in progress (simulated))
+[2026-12-03T12:15:07Z] feed=2026-11-01T18:42:42Z c1/qpu0 QPU_IN qpu:0->1 (online: calibrated (simulated))
+[2026-12-03T12:16:06Z] reactive loop stopped; all QPUs restored

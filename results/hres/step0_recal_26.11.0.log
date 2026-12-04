@@ -1,0 +1,13 @@
+# Step 0: feed recal windows reach the vendor HRES plugin with no override. SIMULATED. Slurm 26.11.0.
+# Feed seed 101, speed 36, forecast_err_min 0 (the PR #5 sweep settings). Feed (re)started at 2026-12-03T00:26:14Z wall.
+# Expected wall time = feed start + (feed time - epoch) / 36. Plugin lines are from slurmctld.log (maintenance_cycle 10 s).
+feed qpu0 full  start 2026-11-01T04:00:19Z  -> expected wall 00:32:54Z  status during window: paused
+feed qpu0 full  end   2026-11-01T05:40:19Z  -> expected wall 00:35:41Z  status during window: paused
+feed qpu1 full  start 2026-11-01T04:40:17Z  -> expected wall 00:34:01Z  status during window: paused
+feed qpu1 full  end   2026-11-01T06:20:17Z  -> expected wall 00:36:47Z  status during window: paused
+
+[2026-12-03T00:33:07.219] lua: hres_qrmi: qpu0 layer qpu0_c1: paused (full recalibration in progress (simulated)) -> disable_layer=true
+[2026-12-03T00:34:12.118] lua: hres_qrmi: qpu1 layer qpu1_c2: paused (full recalibration in progress (simulated)) -> disable_layer=true
+[2026-12-03T00:35:43.229] lua: hres_qrmi: qpu0 layer qpu0_c1: online (calibrated (simulated)) -> disable_layer=false
+[2026-12-03T00:37:01.115] lua: hres_qrmi: qpu1 layer qpu1_c2: online (calibrated (simulated)) -> disable_layer=false
+
