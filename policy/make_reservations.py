@@ -8,6 +8,9 @@ jobs on c1/c2 are never blocked. Slurm then won't start a license job whose time
 would run into a reservation (checked on 26.11.0: such a job pends with reason
 "ReqNodeNotAvail, May be reserved for other job").
 
+Only published recals get a reservation: the feed's unannounced on-demand recals
+(--ondemand-per-day) are never published, so they are skipped here.
+
 The schedule is the feed's published one: forecast_log() is the function the feed uses
 to publish next_recal.start (with --forecast-err-min 0 that is the exact start). The
 feed itself only publishes the next recal per QPU, so the whole horizon is read from the
@@ -46,10 +49,13 @@ def plan(recals: list[dict], feed_now: datetime, now_wall: float, speed: float,
     Each recal is {"qpu", "kind", "published_start", "true_start", "true_end"}; the
     window is [published_start, published_start + duration] in feed time, mapped to wall
     seconds. Windows already over are dropped; one already running starts min_lead_s from
-    now (a reservation can't start in the past).
+    now (a reservation can't start in the past). Unannounced on-demand recals
+    ("announced": false, no published start) are skipped: nothing was published for them.
     """
     out = []
     for r in recals:
+        if r.get("announced") is False or r.get("published_start") is None:
+            continue
         pub = datetime.fromisoformat(r["published_start"].replace("Z", "+00:00"))
         dur = (datetime.fromisoformat(r["true_end"].replace("Z", "+00:00"))
                - datetime.fromisoformat(r["true_start"].replace("Z", "+00:00"))).total_seconds()
@@ -78,14 +84,17 @@ def create(a: argparse.Namespace) -> int:
         now_wall = time.time()
         body = json.load(r)
     feed_now = datetime.fromisoformat(body["qpus"][0]["updated_at"].replace("Z", "+00:00"))
-    cfg = f.FeedConfig(seed=a.seed, speed=a.speed, forecast_err_min=a.forecast_err_min)
+    cfg = f.FeedConfig(seed=a.seed, speed=a.speed, forecast_err_min=a.forecast_err_min,
+                       ondemand_per_day=a.ondemand_per_day)
     horizon = timedelta(minutes=a.horizon_min * a.speed)
-    recals = f.forecast_log(cfg, feed_now - timedelta(hours=3), feed_now + horizon)
+    recals = f.forecast_log(cfg, feed_now - timedelta(hours=3), feed_now + horizon, mark_announced=True)
     windows = plan(recals, feed_now, now_wall, a.speed)
     ok = True
     with open(a.log, "a") as log:
         log.write(json.dumps({"event": "plan", "feed_now": f._iso(feed_now), "wall_now": wall_iso(now_wall),
                               "seed": a.seed, "speed": a.speed, "horizon_min": a.horizon_min,
+                              "forecast_err_min": a.forecast_err_min, "ondemand_per_day": a.ondemand_per_day,
+                              "skipped_unannounced": sum(r.get("announced") is False for r in recals),
                               "reservations": len(windows), "simulated": True}) + "\n")
         for w in windows:
             cmd = ["create", "reservation", f"ReservationName={w['name']}", f"StartTime={w['start_wall']}",
@@ -121,6 +130,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--speed", type=float, default=36.0)
     ap.add_argument("--forecast-err-min", type=float, default=0.0)
+    ap.add_argument("--ondemand-per-day", type=int, default=0,
+                    help="the feed's on-demand recals (never published, so never reserved)")
     ap.add_argument("--horizon-min", type=float, default=50.0, help="wall minutes ahead to cover")
     ap.add_argument("--log", required=True)
     a = ap.parse_args(argv)

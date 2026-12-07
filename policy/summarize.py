@@ -125,6 +125,10 @@ def forecast_split(overlap: dict, transitions: list[dict], forecast: list[dict],
     can only make the gate hold jobs longer. Each overlapping window (a logged QPU_OUT on
     a node) is matched to the recal on that node's QPU whose true [start, end) contains
     the QPU_OUT's feed time.
+
+    Unannounced on-demand recals (forecast.log "announced": false, no published start)
+    get their own direction, "ondemand": the gate never saw them coming. Logs without the
+    field are all announced recals.
     """
     node_qpu = {n: q for q, n in mapping.items()}
     out_feed = {(t["node"], t["wall"]): ts(t.get("feed_time")) for t in transitions if t.get("action") == "QPU_OUT"}
@@ -139,9 +143,11 @@ def forecast_split(overlap: dict, transitions: list[dict], forecast: list[dict],
     def direction(r: dict | None) -> str:
         if r is None:
             return "unmatched"
+        if r.get("announced") is False:
+            return "ondemand"
         return "exact" if r["offset_s"] == 0 else ("earlier_than_published" if r["offset_s"] > 0 else "later_than_published")
 
-    keys = ("earlier_than_published", "later_than_published", "exact", "unmatched")
+    keys = ("earlier_than_published", "later_than_published", "exact", "ondemand", "unmatched")
     by_dir = {k: {"jobs": set(), "wall_s": 0.0} for k in keys}
     per_recal: dict[tuple, dict] = {}
     for h in overlap["jobs"]:
@@ -165,7 +171,7 @@ def forecast_split(overlap: dict, transitions: list[dict], forecast: list[dict],
     return {"recals_in_run": recals,
             "overlap_by_direction": {k: {"jobs": len(v["jobs"]), "wall_s": round(v["wall_s"], 1),
                                          "feed_min": feed_min(v["wall_s"], speed)} for k, v in by_dir.items()},
-            "recals_by_direction": {k: sum(r["direction"] == k for r in recals) for k in keys[:3]}}
+            "recals_by_direction": {k: sum(r["direction"] == k for r in recals) for k in keys[:4]}}
 
 
 def _makespan(jobs: list[dict], speed: float) -> dict | None:
@@ -287,9 +293,9 @@ def main(argv: list[str] | None = None) -> int:
         # means "windows were observed" there, and 2-3 (QPU actually taken out) don't apply.
         "1_qpu_taken_out_and_restored": summary["transitions"]["QPU_OUT"] > 0 and summary["transitions"]["QPU_IN"] > 0,
     }
-    # Checks 2-3 need the loop to take QPUs out (reactive, predictive). static, hres and
-    # reservations run it with --observe-only (it only logs the recal windows).
-    if policy in ("reactive", "predictive"):
+    # Checks 2-3 need the loop to take QPUs out (reactive, predictive, predictive-pinned).
+    # static, hres and reservations run it with --observe-only (it only logs the recal windows).
+    if policy in ("reactive", "predictive", "predictive-pinned"):
         checks["2_qpu_job_pending_while_qpu_out"] = len(pending_examples) > 0
         checks["3_classical_running_on_qpu_out_node"] = len(running_examples) > 0
     summary["checks"] = checks

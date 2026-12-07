@@ -86,5 +86,33 @@ class LicenseRequestTests(unittest.TestCase):
                          [x for x in a_gres if x != "--gres=qpu:1"])
         self.assertEqual(gen.sbatch_args(c, "/o", license="qpu0"), gen.sbatch_args(c, "/o"))  # classical untouched
 
+
+class GresAndLicenseTests(unittest.TestCase):
+    """--qpu-request gres+license (predictive-pinned): GRES + the round-robin license, held."""
+
+    def test_both_requests_and_hold(self):
+        m = gen.make_manifest(1, 30, 1.5)
+        lic = gen.license_for(m)
+        q = next(j for j in m["jobs"] if j["qpu"])
+        a = gen.sbatch_args(q, "/o", hold_qpu=True, license=lic[q["idx"]], gres_too=True)
+        self.assertIn("--gres=qpu:1", a)
+        self.assertIn(f"--licenses={lic[q['idx']]}:1", a)
+        self.assertIn("--hold", a)
+        # license-only (hres/reservations) never holds and has no GRES
+        b = gen.sbatch_args(q, "/o", hold_qpu=True, license=lic[q["idx"]])
+        self.assertNotIn("--gres=qpu:1", b)
+        self.assertNotIn("--hold", b)
+
+    def test_same_pinning_as_license_mode(self):
+        m = gen.make_manifest(2, 30, 1.5)
+        lic = gen.license_for(m)
+        for j in m["jobs"]:
+            a = gen.sbatch_args(j, "/o", hold_qpu=True, license=lic.get(j["idx"]), gres_too=True)
+            b = gen.sbatch_args(j, "/o", license=lic.get(j["idx"]))
+            pick = lambda xs: [x for x in xs if x.startswith("--licenses=")]
+            self.assertEqual(pick(a), pick(b))
+        c = next(j for j in m["jobs"] if not j["qpu"])
+        self.assertEqual(gen.sbatch_args(c, "/o", True, None, True), gen.sbatch_args(c, "/o"))  # classical untouched
+
 if __name__ == "__main__":
     unittest.main()

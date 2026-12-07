@@ -195,6 +195,112 @@ class ForecastErrorTests(unittest.TestCase):
             self.assertEqual(st["next_recal"]["start"], r["published_start"])
 
 
+class OndemandTests(unittest.TestCase):
+    """--ondemand-per-day K: unannounced on-demand recals (an ASSUMPTION; default off)."""
+
+    # sha256 of the feed's output before on-demand recals existed (seeds 42, 101-105 x
+    # forecast error 0/60 min, 3 days from the epoch: qpu_state every 7 min, forecast_log).
+    GOLDEN = ("161c43742f3fa122d5da21eb1cd048f377fa7fe09409819cbac51d9e7b76f194",
+              "da7f56990998cc5045c47524d529825d9e504eab392496e72ddec3286dff6491")
+
+    def test_off_is_byte_identical_to_before(self):
+        import hashlib
+        h1, h2 = hashlib.sha256(), hashlib.sha256()
+        for seed in (42, 101, 102, 103, 104, 105):
+            for n in (0, 60):
+                cfg = f.FeedConfig(seed=seed, forecast_err_min=n)
+                t = cfg.epoch
+                while t < cfg.epoch + timedelta(days=3):
+                    for q in f.qpu_ids(cfg):
+                        h1.update(json.dumps(f.qpu_state(cfg, q, t), sort_keys=True).encode())
+                    t += timedelta(minutes=7)
+                h2.update(json.dumps(f.forecast_log(cfg, cfg.epoch, cfg.epoch + timedelta(days=3)),
+                                     sort_keys=True).encode())
+        self.assertEqual((h1.hexdigest(), h2.hexdigest()), self.GOLDEN)
+        self.assertEqual(f.FeedConfig().ondemand_per_day, 0)
+
+    def ondemand(self, cfg, days=20):
+        log = f.forecast_log(cfg, cfg.epoch, cfg.epoch + timedelta(days=days))
+        return log, [r for r in log if r["kind"] == "ondemand"]
+
+    def test_one_per_qpu_per_day_40_min_no_overlap(self):
+        for seed in (101, 102, 103, 104, 105):
+            cfg = f.FeedConfig(seed=seed, ondemand_per_day=1, forecast_err_min=60)
+            log, od = self.ondemand(cfg)
+            for q in f.qpu_ids(cfg):
+                mine = [r for r in od if r["qpu"] == q]
+                days = [f._day_index(cfg, f.parse_time(r["true_start"])) for r in mine]
+                self.assertEqual(days, list(range(20)), (seed, q))
+                for r in mine:
+                    s, e = f.parse_time(r["true_start"]), f.parse_time(r["true_end"])
+                    self.assertEqual(e - s, timedelta(minutes=cfg.quick_recal_min))
+                    self.assertLessEqual(e, f._day_start(cfg, f._day_index(cfg, s)) + f.DAY)
+                    day = f._day_index(cfg, s)
+                    for d in (day - 1, day, day + 1):
+                        for w in f._day_windows(cfg, q, d):   # announced recals and maintenance
+                            self.assertTrue(e <= w.start or s >= w.end, (seed, q, r, w))
+
+    def test_marked_unannounced_and_announced_marked(self):
+        cfg = f.FeedConfig(seed=101, ondemand_per_day=1)
+        log, od = self.ondemand(cfg, days=3)
+        self.assertTrue(od)
+        for r in od:
+            self.assertIs(r["announced"], False)
+            self.assertIsNone(r["published_start"])
+            self.assertIsNone(r["offset_s"])
+        self.assertTrue(all(r["announced"] is True for r in log if r["kind"] != "ondemand"))
+        # Off: no field unless asked for; mark_announced adds it without other changes.
+        off = f.FeedConfig(seed=101)
+        plain = f.forecast_log(off, off.epoch, off.epoch + timedelta(days=3))
+        self.assertTrue(all("announced" not in r for r in plain))
+        marked = f.forecast_log(off, off.epoch, off.epoch + timedelta(days=3), mark_announced=True)
+        self.assertEqual([{k: v for k, v in r.items() if k != "announced"} for r in marked], plain)
+        self.assertTrue(all(r["announced"] is True for r in marked))
+        # The announced recals are the same with on-demand recals on.
+        self.assertEqual([r for r in log if r["kind"] != "ondemand"], marked)
+
+    def test_paused_while_running_but_never_next_recal(self):
+        cfg = f.FeedConfig(seed=102, ondemand_per_day=1, forecast_err_min=60)
+        log, od = self.ondemand(cfg, days=3)
+        announced = {(r["qpu"], r["true_start"]): r for r in log if r["announced"]}
+        published = {r["published_start"] for r in announced.values()}
+        for r in od:
+            s, e = f.parse_time(r["true_start"]), f.parse_time(r["true_end"])
+            for t in (s - timedelta(minutes=1), s, s + timedelta(minutes=20), e - timedelta(seconds=1)):
+                st = f.qpu_state(cfg, r["qpu"], t)
+                if s <= t < e:
+                    self.assertEqual(st["status"], "paused")
+                    self.assertIn("ondemand", st["status_reason"])
+                self.assertNotEqual(st["next_recal"]["start"], r["true_start"])
+                self.assertIn(st["next_recal"]["start"], published)
+                self.assertNotEqual(st["next_recal"].get("kind"), "ondemand")
+        # Outside on-demand windows the served state differs from the off config only in drift
+        # (an on-demand recal resets it), never in next_recal or in status.
+        off = f.FeedConfig(seed=102, forecast_err_min=60)
+        t = cfg.epoch
+        while t < cfg.epoch + timedelta(days=2):
+            for q in f.qpu_ids(cfg):
+                a, b = f.qpu_state(cfg, q, t), f.qpu_state(off, q, t)
+                self.assertEqual(a["next_recal"], b["next_recal"])
+                if a["status"] != b["status"]:
+                    self.assertIn("ondemand", a["status_reason"])
+            t += timedelta(minutes=11)
+
+    def test_deterministic_and_seeded(self):
+        mk = lambda s: self.ondemand(f.FeedConfig(seed=s, ondemand_per_day=1), days=5)[1]
+        self.assertEqual(mk(101), mk(101))
+        self.assertNotEqual([r["true_start"] for r in mk(101)], [r["true_start"] for r in mk(102)])
+
+    def test_cli_flag(self):
+        import contextlib, io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            f.main(["--seed", "101", "--ondemand-per-day", "1", "--dump-forecast",
+                    "2026-01-05T00:00:00Z", "2026-01-06T00:00:00Z"])
+        recs = [json.loads(x) for x in buf.getvalue().splitlines()]
+        self.assertEqual(sum(r["kind"] == "ondemand" for r in recs), 2)
+
+
 class OverrideTests(unittest.TestCase):
     """Test-only status override (PUT /qpus/<id>/override), used by the HRES smoke test."""
 

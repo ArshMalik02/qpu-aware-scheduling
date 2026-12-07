@@ -1,0 +1,88 @@
+# Step 0 checks on Slurm 26.11.0 (SIMULATED QPUs), 2026-12-07. Raw sbatch/squeue/scontrol/sacct output.
+== 0A. Can a job request BOTH --gres=qpu:1 and --licenses=qpu0:1? (plugin config: baked resources.yaml)
+[23:10:05Z] $ sbatch --parsable -J combo -c1 --mem=500M --gres=qpu:1 --licenses=qpu0:1 -o /dev/null --wrap sleep 8
+    1143
+    (exit 0)
+[23:10:08Z] $ q
+    JOBID|NAME|STATE|REASON|TRES_PER_NODE|LICENSES|NODELIST
+    1143|combo|RUNNING|None|gres/qpu:1|qpu0:1|c1
+    (exit 0)
+== 0B. How squeue %b (tres-per-node) and %W (licenses) show GRES, license and combined jobs
+[23:10:14Z] $ q -j 1144,1145,1146
+    JOBID|NAME|STATE|REASON|TRES_PER_NODE|LICENSES|NODELIST
+    1146|combo|PENDING|JobHeldUser|gres/qpu:1|qpu1:1|
+    1145|lic-only|PENDING|JobHeldUser|N/A|qpu1:1|
+    1144|gres-only|PENDING|JobHeldUser|gres/qpu:1|(null)|
+    (exit 0)
+== 0C. scontrol update NodeName=c1 Gres=qpu:0: does it block a combined qpu0 job? a license-only qpu0 job?
+[23:10:15Z] $ scontrol update NodeName=c1 Gres=qpu:0
+    (exit 0)
+[23:10:19Z] $ q -j 1147,1148
+    JOBID|NAME|STATE|REASON|TRES_PER_NODE|LICENSES|NODELIST
+    1147|combo-q0|PENDING|ReqNodeNotAvail, May be reserved for other job|gres/qpu:1|qpu0:1|
+    1148|lic-q0|RUNNING|None|N/A|qpu0:1|c1
+    (exit 0)
+[23:10:19Z] $ scontrol update NodeName=c1 Gres=qpu:1
+    (exit 0)
+[23:10:25Z] $ q -j 1147,1148
+    JOBID|NAME|STATE|REASON|TRES_PER_NODE|LICENSES|NODELIST
+    1147|combo-q0|PENDING|Resources|gres/qpu:1|qpu0:1|c1
+    (exit 0)
+== 0D. Held combined job: ExcNodeList + release (predictive gate); and excluded from its only node
+[23:10:50Z] $ q -j 1149
+    JOBID|NAME|STATE|REASON|TRES_PER_NODE|LICENSES|NODELIST
+    1149|held-combo|PENDING|JobHeldUser|gres/qpu:1|qpu1:1|
+    (exit 0)
+[23:10:50Z] $ scontrol update JobId=1149 ExcNodeList=c1
+    (exit 0)
+[23:10:50Z] $ scontrol release 1149
+    (exit 0)
+[23:10:55Z] $ sacct -X -n -P -j 1149 -o JobID,JobName,State,NodeList
+    1149|held-combo|COMPLETED|c2
+    (exit 0)
+[23:10:55Z] $ scontrol update JobId=1150 ExcNodeList=c1
+    (exit 0)
+[23:10:55Z] $ scontrol release 1150
+    (exit 0)
+[23:11:01Z] $ q -j 1150
+    JOBID|NAME|STATE|REASON|TRES_PER_NODE|LICENSES|NODELIST
+    1150|excl-own|PENDING|ReqNodeNotAvail, May be reserved for other job|gres/qpu:1|qpu0:1|
+    (exit 0)
+       JobState=PENDING Reason=ReqNodeNotAvail,_May_be_reserved_for_other_job Dependency=(null)
+== 0E. Plugin OFF (resources.noplugin.yaml) + qpu0 paused by the feed: does a license-only qpu0 job start?
+[23:11:16Z] $ scontrol show license qpu0
+    LicenseName=qpu0
+        Total=1 Used=0 Free=1 Reserved=0 Remote=no
+        LayerName=qpu0_c1 Nodes=c1 Mode=1 DisableHRES=false DisableLayer=false ConfTotal=1 BaseUsage=0
+        Base=(null)
+    (exit 0)
+[23:11:16Z] $ PUT /qpus/qpu0/override paused
+    {
+      "qpu": "qpu0",
+      "override": {
+        "status": "paused",
+        "status_reason": "step 0 test (simulated)"
+      },
+      "simulated": true
+    }
+[23:11:28Z] $ scontrol show license qpu0
+    LicenseName=qpu0
+        Total=1 Used=0 Free=1 Reserved=0 Remote=no
+        LayerName=qpu0_c1 Nodes=c1 Mode=1 DisableHRES=false DisableLayer=false ConfTotal=1 BaseUsage=0
+        Base=(null)
+    (exit 0)
+[23:11:33Z] $ sacct -X -n -P -j 1151 -o JobID,JobName,State,Start,NodeList
+    1151|lic-q0-paused|COMPLETED|2026-12-07T23:11:28|c1
+    (exit 0)
+[23:11:33Z] $ DELETE /qpus/qpu0/override
+    {
+      "qpu": "qpu0",
+      "override": null,
+      "simulated": true
+    }
+[23:11:43Z] restored the plugin resources.yaml
+[23:11:43Z] $ sinfo -N -o %N %T %G
+    NODELIST STATE GRES
+    c1 idle qpu:1
+    c2 idle qpu:1
+    (exit 0)

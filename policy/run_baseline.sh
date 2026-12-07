@@ -16,6 +16,9 @@
 #   DRAIN_MIN     max minutes to wait for the queue to empty afterwards (default 15)
 #   FORECAST_ERR_MIN  feed forecast error N (default 0 = exact): published next_recal.start
 #                 = true start + U(-N, +N) feed min; the recal itself stays at the true start
+#   ONDEMAND_PER_DAY  unannounced on-demand recals per QPU per simulated day (default 0 = none;
+#                 an assumption): the QPU pauses for quick_recal_min, but next_recal never shows
+#                 it and reservations are never made for it
 #   DEST          where results go (default $RESULTS_DIR/<policy>/seed<N>)
 #   RESULTS_DIR   default results
 #   CLUSTER_ENV_FILE  compose env file for the cluster, e.g. .env.26.11 (default: none = 26.05.2)
@@ -26,6 +29,11 @@
 #                 feed); the loop only observes recal windows (reactive.py --observe-only)
 #   reservations  HRES licenses without the plugin, plus one license-only reservation per
 #                 published recal (policy/make_reservations.py); the loop only observes
+#   predictive-pinned  predictive.py with each QPU/hybrid job pinned to one QPU like hres and
+#                 reservations: --gres=qpu:1 --licenses=qpu<k>:1 (same round-robin), submitted
+#                 held, HRES licenses without the plugin (resources.noplugin.yaml). The GRES
+#                 still lets the loop take a QPU out and the gate release only onto the job's
+#                 own QPU's node; the license only pins.
 #
 # Unattended-safe: a non-empty queue before the run is cancelled (and waited out) instead
 # of failing; on any early exit the trap cancels this run's jobs, waits for the queue to
@@ -40,13 +48,15 @@ RUN_MIN=${RUN_MIN:-20}
 RATE_PER_MIN=${RATE_PER_MIN:-1.5}
 DRAIN_MIN=${DRAIN_MIN:-15}
 export FORECAST_ERR_MIN=${FORECAST_ERR_MIN:-0}
+export ONDEMAND_PER_DAY=${ONDEMAND_PER_DAY:-0}
 INTERVAL_S=10
 RUN=/data/results/run
 RESULTS_DIR=${RESULTS_DIR:-results}
 DEST=${DEST:-${RESULTS_DIR}/${POLICY}/seed${SEED}}
 CLUSTER_ENV_FILE=${CLUSTER_ENV_FILE:-}
-QPU_REQ=gres    # gres | license
+QPU_REQ=gres    # gres | license | gres+license
 HRES_MODE=""    # "" | plugin | noplugin (26.11 resources.yaml for this run)
+PINNING="none: either QPU (GRES)"
 
 case "$POLICY" in
     static)     LOOP="python3 /data/policy/reactive.py --observe-only --interval $INTERVAL_S"; HOLD="" ;;
@@ -54,10 +64,13 @@ case "$POLICY" in
     predictive) LOOP="python3 /data/policy/predictive.py --interval $INTERVAL_S --feed-speed $FEED_SPEED"
                 HOLD="--hold-qpu" ;;
     hres)       LOOP="python3 /data/policy/reactive.py --observe-only --interval $INTERVAL_S"; HOLD=""
-                QPU_REQ=license; HRES_MODE=plugin ;;
+                QPU_REQ=license; HRES_MODE=plugin; PINNING="license qpu<k>:1, round-robin (gen.py license_for)" ;;
     reservations) LOOP="python3 /data/policy/reactive.py --observe-only --interval $INTERVAL_S"; HOLD=""
-                QPU_REQ=license; HRES_MODE=noplugin ;;
-    *) echo "unknown POLICY=$POLICY (static|reactive|predictive|hres|reservations)" >&2; exit 2 ;;
+                QPU_REQ=license; HRES_MODE=noplugin; PINNING="license qpu<k>:1, round-robin (gen.py license_for)" ;;
+    predictive-pinned) LOOP="python3 /data/policy/predictive.py --interval $INTERVAL_S --feed-speed $FEED_SPEED"
+                HOLD="--hold-qpu"; QPU_REQ=gres+license; HRES_MODE=noplugin
+                PINNING="--gres=qpu:1 --licenses=qpu<k>:1, round-robin (gen.py license_for), resources.noplugin.yaml; gate releases only onto the license's node" ;;
+    *) echo "unknown POLICY=$POLICY (static|reactive|predictive|predictive-pinned|hres|reservations)" >&2; exit 2 ;;
 esac
 
 ctl() { docker exec slurmctld "$@"; }
@@ -89,7 +102,7 @@ on_exit() {
 trap on_exit EXIT
 trap 'exit 130' INT TERM HUP  # so a killed run still goes through on_exit
 
-echo "==> [$POLICY seed $SEED] cluster + feed sidecar (feed seed $FEED_SEED, speed ${FEED_SPEED}x, forecast error ±${FORECAST_ERR_MIN} min; simulated)"
+echo "==> [$POLICY seed $SEED] cluster + feed sidecar (feed seed $FEED_SEED, speed ${FEED_SPEED}x, forecast error ±${FORECAST_ERR_MIN} min, on-demand recals/QPU/day ${ONDEMAND_PER_DAY}; simulated)"
 compose up -d >/dev/null && compose up -d --force-recreate feed >/dev/null
 for _ in $(seq 1 30); do
     ctl python3 -c "import urllib.request; urllib.request.urlopen('http://feed:8787/healthz')" 2>/dev/null && break
@@ -161,14 +174,14 @@ fi
 start_utc=$(ctl date -u +%Y-%m-%dT%H:%M:%S)
 
 # Run config: summarize.py reads policy and feed_speed from here.
-printf '{"policy": "%s", "seed": %s, "feed_seed": %s, "feed_speed": %s, "forecast_err_min": %s, "run_min": %s, "rate_per_min": %s, "poll_interval_s": %s, "map": "qpu0=c1,qpu1=c2", "slurm_version": "%s", "qpu_request": "%s", "hres_config": "%s", "start_utc": "%s", "simulated": true}\n' \
-    "$POLICY" "$SEED" "$FEED_SEED" "$FEED_SPEED" "$FORECAST_ERR_MIN" "$RUN_MIN" "$RATE_PER_MIN" "$INTERVAL_S" "$SLURM_VERSION_RUN" "$QPU_REQ" "${HRES_MODE:-none}" "$start_utc" \
+printf '{"policy": "%s", "seed": %s, "feed_seed": %s, "feed_speed": %s, "forecast_err_min": %s, "run_min": %s, "rate_per_min": %s, "poll_interval_s": %s, "map": "qpu0=c1,qpu1=c2", "slurm_version": "%s", "qpu_request": "%s", "hres_config": "%s", "pinning": "%s", "ondemand_per_day": %s, "start_utc": "%s", "simulated": true}\n' \
+    "$POLICY" "$SEED" "$FEED_SEED" "$FEED_SPEED" "$FORECAST_ERR_MIN" "$RUN_MIN" "$RATE_PER_MIN" "$INTERVAL_S" "$SLURM_VERSION_RUN" "$QPU_REQ" "${HRES_MODE:-none}" "$PINNING" "$ONDEMAND_PER_DAY" "$start_utc" \
     | docker exec -i slurmctld tee "$RUN/run_config.json" >/dev/null
 
 if [ "$POLICY" = reservations ]; then
     echo "==> License-only reservations from the feed's published recal schedule"
     ctl python3 /data/policy/make_reservations.py create --seed "$FEED_SEED" --speed "$FEED_SPEED" \
-        --forecast-err-min "$FORECAST_ERR_MIN" --horizon-min $((RUN_MIN + DRAIN_MIN + 5)) \
+        --forecast-err-min "$FORECAST_ERR_MIN" --ondemand-per-day "$ONDEMAND_PER_DAY" --horizon-min $((RUN_MIN + DRAIN_MIN + 5)) \
         --log "$RUN/reservations.log" | sed 's/^/    /'
 fi
 
@@ -209,8 +222,9 @@ from datetime import timedelta
 import calibration_feed as f
 q = [json.loads(l) for l in open(sys.argv[1] + '/queue.log') if l.strip()]
 end = max(f.parse_time(x['feed_time']) for x in q if x.get('feed_time')) + timedelta(hours=4)
-cfg = f.FeedConfig(seed=$FEED_SEED, speed=$FEED_SPEED, forecast_err_min=$FORECAST_ERR_MIN)
-for r in f.forecast_log(cfg, cfg.epoch, end):
+cfg = f.FeedConfig(seed=$FEED_SEED, speed=$FEED_SPEED, forecast_err_min=$FORECAST_ERR_MIN,
+                   ondemand_per_day=$ONDEMAND_PER_DAY)
+for r in f.forecast_log(cfg, cfg.epoch, end, mark_announced=True):
     print(json.dumps(r))
 PY"
 
