@@ -113,6 +113,17 @@ class RecalOverlapTests(unittest.TestCase):
                          {"earlier_than_published": 0, "later_than_published": 0, "exact": 1, "ondemand": 1})
         self.assertEqual([x["direction"] for x in r["recals_in_run"]], ["ondemand", "exact"])
 
+    def test_pending_for_qpu_out(self):
+        # either-QPU jobs: only "Resources" counts
+        self.assertTrue(s.pending_for_qpu_out("5", "Resources", {"c1"}, {}))
+        self.assertFalse(s.pending_for_qpu_out("5", "JobHeldUser", {"c1"}, {}))
+        self.assertFalse(s.pending_for_qpu_out("5", "ReqNodeNotAvail", {"c1"}, {}))
+        # pinned jobs: any reason, but only while their own QPU's node is out
+        pinned = {"7": "c1", "8": "c2"}
+        self.assertTrue(s.pending_for_qpu_out("7", "JobHeldUser", {"c1"}, pinned))
+        self.assertTrue(s.pending_for_qpu_out("7", "ReqNodeNotAvail, May be reserved for other job", {"c1"}, pinned))
+        self.assertFalse(s.pending_for_qpu_out("8", "Resources", {"c1"}, pinned))
+
     def test_feed_min_uses_given_speed(self):
         self.assertEqual(s.feed_min(60, 36), 36.0)
         self.assertEqual(s.feed_min(60, 72), 72.0)
