@@ -1,0 +1,55 @@
+JobID|JobName|State|Submit|Start|End|Elapsed|NodeList|ReqTRES|Flags
+4757|hybrid-000|COMPLETED|2026-12-09T21:51:41|2026-12-09T21:51:41|2026-12-09T21:52:25|00:00:44|c1|billing=2,cpu=2,mem=500M,node=1|SchedMain,StartReceived
+4758|classical-001|COMPLETED|2026-12-09T21:52:18|2026-12-09T21:52:19|2026-12-09T21:52:23|00:00:04|c1|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4759|classical-002|COMPLETED|2026-12-09T21:52:19|2026-12-09T21:52:22|2026-12-09T21:52:40|00:00:18|c1|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4760|classical-003|COMPLETED|2026-12-09T21:52:29|2026-12-09T21:52:31|2026-12-09T21:53:09|00:00:38|c1|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4761|hybrid-004|COMPLETED|2026-12-09T21:53:42|2026-12-09T21:53:42|2026-12-09T21:55:16|00:01:34|c1|billing=2,cpu=2,mem=500M,node=1|SchedMain,StartReceived
+4762|classical-005|COMPLETED|2026-12-09T21:53:48|2026-12-09T21:53:48|2026-12-09T21:55:51|00:02:03|c1|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4763|classical-006|COMPLETED|2026-12-09T21:54:18|2026-12-09T21:54:19|2026-12-09T21:55:26|00:01:07|c1|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4764|classical-007|COMPLETED|2026-12-09T21:54:20|2026-12-09T21:54:22|2026-12-09T21:55:17|00:00:55|c2|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4765|qpu-008|FAILED|2026-12-09T21:54:35|None|2026-12-09T21:54:35|00:00:00|None assigned|billing=1,cpu=1,mem=500M,node=1|StartReceived
+4766|qpu-008|FAILED|2026-12-09T21:54:40|None|2026-12-09T21:54:40|00:00:00|None assigned|billing=1,cpu=1,mem=500M,node=1|StartReceived
+4767|qpu-008|FAILED|2026-12-09T21:54:45|None|2026-12-09T21:54:45|00:00:00|None assigned|billing=1,cpu=1,mem=500M,node=1|StartReceived
+4768|qpu-008|FAILED|2026-12-09T21:54:50|None|2026-12-09T21:54:50|00:00:00|None assigned|billing=1,cpu=1,mem=500M,node=1|StartReceived
+4769|qpu-008|FAILED|2026-12-09T21:54:55|None|2026-12-09T21:54:55|00:00:00|None assigned|billing=1,cpu=1,mem=500M,node=1|StartReceived
+4770|qpu-008|FAILED|2026-12-09T21:55:00|None|2026-12-09T21:55:00|00:00:00|None assigned|billing=1,cpu=1,mem=500M,node=1|StartReceived
+4771|qpu-008|FAILED|2026-12-09T21:55:05|None|2026-12-09T21:55:05|00:00:00|None assigned|billing=1,cpu=1,mem=500M,node=1|StartReceived
+4772|classical-009|COMPLETED|2026-12-09T21:55:05|2026-12-09T21:55:05|2026-12-09T21:57:13|00:02:08|c2|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4773|qpu-008|FAILED|2026-12-09T21:55:10|None|2026-12-09T21:55:10|00:00:00|None assigned|billing=1,cpu=1,mem=500M,node=1|StartReceived
+4774|qpu-008|FAILED|2026-12-09T21:55:15|None|2026-12-09T21:55:15|00:00:00|None assigned|billing=1,cpu=1,mem=500M,node=1|StartReceived
+4775|qpu-008|FAILED|2026-12-09T21:55:20|None|2026-12-09T21:55:20|00:00:00|None assigned|billing=1,cpu=1,mem=500M,node=1|StartReceived
+4776|qpu-008|FAILED|2026-12-09T21:55:25|None|2026-12-09T21:55:25|00:00:00|None assigned|billing=1,cpu=1,mem=500M,node=1|StartReceived
+4777|qpu-008|COMPLETED|2026-12-09T21:55:30|2026-12-09T21:55:32|2026-12-09T21:57:04|00:01:32|c1|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4778|classical-010|COMPLETED|2026-12-09T21:55:51|2026-12-09T21:55:51|2026-12-09T21:56:22|00:00:31|c1|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4779|hybrid-011|COMPLETED|2026-12-09T21:56:55|2026-12-09T21:56:55|2026-12-09T22:00:57|00:04:02|c2|billing=2,cpu=2,mem=500M,node=1|SchedMain,StartReceived
+4780|qpu-012|COMPLETED|2026-12-09T21:58:20|2026-12-09T21:59:00|2026-12-09T21:59:08|00:00:08|c1|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4781|classical-013|COMPLETED|2026-12-09T21:58:29|2026-12-09T21:58:47|2026-12-09T21:59:22|00:00:35|c2|billing=1,cpu=1,mem=500M,node=1|SchedBackfill,StartReceived
+4782|qpu-014|COMPLETED|2026-12-09T21:59:09|2026-12-09T21:59:11|2026-12-09T21:59:43|00:00:32|c1|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4783|qpu-015|COMPLETED|2026-12-09T21:59:28|2026-12-09T21:59:43|2026-12-09T22:00:24|00:00:41|c1|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4784|classical-016|COMPLETED|2026-12-09T22:00:03|2026-12-09T22:00:03|2026-12-09T22:01:13|00:01:10|c2|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4785|classical-017|COMPLETED|2026-12-09T22:01:49|2026-12-09T22:01:49|2026-12-09T22:05:50|00:04:01|c1|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4786|qpu-018|COMPLETED|2026-12-09T22:02:34|2026-12-09T22:02:34|2026-12-09T22:04:04|00:01:30|c1|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4787|classical-019|COMPLETED|2026-12-09T22:04:47|2026-12-09T22:04:48|2026-12-09T22:05:38|00:00:50|c1|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4788|qpu-020|COMPLETED|2026-12-09T22:05:37|2026-12-09T22:05:37|2026-12-09T22:06:59|00:01:22|c1|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4789|qpu-021|COMPLETED|2026-12-09T22:06:11|2026-12-09T22:06:11|2026-12-09T22:06:16|00:00:05|c2|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4790|classical-022|COMPLETED|2026-12-09T22:07:28|2026-12-09T22:07:28|2026-12-09T22:07:35|00:00:07|c1|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4791|hybrid-023|COMPLETED|2026-12-09T22:08:33|2026-12-09T22:08:33|2026-12-09T22:08:50|00:00:17|c1|billing=2,cpu=2,mem=500M,node=1|SchedMain,StartReceived
+4792|classical-024|COMPLETED|2026-12-09T22:08:47|2026-12-09T22:08:47|2026-12-09T22:10:52|00:02:05|c1|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4793|classical-025|COMPLETED|2026-12-09T22:08:49|2026-12-09T22:08:50|2026-12-09T22:08:53|00:00:03|c1|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4794|qpu-026|COMPLETED|2026-12-09T22:09:39|2026-12-09T22:09:39|2026-12-09T22:11:16|00:01:37|c2|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4795|hybrid-027|COMPLETED|2026-12-09T22:12:17|2026-12-09T22:12:19|2026-12-09T22:16:20|00:04:01|c1|billing=2,cpu=2,mem=500M,node=1|SchedMain,StartReceived
+4796|qpu-028|COMPLETED|2026-12-09T22:12:32|2026-12-09T22:12:43|2026-12-09T22:13:26|00:00:43|c2|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4797|qpu-029|COMPLETED|2026-12-09T22:12:33|2026-12-09T22:13:26|2026-12-09T22:13:51|00:00:25|c2|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4798|qpu-030|COMPLETED|2026-12-09T22:13:11|2026-12-09T22:13:51|2026-12-09T22:13:55|00:00:04|c2|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4799|qpu-031|COMPLETED|2026-12-09T22:14:32|2026-12-09T22:14:32|2026-12-09T22:16:57|00:02:25|c2|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4800|qpu-032|COMPLETED|2026-12-09T22:16:03|2026-12-09T22:16:20|2026-12-09T22:16:49|00:00:29|c1|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4801|classical-033|COMPLETED|2026-12-09T22:16:32|2026-12-09T22:16:32|2026-12-09T22:17:27|00:00:55|c1|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4802|classical-034|COMPLETED|2026-12-09T22:17:05|2026-12-09T22:17:05|2026-12-09T22:19:55|00:02:50|c1|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4803|hybrid-035|COMPLETED|2026-12-09T22:17:33|2026-12-09T22:17:33|2026-12-09T22:19:30|00:01:57|c1|billing=2,cpu=2,mem=500M,node=1|SchedMain,StartReceived
+4804|qpu-036|COMPLETED|2026-12-09T22:17:44|2026-12-09T22:17:44|2026-12-09T22:20:37|00:02:53|c2|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4805|hybrid-037|COMPLETED|2026-12-09T22:18:13|2026-12-09T22:19:30|2026-12-09T22:19:33|00:00:03|c1|billing=2,cpu=2,mem=500M,node=1|SchedMain,StartReceived
+4806|hybrid-038|COMPLETED|2026-12-09T22:18:35|2026-12-09T22:19:33|2026-12-09T22:19:37|00:00:04|c1|billing=2,cpu=2,mem=500M,node=1|SchedMain,StartReceived
+4807|classical-039|COMPLETED|2026-12-09T22:19:13|2026-12-09T22:19:33|2026-12-09T22:19:37|00:00:04|c2|billing=1,cpu=1,mem=500M,node=1|SchedBackfill,StartReceived
+4808|hybrid-040|COMPLETED|2026-12-09T22:19:53|2026-12-09T22:19:53|2026-12-09T22:21:37|00:01:44|c1|billing=2,cpu=2,mem=500M,node=1|SchedMain,StartReceived
+4809|classical-041|COMPLETED|2026-12-09T22:20:10|2026-12-09T22:20:10|2026-12-09T22:21:32|00:01:22|c1|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
+4810|qpu-042|COMPLETED|2026-12-09T22:20:11|2026-12-09T22:20:37|2026-12-09T22:21:29|00:00:52|c2|billing=1,cpu=1,mem=500M,node=1|SchedMain,StartReceived
