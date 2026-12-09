@@ -101,6 +101,8 @@ class Block:
         self.S = {k: json.loads((d / "summary.json").read_text()) for k, d in self.dirs.items() if d}
         self.bad = [str(d) for (p, s), d in self.dirs.items() if d and (d / "manifest.json").read_bytes()
                     != (res / "static" / f"seed{s}" / "manifest.json").read_bytes()]
+        self.failed = {k: sorted(c for c, ok in S.get("checks", {}).items() if not ok)
+                       for k, S in self.S.items() if not all(S.get("checks", {}).values())}
         self._split: dict = {}
 
     def version(self, p, s):
@@ -123,7 +125,8 @@ class Block:
     def cell(self, p, s, fn):
         if (p, s) not in self.S:
             return "–"
-        return w5.fmt(self.val(p, s, fn)) + ("†" if self.version(p, s) == "26.05.2" else "")
+        return (w5.fmt(self.val(p, s, fn)) + ("†" if self.version(p, s) == "26.05.2" else "")
+                + ("‡" if (p, s) in self.failed else ""))
 
     def metric_tables(self, metrics, level, rows_csv, extra_csv, note_after_first=None):
         out, head = [], self.head()
@@ -181,6 +184,10 @@ class Block:
         out += ["| **median ratio** (seeds where defined) | " + " | ".join(med_cell(b) for b in bases) + " |", ""]
         return out
 
+    def failed_notes(self, label):
+        return [f"‡ {label} {p} seed {s}: failed check{'s' if len(c) > 1 else ''} {', '.join(c)} "
+                "(its values are kept; see DEVLOG)." for (p, s), c in sorted(self.failed.items())]
+
     def missing(self):
         return [f"{p}/seed{s}" for p in self.policies for s in SEEDS if (p, s) not in self.S]
 
@@ -202,7 +209,8 @@ def main(argv: list[str] | None = None) -> int:
            "job times and the forecast-error parameters are **assumptions**. For seed N every run uses workload seed N "
            "and feed seed 100+N, RUN_MIN 30, 10 s poll" + (", and the same job manifest as results/static/seed<N>/."
                                                            if not bad else f"; MANIFEST MISMATCH: {bad}."), "",
-           "**Slurm version** is in each column header (a 26.05.2 value is marked †). Everything new here ran on "
+           "**Slurm version** is in each column header (a 26.05.2 value is marked †; a run that failed one of "
+           "summarize.py's sanity checks is marked ‡ and listed under its table). Everything new here ran on "
            "Slurm 26.11.0 (`CLUSTER_ENV_FILE=.env.26.11`); Table 1's static, reactive and predictive columns are "
            "the week-5 runs (26.11.0 reruns where they exist, else the PR #5 sweep on 26.05.2).", "",
            "**predictive-pinned** is predictive with the same per-job single-QPU pinning as hres and reservations: "
@@ -225,6 +233,7 @@ def main(argv: list[str] | None = None) -> int:
     out += b1.trade_table("predictive-pinned", ["static", "reactive", "hres", "reservations"], "###", rows,
                           {"scenario": "exact"})
     out += [PIN_NOTE, ""]
+    out += [*b1.failed_notes("Table 1"), ""] if b1.failed else []
     if b1.missing():
         out += [f"Table 1 not run yet: {', '.join(b1.missing())}.", ""]
 
@@ -250,6 +259,7 @@ def main(argv: list[str] | None = None) -> int:
         out += b.metric_tables(w5.METRICS + split_metrics, "####", rows, {"scenario": e})
         out += b.trade_table("predictive", ["reservations", "reactive"], "####", rows, {"scenario": e})
         out += b.trade_table("predictive-pinned", ["reservations", "reactive"], "####", rows, {"scenario": e})
+        out += [*b.failed_notes(e), ""] if b.failed else []
         if b.missing():
             out += [f"{e} not run yet: {', '.join(b.missing())}.", ""]
 

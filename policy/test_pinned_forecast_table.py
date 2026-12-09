@@ -65,6 +65,27 @@ class SplitTests(unittest.TestCase):
             self.assertIsNone(pt.t2_dir(res, "E1", "predictive-pinned", 1))
             self.assertEqual(pt.t1_dir(res, "predictive-pinned", 1), res / "pinned_predictive/seed1")
 
+    def test_run_failing_a_check_is_marked_and_listed(self):
+        with tempfile.TemporaryDirectory() as t:
+            res = Path(t)
+            for s in pt.SEEDS:
+                (res / "static" / f"seed{s}").mkdir(parents=True)
+                (res / "static" / f"seed{s}" / "manifest.json").write_text("[]")
+                for p in ("reservations", "predictive"):
+                    d = res / "forecast_err_26.11/E1" / p / f"seed{s}"
+                    d.mkdir(parents=True)
+                    (d / "manifest.json").write_text("[]")
+                    ok = not (p == "predictive" and s == 2)
+                    (d / "summary.json").write_text(json.dumps(
+                        {"checks": {"0_all_jobs_completed": True, "3_classical_running_on_qpu_out_node": ok}}))
+            b = pt.Block(res, ["reservations", "predictive"], lambda p, s: pt.t2_dir(res, "E1", p, s), "2_E1")
+            self.assertEqual(b.failed, {("predictive", 2): ["3_classical_running_on_qpu_out_node"]})
+            b.version = lambda p, s: "26.11.0"
+            self.assertTrue(b.cell("predictive", 2, lambda S: 0).endswith("‡"))
+            self.assertFalse(b.cell("predictive", 1, lambda S: 0).endswith("‡"))
+            self.assertEqual(len(b.failed_notes("E1")), 1)
+            self.assertIn("predictive seed 2", b.failed_notes("E1")[0])
+
     def test_scenarios_match_the_runner(self):
         src = (Path(__file__).resolve().parent / "run_pinned_fe.sh").read_text()
         for e, (n, od, _) in pt.SCENARIOS.items():
