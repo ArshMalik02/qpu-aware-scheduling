@@ -98,6 +98,32 @@ class DecideTests(unittest.TestCase):
         self.assertEqual(set(p.HELD_REASONS), {"JobHeldUser", "JobHeldAdmin"})
 
 
+class PinnedTests(unittest.TestCase):
+    """predictive-pinned: a job with --licenses=qpu<k>:1 may only use qpu<k>'s node."""
+
+    def test_pinned_nodes_parse(self):
+        self.assertEqual(p.pinned_nodes("qpu0:1", MAP), ["c1"])
+        self.assertEqual(p.pinned_nodes("qpu1:1", MAP), ["c2"])
+        self.assertIsNone(p.pinned_nodes("(null)", MAP))   # GRES-only job: not pinned
+        self.assertIsNone(p.pinned_nodes("", MAP))
+        self.assertIsNone(p.pinned_nodes("other:2", MAP))  # a license that isn't a QPU
+
+    def test_pinned_job_ignores_the_other_qpu(self):
+        # only qpu1 (c2) fits, but the job is pinned to qpu0 (c1): it must stay held
+        states = {"qpu0": state("online", 30), "qpu1": state("online", 300)}
+        ok = p.fitting_nodes(states, MAP, {"qpu0": T0, "qpu1": T0}, 120, 36, 10)
+        self.assertEqual(ok, ["c2"])
+        pinned = p.pinned_nodes("qpu0:1", MAP)
+        ok = [n for n in ok if n in pinned]
+        self.assertEqual(p.decide(True, ok, NODES, None), ("stay", None))
+
+    def test_pinned_job_released_only_onto_its_node(self):
+        states = {"qpu0": state("online", 300), "qpu1": state("online", 300)}
+        ok = [n for n in p.fitting_nodes(states, MAP, {"qpu0": T0, "qpu1": T0}, 120, 36, 10)
+              if n in p.pinned_nodes("qpu1:1", MAP)]
+        self.assertEqual(p.decide(True, ok, NODES, None), ("release", ("c1",)))  # excludes the other node only
+
+
 class ParseTests(unittest.TestCase):
     def test_slurm_limit(self):
         self.assertEqual(p.parse_slurm_limit("2:00"), 120)

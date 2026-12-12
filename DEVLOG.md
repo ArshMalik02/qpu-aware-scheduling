@@ -1,3 +1,112 @@
+## 2026-12-09: Pinned predictive and forecast error on Slurm 26.11.0 (simulated)
+
+**Goal:** two questions, on the Slurm 26.11.0 cluster (`CLUSTER_ENV_FILE=.env.26.11`; 26.05.2 stays the default). Everything is **simulated**.
+- (a) How much of the wait gap between predictive and reservations comes from each QPU job being pinned to one QPU? A new policy, predictive-pinned, uses the same per-job pinning as hres and reservations.
+- (b) How do reservations and predictive behave when the advance recal schedule is wrong? Forecast error = announced recals that start earlier or later than published, plus unannounced on-demand recals.
+
+Tables: `results/pinned_forecast_table.md` (and `.csv`), built by `policy/pinned_forecast_table.py`. `results/week5_combined.md`, `results/sweep_table.md` and `results/forecast_err/table.md` are unchanged.
+
+**Settings:** as in week 5. For seed N: workload seed N, feed seed 100+N, 36× (1 wall s = 0.6 feed min), 10 s poll, RUN_MIN 30, seeds 1–5. Every run's `manifest.json` is byte-identical to `results/static/seed<N>/manifest.json` (checked by the runner after each run, and again by the table script). Runs: `policy/run_pinned_fe.sh` (resumable; commits each run directory once it passes).
+
+**Step 0: can one job carry both a GRES and a license?** Yes (`results/pinned_predictive/step0_26.11.0.log`, raw output):
+- **0A:** `sbatch --gres=qpu:1 --licenses=qpu0:1` is accepted, and the job runs on c1 (qpu0's layer node).
+- **0B:** `squeue` shows both: `%b` = `gres/qpu:1`, `%W` = `qpu0:1` (`(null)` for a GRES-only job).
+- **0C:** with c1 set to `Gres=qpu:0`, a combined qpu0 job pends `ReqNodeNotAvail, May be reserved for other job`, while a license-only qpu0 job **runs** on c1. After `Gres=qpu:1` the combined job pends `Resources`, then starts on c1. So the GRES, not the license, is what the loop's QPU_OUT blocks.
+- **0D:** a held combined qpu1 job with `ExcNodeList=c1`, then released, ran on c2 (its own node). A combined qpu0 job excluded from c1 (its only node) pends `ReqNodeNotAvail` indefinitely.
+- **0E:** with the plugin off (`resources.noplugin.yaml`) and qpu0 paused by the feed, the qpu0 license stays `Free=1`, and a license-only qpu0 job started. Without the plugin, a license doesn't block anything during a recal.
+
+**How predictive-pinned pins a job, and why this way.**
+- **Request:** each QPU/hybrid job asks for `--gres=qpu:1 --licenses=qpu<k>:1`, submitted held. `k` is the same round-robin in manifest order that hres and reservations use (`gen.py --qpu-request gres+license`, logged as `qpu_license` in `submitted.log`). The manifest is unchanged.
+- **The license pins.** HRES runs without the plugin (`resources.noplugin.yaml`, as for reservations), so `qpu<k>` only says "this job can run only on qpu<k>'s node" (0A, 0E).
+- **The GRES keeps predictive's mechanism.** The loop takes a QPU out with `Gres=qpu:0` and the gate releases held jobs with `ExcNodeList`, exactly as for predictive (0C).
+- **The gate change:** `predictive.py` reads each pending job's licenses (`squeue %W`) and keeps only the job's own node in its fitting set. Without this, the gate could exclude a job's only node and leave it pending forever (0D). predictive's rules are otherwise unchanged; for a GRES-only job `%W` is `(null)` and nothing changes.
+- **Why not licenses alone:** the loop would have nothing to take out (0E), and plugin-driven license blocking would make it hres, not predictive.
+- **Why not `-w <node>`:** that pins too, but differently from hres and reservations, which pin through the license. Using the same license keeps the request identical apart from the GRES.
+
+**Forecast-error model (all parameters are assumptions).**
+- **Shifted announced recals** (`--forecast-err-min N`, from PR #5): the feed publishes `next_recal.start` = true start + U(−N, +N) feed min; the recal happens at the true start. Here N = 60.
+- **Unannounced on-demand recals** (new, `--ondemand-per-day K`):
+  - K per QPU per simulated day, kind `ondemand`, 40 feed min (`quick_recal_min`).
+  - Start: seeded (stream `(seed, qpu, "ondemand", day)`), uniform over the free time between announced recals and maintenance, never overlapping them, ending within the day, at whole seconds.
+  - While one runs the feed reports the QPU `paused`, like any recal, so reactive's and predictive's loops take it out. It is never published: `next_recal` skips it even while it runs, and `make_reservations.py` never reserves it. `forecast_log()` marks it `announced: false`.
+  - Like the other recals, it resets the drift age (`last_calibrated`).
+  - Here K = 1.
+  - With K = 0 the feed's output is byte-identical to before (golden hashes unchanged; tests in `feed/test_calibration_feed.py`).
+- **Scenarios:** E0 exact (N=0, K=0); E1 shifted only (N=60, K=0); E2 on-demand only (N=0, K=1); E3 both (N=60, K=1). Same seeds, workloads and announced schedule in each.
+- **Policies:** reservations, predictive, predictive-pinned, reactive (reactive ignores the forecast, so it's the "no forecast" reference). (a) is also E0's predictive-pinned column; it wasn't run twice.
+
+**Metrics:** as in `week5_combined.md`. The overlap vs the feed's true windows is split into on-demand recals, announced recals that came earlier than published, later than published, and at the published time. Trade ratios are reported against predictive and against predictive-pinned.
+
+**Results (Slurm 26.11.0, 110 runs in the tables, 80 of them new; `results/pinned_forecast_table.md`, simulated).**
+- **Runs:** all jobs completed in every run, and every manifest is byte-identical to `results/static/seed<N>/manifest.json`. 79 of the 80 new runs passed all of summarize.py's checks. E1 predictive seed 2 failed check 3 on all four full runs (see "What broke"); its values are kept and marked ‡ in the table.
+- **Values:** medians across seeds 1–5 [per-seed values are in the table], in feed minutes. QPU and hybrid p95 are one job each (n ≤ 20).
+
+*Table 1: exact forecast. static, reactive, hres, reservations and predictive are the week-5 runs; predictive-pinned is new.*
+
+| Metric | static | reactive | hres | reservations | predictive | predictive-pinned |
+|---|---|---|---|---|---|---|
+| Recal-overlap jobs | 6 | 2 | 3 | 2 | 0 | 0 |
+| Recal overlap (PR #5 metric, poll-time windows) | 102.6 | 62.4 | 65.4 | 6.6 | 0 | 0 |
+| Recal overlap vs the feed's true windows | 110.4 | 72.9 | 65.1 | 0 | 0 | 0 |
+| QPU-only wait median | 0 | 0 | 1.2 | 25.8 | 1.8 | 24.9 |
+| QPU-only wait p95 | 25.8 | 38.4 | 60 | 229.2 | 114 | 223.2 |
+| Hybrid wait p95 | 8.4 | 13.8 | 78.6 | 183.6 | 124.8 | 186.6 |
+| Classical wait p95 | 1.8 | 6 | 0.6 | 1.2 | 15.6 | 1.2 |
+| Completion p95 | 117 | 117 | 118.2 | 216.6 | 169.8 | 224.4 |
+| Trade vs predictive-pinned, median ratio | 11.5 (n=5) | 18.3 (n=5) | 15.1 (n=5) | 35.5 (n=1; on seeds 2–5 predictive-pinned waited less) | | |
+
+*Table 2: forecast error. Parameters are assumptions; reservations / predictive / predictive-pinned / reactive.*
+
+| Metric | E0 exact | E1 shifted ±60 | E2 on-demand | E3 both |
+|---|---|---|---|---|
+| Overlap vs the feed's true windows | 0.2 / 0 / 0 / 68.2 | 42.1 / 0 / 0 / 68.7 | 28.9 / 17.3 / 10.7 / 68.1 | 62 / 19.4 / 12 / 68 |
+| … from on-demand recals | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 28.9 / 17.3 / 10.7 / 0 | 28.9 / 16.8 / 12 / 4.2 |
+| … from recals EARLIER than published | – | 0 / 0 / 0 / 45.5 | – | 0 / 0 / 0 / 45.4 |
+| … from recals LATER than published | – | 42.1 / 0 / 0 / 18.6 | – | 40 / 0 / 0 / 18.6 |
+| Recal overlap (PR #5 metric) | 7.2 / 0 / 0 / 60.6 | 46.8 / 0 / 0 / 61.8 | 36 / 12 / 6 / 61.2 | 70.2 / 13.8 / 6 / 61.2 |
+| QPU-only wait median | 25.8 / 1.8 / 24.9 / 0 | 44.1 / 1.8 / 61.8 / 0 | 26.4 / 2.4 / 28.5 / 0.6 | 46.8 / 2.1 / 60.3 / 0 |
+| QPU-only wait p95 | 229.2 / 115.8 / 223.2 / 31.8 | 241.2 / 114.6 / 224.4 / 32.4 | 229.2 / 115.2 / 223.2 / 34.3 | 231.6 / 114 / 220.2 / 34.3 |
+| Hybrid wait p95 | 183.6 / 124.8 / 186.6 / 13.8 | 181.2 / 104.4 / 188.4 / 13.8 | 183 / 125.4 / 189 / 16.8 | 181.2 / 108.6 / 188.4 / 15 |
+| Completion p95 | 223.8 / 171.6 / 224.4 / 117 | 219 / 149.4 / 245.4 / 117 | 216.6 / 166.2 / 228 / 117 | 225 / 150.6 / 241.2 / 117 |
+| Trade vs predictive (reactive), median ratio | 6.5 (n=5) | 6.5 (n=5) | 4.7 (n=5) | 5.7 (n=5) |
+
+E0's reservations and predictive are reruns with the E0 settings, so they differ slightly from Table 1 (e.g. reservations' true overlap 0.2 vs 0).
+
+**Observations** (five seeds, simulated; the forecast-error parameters are assumptions, and none of this is a claim about real QPUs):
+- **Pinning explains most of the predictive–reservations wait gap.**
+  - With the same gate, pinning each job to one QPU raised predictive's QPU-only wait median from 1.8 to 24.9 (reservations 25.8), QPU-only p95 from 114 to 223.2 (229.2) and hybrid p95 from 124.8 to 186.6 (183.6). Recal overlap stayed 0.
+  - Per seed, predictive-pinned's TOTAL QPU+hybrid wait (summed over all QPU and hybrid jobs) was 3–52 feed min *less* than week-5 reservations' on seeds 2–5, and 234 feed min more on seed 1.
+  - Seed 1's +234 comes almost entirely from one job, `qpu-010` (60 s limit, submitted 61 s before the qpu0 full-recal reservation). It waited 0 in the week-5 reservations run and 218.4 in the E0 reservations rerun.
+  - Against the E0 reservations rerun, predictive-pinned's total extra QPU+hybrid wait is −8.4, −4.8, +0.6, −17.9 and −45 feed min (seeds 1–5).
+  - So in week 5, the gap between predictive and reservations was mostly the request type (either QPU vs one QPU), not reservations vs the gate.
+  - Against static, reactive and hres, the trade ratio roughly doubles to triples when the pinned gate is the reference (11.5, 18.3, 15.1 vs 4.8, 6.1, 6.5).
+- **The classical-wait pattern went away with pinning.** predictive-pinned's classical p95 is 1.2 (predictive 15.6). Classical jobs started by backfill (`SchedBackfill` in `sacct.txt`): 1, 0, 0, 0, 0 per seed, vs 5, 5, 4 on predictive seeds 1–3 in week 5. Why pinned jobs leave fewer classical jobs queued behind them wasn't checked.
+- **Shifted recals (E1) hurt reservations; they barely touched the gate.**
+  - Reservations' true overlap went from ~0 to 42.1. All of it is from recals that came **later** than published, and all of it is jobs that STARTED inside the true window after the reservation (placed at the published time) had ended.
+  - Reservations' and predictive-pinned's QPU-only wait medians rose (25.8 → 44.1 and 24.9 → 61.8): a reservation or gate window placed early or late holds jobs while the QPU is actually free.
+  - predictive and predictive-pinned stayed at 0 median overlap (predictive 5.8 and 1.9 on seeds 3 and 4, from recals that came earlier than published). That comes from two things reservations don't have: the live-status loop (QPU_OUT as soon as the feed reports `paused`, at the true start), and the gate holding jobs once the published start has passed.
+  - So E1 compares reservations alone with forecast + live status. A fair comparison needs reservations plus live status. That's a follow-up; it was not run here.
+- **Unannounced on-demand recals (E2) reach every forecast-based policy.**
+  - Each E2 and E3 run has exactly 2 on-demand recals (one per QPU; assumption: 1 per QPU per simulated day).
+  - Overlap with them: reservations 28.9, predictive 17.3, predictive-pinned 10.7 (median). Per seed it ranges from 0 to ~66, so the medians are noisy.
+  - The predictive vs predictive-pinned difference is noise, not an effect of pinning: the E2 means are 17.4 vs 23.1 (the reverse order of the medians), and on seed 5 it's 0.1 vs 64.4.
+  - Nothing can hold jobs ahead of a recal that's never announced. A job already running when it starts overlaps, whatever the policy. The loop only stops *new* jobs from starting once the feed reports `paused`.
+  - Reactive's overlap was mostly from announced recals (68.1). It overlapped on-demand recals on 2 of 5 seeds (35.5 and 6.6; median 0). Why less often than the forecast-based policies wasn't checked.
+- **E3 adds up:** reservations' overlap is about E1 + E2 (on-demand 28.9 + later-than-published 40 = 62). predictive and predictive-pinned stay at their E2 levels (19.4, 12), mostly from on-demand recals (predictive also 8.3 and 2.6 from early recals on seeds 3 and 4).
+- **Forecast-based policies still overlap less than reactive in median** in every scenario (true overlap: reactive ~68 in all four, reservations ≤ 62, predictive ≤ 19.4). Not on every seed: on seed 5, E2 reservations (66.5) and predictive-pinned (64.4) overlapped more than reactive (45.2), and so did E3 reservations (78.5 vs 45.4). With 1 on-demand recal per QPU per day and ±60 min shifts (assumptions), predictive still trades 4.7–6.5 feed min of extra QPU+hybrid wait per feed min of overlap it saves vs reactive.
+
+**What broke during the runs:**
+1. **Check 2 never fired for predictive-pinned.** A pinned job whose QPU is out is held by the gate (`JobHeldUser`), or pends `ReqNodeNotAvail` (Step 0C). Slurm never says `Resources`, which is what check 2 looked for. `summarize.py` now counts a pinned job as "pending while QPU out" when it's pending, with any reason, while its own QPU is out (`pending_for_qpu_out`, tested). GRES-only jobs are checked as before.
+2. **On-demand placement bugs, found while checking the feed option, before any run:** a window could start late enough to end after the day's end (and then overlap the next day's on-demand recal), and starts had sub-second parts that the forecast log rounded away. Fixed: windows must end within the day, starts are whole seconds.
+3. **Container restarts:** the machine restarted four times during the runs (once during (a) seed 4, three times during the E1 runs). Docker and the cluster came back without a rebuild each time; the interrupted run was lost, and the runner resumed and re-ran it.
+4. **E1 predictive seed 2 failed check 3 on all four full runs.** Check 3 needs at least one classical job seen running on a node while that node's QPU is out.
+   - In all four runs: every job completed, checks 0–2 passed, the manifest was identical, and overlap was 0.
+   - In all six QPU-out windows of that run, every classical job then running was on the other node.
+   - Other runs see few such jobs too (1–6 per run), so this looks like chance with sparse, short classical jobs, not a broken loop.
+   - Only one of the four runs is committed (`results/forecast_err_26.11/E1/predictive/seed2/`); the others were overwritten by the next attempt. It is kept, marked ‡ in the table, and its values are in the medians. The check was not changed.
+   - Because it never passes check 3, `run_pinned_fe.sh` will re-run E1 predictive seed 2 on every invocation (twice, then report it as failed). Use `ITEMS` to skip it.
+5. **E1 predictive seed 3 failed check 3 once** (same pattern), then passed on its second attempt; the passing run is the one in the table.
+
 ## 2026-12-03: Week 5, part 2: hres and reservations baselines on Slurm 26.11.0 (simulated)
 
 **Goal:** two new baselines against predictive on the Slurm 26.11.0 cluster (`--env-file .env.26.11`), with the PR #5 sweep settings: feed seed 100+N, 36×, 10 s poll, exact forecast, RUN_MIN 30, seeds 1–5, same workload. Everything is **simulated**. Combined table: `results/week5_combined.md` (and `.csv`), built by `policy/week5_table.py`.

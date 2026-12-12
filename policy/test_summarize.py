@@ -85,7 +85,44 @@ class RecalOverlapTests(unittest.TestCase):
         self.assertEqual((d["later_than_published"]["jobs"], d["later_than_published"]["wall_s"]), (1, 60.0))
         self.assertEqual(d["unmatched"]["jobs"], 0)
         self.assertEqual(len(r["recals_in_run"]), 2)  # the day-2 recal is after feed_end
-        self.assertEqual(r["recals_by_direction"], {"earlier_than_published": 1, "later_than_published": 1, "exact": 0})
+        self.assertEqual(r["recals_by_direction"],
+                         {"earlier_than_published": 1, "later_than_published": 1, "exact": 0, "ondemand": 0})
+
+    def test_forecast_split_ondemand(self):
+        # An unannounced on-demand recal on c1 (no published start) gets its own direction;
+        # an announced exact one on c2 stays "exact".
+        trans = [
+            {"wall": "2026-11-18T10:00:00Z", "feed_time": "2026-11-01T09:00:10Z", "node": "c1", "action": "QPU_OUT"},
+            {"wall": "2026-11-18T10:05:00Z", "feed_time": "2026-11-01T07:00:05Z", "node": "c2", "action": "QPU_OUT"},
+        ]
+        fc = [
+            {"qpu": "qpu0", "kind": "ondemand", "true_start": "2026-11-01T09:00:00Z", "true_end": "2026-11-01T09:40:00Z",
+             "published_start": None, "offset_s": None, "offset_min": None, "announced": False},
+            {"qpu": "qpu1", "kind": "quick", "true_start": "2026-11-01T07:00:00Z", "true_end": "2026-11-01T07:40:00Z",
+             "published_start": "2026-11-01T07:00:00Z", "offset_s": 0, "offset_min": 0.0, "announced": True},
+        ]
+        jobs = [job("1", "qpu", "c1", "2026-11-18T09:59:30", "2026-11-18T10:00:30"),
+                job("2", "hybrid", "c2", "2026-11-18T10:04:00", "2026-11-18T10:06:00")]
+        ov = s.recal_overlap(jobs, trans, speed=36, run_end=END)
+        r = s.forecast_split(ov, trans, fc, {"qpu0": "c1", "qpu1": "c2"}, 36,
+                             feed_end=datetime(2026, 11, 1, 18, 0))
+        d = r["overlap_by_direction"]
+        self.assertEqual((d["ondemand"]["jobs"], d["ondemand"]["wall_s"]), (1, 30.0))
+        self.assertEqual((d["exact"]["jobs"], d["exact"]["wall_s"]), (1, 60.0))
+        self.assertEqual(r["recals_by_direction"],
+                         {"earlier_than_published": 0, "later_than_published": 0, "exact": 1, "ondemand": 1})
+        self.assertEqual([x["direction"] for x in r["recals_in_run"]], ["ondemand", "exact"])
+
+    def test_pending_for_qpu_out(self):
+        # either-QPU jobs: only "Resources" counts
+        self.assertTrue(s.pending_for_qpu_out("5", "Resources", {"c1"}, {}))
+        self.assertFalse(s.pending_for_qpu_out("5", "JobHeldUser", {"c1"}, {}))
+        self.assertFalse(s.pending_for_qpu_out("5", "ReqNodeNotAvail", {"c1"}, {}))
+        # pinned jobs: any reason, but only while their own QPU's node is out
+        pinned = {"7": "c1", "8": "c2"}
+        self.assertTrue(s.pending_for_qpu_out("7", "JobHeldUser", {"c1"}, pinned))
+        self.assertTrue(s.pending_for_qpu_out("7", "ReqNodeNotAvail, May be reserved for other job", {"c1"}, pinned))
+        self.assertFalse(s.pending_for_qpu_out("8", "Resources", {"c1"}, pinned))
 
     def test_feed_min_uses_given_speed(self):
         self.assertEqual(s.feed_min(60, 36), 36.0)

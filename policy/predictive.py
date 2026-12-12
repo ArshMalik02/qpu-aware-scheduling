@@ -105,6 +105,21 @@ def fitting_nodes(states: dict[str, dict], mapping: dict[str, str], now_feed: di
     return sorted(out)
 
 
+def pinned_nodes(licenses: str, mapping: dict[str, str]) -> list[str] | None:
+    """Nodes a job is pinned to by its QPU licenses (pure), or None if it isn't pinned.
+
+    squeue %W prints the job's licenses, e.g. "qpu0:1" or "(null)". With
+    POLICY=predictive-pinned a job requests --gres=qpu:1 --licenses=qpu<k>:1, and the
+    HRES license qpu<k> has one layer, on mapping[qpu<k>]; the job can only run there.
+    A gate that excluded that node would leave the job pending forever (checked on
+    26.11.0: "ReqNodeNotAvail, May be reserved for other job"), so the fitting set is
+    restricted to it instead.
+    """
+    names = [x.split(":")[0].split("(")[0] for x in (licenses or "").split(",")]
+    nodes = sorted({mapping[n] for n in names if n in mapping})
+    return nodes or None
+
+
 def decide(held: bool, fitting: list[str], all_nodes: list[str],
            current_exc: tuple[str, ...] | None) -> tuple[str, tuple[str, ...] | None]:
     """The gate's per-job decision (pure) -> (action, ExcNodeList to set).
@@ -163,18 +178,21 @@ class PredictiveLoop(Loop):
             return  # no feed state yet
         now = self.now_feed()
         states = {q: s for q, (s, _) in self.last_state.items()}
-        out = run("squeue", "-h", "-t", "PD", "-o", "%i|%r|%b|%l")
+        out = run("squeue", "-h", "-t", "PD", "-o", "%i|%r|%b|%l|%W")
         seen = set()
         for line in out.splitlines():
             parts = line.split("|")
-            if len(parts) != 4 or "qpu" not in parts[2]:
+            if len(parts) != 5 or "qpu" not in parts[2]:
                 continue
-            jid, reason, _, lim = parts
+            jid, reason, _, lim, lic = parts
             seen.add(jid)
             limit_s = parse_slurm_limit(lim)
             if limit_s is None:
                 continue
             ok = fitting_nodes(states, self.mapping, now, limit_s, self.speed, self.interval)
+            pinned = pinned_nodes(lic, self.mapping)
+            if pinned is not None:  # predictive-pinned: only the job's own QPU counts
+                ok = [n for n in ok if n in pinned]
             held = reason in HELD_REASONS
             j = self.jobs.setdefault(jid, {"exc": None, "gated": False})
             action, exc = decide(held, ok, list(self.mapping.values()), j["exc"])

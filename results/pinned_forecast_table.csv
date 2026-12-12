@@ -1,0 +1,1321 @@
+table,scenario,metric,policy,seed,value,slurm_version,simulated
+1_exact,exact,Recal-overlap jobs,static,1,6,26.11.0,True
+1_exact,exact,Recal-overlap jobs,reactive,1,3,26.11.0,True
+1_exact,exact,Recal-overlap jobs,hres,1,3,26.11.0,True
+1_exact,exact,Recal-overlap jobs,reservations,1,3,26.11.0,True
+1_exact,exact,Recal-overlap jobs,predictive,1,0,26.11.0,True
+1_exact,exact,Recal-overlap jobs,predictive-pinned,1,0,26.11.0,True
+1_exact,exact,Recal-overlap jobs,static,2,5,26.11.0,True
+1_exact,exact,Recal-overlap jobs,reactive,2,2,26.11.0,True
+1_exact,exact,Recal-overlap jobs,hres,2,3,26.11.0,True
+1_exact,exact,Recal-overlap jobs,reservations,2,1,26.11.0,True
+1_exact,exact,Recal-overlap jobs,predictive,2,0,26.11.0,True
+1_exact,exact,Recal-overlap jobs,predictive-pinned,2,0,26.11.0,True
+1_exact,exact,Recal-overlap jobs,static,3,6,26.11.0,True
+1_exact,exact,Recal-overlap jobs,reactive,3,2,26.11.0,True
+1_exact,exact,Recal-overlap jobs,hres,3,2,26.11.0,True
+1_exact,exact,Recal-overlap jobs,reservations,3,2,26.11.0,True
+1_exact,exact,Recal-overlap jobs,predictive,3,0,26.11.0,True
+1_exact,exact,Recal-overlap jobs,predictive-pinned,3,0,26.11.0,True
+1_exact,exact,Recal-overlap jobs,static,4,3,26.11.0,True
+1_exact,exact,Recal-overlap jobs,reactive,4,2,26.11.0,True
+1_exact,exact,Recal-overlap jobs,hres,4,3,26.11.0,True
+1_exact,exact,Recal-overlap jobs,reservations,4,1,26.11.0,True
+1_exact,exact,Recal-overlap jobs,predictive,4,0,26.11.0,True
+1_exact,exact,Recal-overlap jobs,predictive-pinned,4,0,26.11.0,True
+1_exact,exact,Recal-overlap jobs,static,5,7,26.11.0,True
+1_exact,exact,Recal-overlap jobs,reactive,5,2,26.11.0,True
+1_exact,exact,Recal-overlap jobs,hres,5,2,26.11.0,True
+1_exact,exact,Recal-overlap jobs,reservations,5,2,26.11.0,True
+1_exact,exact,Recal-overlap jobs,predictive,5,0,26.11.0,True
+1_exact,exact,Recal-overlap jobs,predictive-pinned,5,0,26.11.0,True
+1_exact,exact,Recal overlap (feed min),static,1,143.4,26.11.0,True
+1_exact,exact,Recal overlap (feed min),reactive,1,62.4,26.11.0,True
+1_exact,exact,Recal overlap (feed min),hres,1,65.4,26.11.0,True
+1_exact,exact,Recal overlap (feed min),reservations,1,6.6,26.11.0,True
+1_exact,exact,Recal overlap (feed min),predictive,1,0.0,26.11.0,True
+1_exact,exact,Recal overlap (feed min),predictive-pinned,1,0.0,26.11.0,True
+1_exact,exact,Recal overlap (feed min),static,2,99.6,26.11.0,True
+1_exact,exact,Recal overlap (feed min),reactive,2,65.4,26.11.0,True
+1_exact,exact,Recal overlap (feed min),hres,2,68.4,26.11.0,True
+1_exact,exact,Recal overlap (feed min),reservations,2,0.6,26.11.0,True
+1_exact,exact,Recal overlap (feed min),predictive,2,0.0,26.11.0,True
+1_exact,exact,Recal overlap (feed min),predictive-pinned,2,0.0,26.11.0,True
+1_exact,exact,Recal overlap (feed min),static,3,151.8,26.11.0,True
+1_exact,exact,Recal overlap (feed min),reactive,3,106.8,26.11.0,True
+1_exact,exact,Recal overlap (feed min),hres,3,95.4,26.11.0,True
+1_exact,exact,Recal overlap (feed min),reservations,3,7.2,26.11.0,True
+1_exact,exact,Recal overlap (feed min),predictive,3,0.0,26.11.0,True
+1_exact,exact,Recal overlap (feed min),predictive-pinned,3,0.0,26.11.0,True
+1_exact,exact,Recal overlap (feed min),static,4,57.0,26.11.0,True
+1_exact,exact,Recal overlap (feed min),reactive,4,45.0,26.11.0,True
+1_exact,exact,Recal overlap (feed min),hres,4,48.0,26.11.0,True
+1_exact,exact,Recal overlap (feed min),reservations,4,4.2,26.11.0,True
+1_exact,exact,Recal overlap (feed min),predictive,4,0.0,26.11.0,True
+1_exact,exact,Recal overlap (feed min),predictive-pinned,4,0.0,26.11.0,True
+1_exact,exact,Recal overlap (feed min),static,5,102.6,26.11.0,True
+1_exact,exact,Recal overlap (feed min),reactive,5,39.0,26.11.0,True
+1_exact,exact,Recal overlap (feed min),hres,5,40.2,26.11.0,True
+1_exact,exact,Recal overlap (feed min),reservations,5,7.2,26.11.0,True
+1_exact,exact,Recal overlap (feed min),predictive,5,0.0,26.11.0,True
+1_exact,exact,Recal overlap (feed min),predictive-pinned,5,0.0,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),static,1,144.6,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),reactive,1,72.9,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),hres,1,65.1,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),reservations,1,0.3,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),predictive,1,0.0,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),predictive-pinned,1,0.0,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),static,2,101.8,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),reactive,2,80.0,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),hres,2,67.5,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),reservations,2,0.0,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),predictive,2,0.0,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),predictive-pinned,2,0.0,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),static,3,145.5,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),reactive,3,104.3,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),hres,3,104.0,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),reservations,3,0.0,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),predictive,3,0.0,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),predictive-pinned,3,0.0,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),static,4,56.0,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),reactive,4,48.6,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),hres,4,48.6,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),reservations,4,0.0,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),predictive,4,0.0,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),predictive-pinned,4,0.0,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),static,5,110.4,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),reactive,5,46.4,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),hres,5,46.9,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),reservations,5,0.0,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),predictive,5,0.0,26.11.0,True
+1_exact,exact,Recal overlap vs the feed's true windows (feed min),predictive-pinned,5,0.1,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),static,1,0.0,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),reactive,1,0.0,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),hres,1,0.6,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),reservations,1,45.0,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),predictive,1,1.8,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),predictive-pinned,1,70.2,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),static,2,0.0,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),reactive,2,0.0,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),hres,2,1.2,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),reservations,2,25.8,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),predictive,2,1.8,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),predictive-pinned,2,24.9,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),static,3,0.0,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),reactive,3,6.0,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),hres,3,9.0,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),reservations,3,78.6,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),predictive,3,24.6,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),predictive-pinned,3,71.4,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),static,4,0.0,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),reactive,4,0.0,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),hres,4,0.0,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),reservations,4,0.0,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),predictive,4,1.8,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),predictive-pinned,4,1.8,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),static,5,0.0,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),reactive,5,1.2,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),hres,5,9.3,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),reservations,5,2.7,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),predictive,5,1.8,26.11.0,True
+1_exact,exact,QPU-only wait median (feed min),predictive-pinned,5,2.1,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),static,1,15.6,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),reactive,1,75.6,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),hres,1,33.6,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),reservations,1,231.6,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),predictive,1,114.0,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),predictive-pinned,1,230.4,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),static,2,31.2,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),reactive,2,31.8,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),hres,2,60.0,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),reservations,2,229.2,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),predictive,2,77.4,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),predictive-pinned,2,223.2,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),static,3,25.8,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),reactive,3,38.4,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),hres,3,136.2,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),reservations,3,258.0,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),predictive,3,135.6,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),predictive-pinned,3,250.8,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),static,4,0.6,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),reactive,4,0.6,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),hres,4,33.6,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),reservations,4,176.4,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),predictive,4,31.8,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),predictive-pinned,4,168.7,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),static,5,30.0,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),reactive,5,84.6,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),hres,5,151.8,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),reservations,5,223.2,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),predictive,5,169.8,26.11.0,True
+1_exact,exact,QPU-only wait p95 (feed min),predictive-pinned,5,210.0,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),static,1,0.6,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),reactive,1,13.8,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),hres,1,80.4,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),reservations,1,183.6,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),predictive,1,145.2,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),predictive-pinned,1,186.6,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),static,2,41.4,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),reactive,2,42.0,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),hres,2,78.6,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),reservations,2,125.4,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),predictive,2,70.2,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),predictive-pinned,2,127.2,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),static,3,46.2,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),reactive,3,45.6,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),hres,3,118.8,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),reservations,3,220.2,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),predictive,3,149.4,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),predictive-pinned,3,222.0,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),static,4,8.4,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),reactive,4,11.4,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),hres,4,49.8,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),reservations,4,120.6,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),predictive,4,22.8,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),predictive-pinned,4,112.8,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),static,5,1.2,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),reactive,5,1.2,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),hres,5,1.8,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),reservations,5,222.6,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),predictive,5,124.8,26.11.0,True
+1_exact,exact,Hybrid wait p95 (feed min),predictive-pinned,5,210.0,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),static,1,1.2,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),reactive,1,1.2,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),hres,1,1.2,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),reservations,1,1.2,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),predictive,1,16.8,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),predictive-pinned,1,1.2,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),static,2,14.4,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),reactive,2,14.4,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),hres,2,0.6,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),reservations,2,0.6,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),predictive,2,15.6,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),predictive-pinned,2,1.2,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),static,3,11.4,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),reactive,3,12.0,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),hres,3,1.8,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),reservations,3,1.8,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),predictive,3,16.2,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),predictive-pinned,3,1.8,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),static,4,1.8,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),reactive,4,1.8,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),hres,4,0.6,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),reservations,4,1.8,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),predictive,4,1.2,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),predictive-pinned,4,1.8,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),static,5,1.2,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),reactive,5,6.0,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),hres,5,0.6,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),reservations,5,1.2,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),predictive,5,1.8,26.11.0,True
+1_exact,exact,Classical wait p95 (feed min),predictive-pinned,5,0.6,26.11.0,True
+1_exact,exact,Completion p95 (feed min),static,1,79.2,26.11.0,True
+1_exact,exact,Completion p95 (feed min),reactive,1,111.0,26.11.0,True
+1_exact,exact,Completion p95 (feed min),hres,1,108.0,26.11.0,True
+1_exact,exact,Completion p95 (feed min),reservations,1,216.6,26.11.0,True
+1_exact,exact,Completion p95 (feed min),predictive,1,169.8,26.11.0,True
+1_exact,exact,Completion p95 (feed min),predictive-pinned,1,224.4,26.11.0,True
+1_exact,exact,Completion p95 (feed min),static,2,118.2,26.11.0,True
+1_exact,exact,Completion p95 (feed min),reactive,2,118.2,26.11.0,True
+1_exact,exact,Completion p95 (feed min),hres,2,118.2,26.11.0,True
+1_exact,exact,Completion p95 (feed min),reservations,2,179.4,26.11.0,True
+1_exact,exact,Completion p95 (feed min),predictive,2,128.4,26.11.0,True
+1_exact,exact,Completion p95 (feed min),predictive-pinned,2,183.0,26.11.0,True
+1_exact,exact,Completion p95 (feed min),static,3,144.6,26.11.0,True
+1_exact,exact,Completion p95 (feed min),reactive,3,144.6,26.11.0,True
+1_exact,exact,Completion p95 (feed min),hres,3,145.8,26.11.0,True
+1_exact,exact,Completion p95 (feed min),reservations,3,290.4,26.11.0,True
+1_exact,exact,Completion p95 (feed min),predictive,3,212.4,26.11.0,True
+1_exact,exact,Completion p95 (feed min),predictive-pinned,3,291.6,26.11.0,True
+1_exact,exact,Completion p95 (feed min),static,4,117.0,26.11.0,True
+1_exact,exact,Completion p95 (feed min),reactive,4,117.0,26.11.0,True
+1_exact,exact,Completion p95 (feed min),hres,4,117.0,26.11.0,True
+1_exact,exact,Completion p95 (feed min),reservations,4,165.6,26.11.0,True
+1_exact,exact,Completion p95 (feed min),predictive,4,118.2,26.11.0,True
+1_exact,exact,Completion p95 (feed min),predictive-pinned,4,163.8,26.11.0,True
+1_exact,exact,Completion p95 (feed min),static,5,82.2,26.11.0,True
+1_exact,exact,Completion p95 (feed min),reactive,5,92.4,26.11.0,True
+1_exact,exact,Completion p95 (feed min),hres,5,121.8,26.11.0,True
+1_exact,exact,Completion p95 (feed min),reservations,5,247.8,26.11.0,True
+1_exact,exact,Completion p95 (feed min),predictive,5,172.8,26.11.0,True
+1_exact,exact,Completion p95 (feed min),predictive-pinned,5,240.0,26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive,static,1,6.4,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive,reactive,1,12.6,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive,hres,1,11.0,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive,reservations,1,,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive,static,2,2.6,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive,reactive,2,3.7,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive,hres,2,,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive,reservations,2,,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive,static,3,4.8,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive,reactive,3,6.1,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive,hres,3,1.5,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive,reservations,3,,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive,static,4,2.0,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive,reactive,4,2.3,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive,hres,4,,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive,reservations,4,,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive,static,5,7.4,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive,reactive,5,13.0,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive,hres,5,6.5,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive,reservations,5,,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive-pinned,static,1,16.4,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive-pinned,reactive,1,35.7,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive-pinned,hres,1,33.0,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive-pinned,reservations,1,35.5,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive-pinned,static,2,10.3,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive-pinned,reactive,2,15.4,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive-pinned,hres,2,11.1,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive-pinned,reservations,2,,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive-pinned,static,3,13.4,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive-pinned,reactive,3,18.3,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive-pinned,hres,3,15.1,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive-pinned,reservations,3,,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive-pinned,static,4,10.7,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive-pinned,reactive,4,13.3,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive-pinned,hres,4,10.1,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive-pinned,reservations,4,,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive-pinned,static,5,11.5,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive-pinned,reactive,5,23.8,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive-pinned,hres,5,16.9,26.11.0 vs 26.11.0,True
+1_exact,exact,trade_ratio_vs_predictive-pinned,reservations,5,,26.11.0 vs 26.11.0,True
+2_E0,E0,Recal-overlap jobs,reservations,1,3,26.11.0,True
+2_E0,E0,Recal-overlap jobs,predictive,1,0,26.11.0,True
+2_E0,E0,Recal-overlap jobs,predictive-pinned,1,0,26.11.0,True
+2_E0,E0,Recal-overlap jobs,reactive,1,3,26.11.0,True
+2_E0,E0,Recal-overlap jobs,reservations,2,0,26.11.0,True
+2_E0,E0,Recal-overlap jobs,predictive,2,0,26.11.0,True
+2_E0,E0,Recal-overlap jobs,predictive-pinned,2,0,26.11.0,True
+2_E0,E0,Recal-overlap jobs,reactive,2,2,26.11.0,True
+2_E0,E0,Recal-overlap jobs,reservations,3,2,26.11.0,True
+2_E0,E0,Recal-overlap jobs,predictive,3,0,26.11.0,True
+2_E0,E0,Recal-overlap jobs,predictive-pinned,3,0,26.11.0,True
+2_E0,E0,Recal-overlap jobs,reactive,3,2,26.11.0,True
+2_E0,E0,Recal-overlap jobs,reservations,4,1,26.11.0,True
+2_E0,E0,Recal-overlap jobs,predictive,4,0,26.11.0,True
+2_E0,E0,Recal-overlap jobs,predictive-pinned,4,0,26.11.0,True
+2_E0,E0,Recal-overlap jobs,reactive,4,1,26.11.0,True
+2_E0,E0,Recal-overlap jobs,reservations,5,2,26.11.0,True
+2_E0,E0,Recal-overlap jobs,predictive,5,0,26.11.0,True
+2_E0,E0,Recal-overlap jobs,predictive-pinned,5,0,26.11.0,True
+2_E0,E0,Recal-overlap jobs,reactive,5,2,26.11.0,True
+2_E0,E0,Recal overlap (feed min),reservations,1,7.2,26.11.0,True
+2_E0,E0,Recal overlap (feed min),predictive,1,0.0,26.11.0,True
+2_E0,E0,Recal overlap (feed min),predictive-pinned,1,0.0,26.11.0,True
+2_E0,E0,Recal overlap (feed min),reactive,1,63.0,26.11.0,True
+2_E0,E0,Recal overlap (feed min),reservations,2,0.0,26.11.0,True
+2_E0,E0,Recal overlap (feed min),predictive,2,0.0,26.11.0,True
+2_E0,E0,Recal overlap (feed min),predictive-pinned,2,0.0,26.11.0,True
+2_E0,E0,Recal overlap (feed min),reactive,2,60.6,26.11.0,True
+2_E0,E0,Recal overlap (feed min),reservations,3,7.2,26.11.0,True
+2_E0,E0,Recal overlap (feed min),predictive,3,0.0,26.11.0,True
+2_E0,E0,Recal overlap (feed min),predictive-pinned,3,0.0,26.11.0,True
+2_E0,E0,Recal overlap (feed min),reactive,3,106.2,26.11.0,True
+2_E0,E0,Recal overlap (feed min),reservations,4,4.2,26.11.0,True
+2_E0,E0,Recal overlap (feed min),predictive,4,0.0,26.11.0,True
+2_E0,E0,Recal overlap (feed min),predictive-pinned,4,0.0,26.11.0,True
+2_E0,E0,Recal overlap (feed min),reactive,4,26.4,26.11.0,True
+2_E0,E0,Recal overlap (feed min),reservations,5,7.2,26.11.0,True
+2_E0,E0,Recal overlap (feed min),predictive,5,0.0,26.11.0,True
+2_E0,E0,Recal overlap (feed min),predictive-pinned,5,0.0,26.11.0,True
+2_E0,E0,Recal overlap (feed min),reactive,5,37.8,26.11.0,True
+2_E0,E0,Recal overlap vs the feed's true windows (feed min),reservations,1,0.3,26.11.0,True
+2_E0,E0,Recal overlap vs the feed's true windows (feed min),predictive,1,0.0,26.11.0,True
+2_E0,E0,Recal overlap vs the feed's true windows (feed min),predictive-pinned,1,0.0,26.11.0,True
+2_E0,E0,Recal overlap vs the feed's true windows (feed min),reactive,1,72.3,26.11.0,True
+2_E0,E0,Recal overlap vs the feed's true windows (feed min),reservations,2,0.0,26.11.0,True
+2_E0,E0,Recal overlap vs the feed's true windows (feed min),predictive,2,0.0,26.11.0,True
+2_E0,E0,Recal overlap vs the feed's true windows (feed min),predictive-pinned,2,0.0,26.11.0,True
+2_E0,E0,Recal overlap vs the feed's true windows (feed min),reactive,2,68.2,26.11.0,True
+2_E0,E0,Recal overlap vs the feed's true windows (feed min),reservations,3,0.0,26.11.0,True
+2_E0,E0,Recal overlap vs the feed's true windows (feed min),predictive,3,0.0,26.11.0,True
+2_E0,E0,Recal overlap vs the feed's true windows (feed min),predictive-pinned,3,0.0,26.11.0,True
+2_E0,E0,Recal overlap vs the feed's true windows (feed min),reactive,3,106.8,26.11.0,True
+2_E0,E0,Recal overlap vs the feed's true windows (feed min),reservations,4,0.2,26.11.0,True
+2_E0,E0,Recal overlap vs the feed's true windows (feed min),predictive,4,0.0,26.11.0,True
+2_E0,E0,Recal overlap vs the feed's true windows (feed min),predictive-pinned,4,0.0,26.11.0,True
+2_E0,E0,Recal overlap vs the feed's true windows (feed min),reactive,4,29.4,26.11.0,True
+2_E0,E0,Recal overlap vs the feed's true windows (feed min),reservations,5,0.3,26.11.0,True
+2_E0,E0,Recal overlap vs the feed's true windows (feed min),predictive,5,0.0,26.11.0,True
+2_E0,E0,Recal overlap vs the feed's true windows (feed min),predictive-pinned,5,0.1,26.11.0,True
+2_E0,E0,Recal overlap vs the feed's true windows (feed min),reactive,5,45.7,26.11.0,True
+2_E0,E0,QPU-only wait median (feed min),reservations,1,70.8,26.11.0,True
+2_E0,E0,QPU-only wait median (feed min),predictive,1,1.8,26.11.0,True
+2_E0,E0,QPU-only wait median (feed min),predictive-pinned,1,70.2,26.11.0,True
+2_E0,E0,QPU-only wait median (feed min),reactive,1,0.0,26.11.0,True
+2_E0,E0,QPU-only wait median (feed min),reservations,2,25.8,26.11.0,True
+2_E0,E0,QPU-only wait median (feed min),predictive,2,1.8,26.11.0,True
+2_E0,E0,QPU-only wait median (feed min),predictive-pinned,2,24.9,26.11.0,True
+2_E0,E0,QPU-only wait median (feed min),reactive,2,0.0,26.11.0,True
+2_E0,E0,QPU-only wait median (feed min),reservations,3,77.4,26.11.0,True
+2_E0,E0,QPU-only wait median (feed min),predictive,3,26.4,26.11.0,True
+2_E0,E0,QPU-only wait median (feed min),predictive-pinned,3,71.4,26.11.0,True
+2_E0,E0,QPU-only wait median (feed min),reactive,3,1.2,26.11.0,True
+2_E0,E0,QPU-only wait median (feed min),reservations,4,0.0,26.11.0,True
+2_E0,E0,QPU-only wait median (feed min),predictive,4,1.8,26.11.0,True
+2_E0,E0,QPU-only wait median (feed min),predictive-pinned,4,1.8,26.11.0,True
+2_E0,E0,QPU-only wait median (feed min),reactive,4,0.0,26.11.0,True
+2_E0,E0,QPU-only wait median (feed min),reservations,5,2.1,26.11.0,True
+2_E0,E0,QPU-only wait median (feed min),predictive,5,14.1,26.11.0,True
+2_E0,E0,QPU-only wait median (feed min),predictive-pinned,5,2.1,26.11.0,True
+2_E0,E0,QPU-only wait median (feed min),reactive,5,0.6,26.11.0,True
+2_E0,E0,QPU-only wait p95 (feed min),reservations,1,231.0,26.11.0,True
+2_E0,E0,QPU-only wait p95 (feed min),predictive,1,115.8,26.11.0,True
+2_E0,E0,QPU-only wait p95 (feed min),predictive-pinned,1,230.4,26.11.0,True
+2_E0,E0,QPU-only wait p95 (feed min),reactive,1,75.6,26.11.0,True
+2_E0,E0,QPU-only wait p95 (feed min),reservations,2,229.2,26.11.0,True
+2_E0,E0,QPU-only wait p95 (feed min),predictive,2,78.0,26.11.0,True
+2_E0,E0,QPU-only wait p95 (feed min),predictive-pinned,2,223.2,26.11.0,True
+2_E0,E0,QPU-only wait p95 (feed min),reactive,2,31.8,26.11.0,True
+2_E0,E0,QPU-only wait p95 (feed min),reservations,3,257.4,26.11.0,True
+2_E0,E0,QPU-only wait p95 (feed min),predictive,3,135.6,26.11.0,True
+2_E0,E0,QPU-only wait p95 (feed min),predictive-pinned,3,250.8,26.11.0,True
+2_E0,E0,QPU-only wait p95 (feed min),reactive,3,31.2,26.11.0,True
+2_E0,E0,QPU-only wait p95 (feed min),reservations,4,175.8,26.11.0,True
+2_E0,E0,QPU-only wait p95 (feed min),predictive,4,33.6,26.11.0,True
+2_E0,E0,QPU-only wait p95 (feed min),predictive-pinned,4,168.7,26.11.0,True
+2_E0,E0,QPU-only wait p95 (feed min),reactive,4,14.4,26.11.0,True
+2_E0,E0,QPU-only wait p95 (feed min),reservations,5,223.2,26.11.0,True
+2_E0,E0,QPU-only wait p95 (feed min),predictive,5,169.8,26.11.0,True
+2_E0,E0,QPU-only wait p95 (feed min),predictive-pinned,5,210.0,26.11.0,True
+2_E0,E0,QPU-only wait p95 (feed min),reactive,5,84.6,26.11.0,True
+2_E0,E0,Hybrid wait p95 (feed min),reservations,1,183.6,26.11.0,True
+2_E0,E0,Hybrid wait p95 (feed min),predictive,1,147.0,26.11.0,True
+2_E0,E0,Hybrid wait p95 (feed min),predictive-pinned,1,186.6,26.11.0,True
+2_E0,E0,Hybrid wait p95 (feed min),reactive,1,13.8,26.11.0,True
+2_E0,E0,Hybrid wait p95 (feed min),reservations,2,126.0,26.11.0,True
+2_E0,E0,Hybrid wait p95 (feed min),predictive,2,70.8,26.11.0,True
+2_E0,E0,Hybrid wait p95 (feed min),predictive-pinned,2,127.2,26.11.0,True
+2_E0,E0,Hybrid wait p95 (feed min),reactive,2,41.4,26.11.0,True
+2_E0,E0,Hybrid wait p95 (feed min),reservations,3,219.6,26.11.0,True
+2_E0,E0,Hybrid wait p95 (feed min),predictive,3,150.0,26.11.0,True
+2_E0,E0,Hybrid wait p95 (feed min),predictive-pinned,3,222.0,26.11.0,True
+2_E0,E0,Hybrid wait p95 (feed min),reactive,3,45.6,26.11.0,True
+2_E0,E0,Hybrid wait p95 (feed min),reservations,4,120.6,26.11.0,True
+2_E0,E0,Hybrid wait p95 (feed min),predictive,4,21.6,26.11.0,True
+2_E0,E0,Hybrid wait p95 (feed min),predictive-pinned,4,112.8,26.11.0,True
+2_E0,E0,Hybrid wait p95 (feed min),reactive,4,11.4,26.11.0,True
+2_E0,E0,Hybrid wait p95 (feed min),reservations,5,222.6,26.11.0,True
+2_E0,E0,Hybrid wait p95 (feed min),predictive,5,124.8,26.11.0,True
+2_E0,E0,Hybrid wait p95 (feed min),predictive-pinned,5,210.0,26.11.0,True
+2_E0,E0,Hybrid wait p95 (feed min),reactive,5,1.2,26.11.0,True
+2_E0,E0,Classical wait p95 (feed min),reservations,1,1.2,26.11.0,True
+2_E0,E0,Classical wait p95 (feed min),predictive,1,12.0,26.11.0,True
+2_E0,E0,Classical wait p95 (feed min),predictive-pinned,1,1.2,26.11.0,True
+2_E0,E0,Classical wait p95 (feed min),reactive,1,1.2,26.11.0,True
+2_E0,E0,Classical wait p95 (feed min),reservations,2,0.6,26.11.0,True
+2_E0,E0,Classical wait p95 (feed min),predictive,2,16.2,26.11.0,True
+2_E0,E0,Classical wait p95 (feed min),predictive-pinned,2,1.2,26.11.0,True
+2_E0,E0,Classical wait p95 (feed min),reactive,2,14.4,26.11.0,True
+2_E0,E0,Classical wait p95 (feed min),reservations,3,1.2,26.11.0,True
+2_E0,E0,Classical wait p95 (feed min),predictive,3,16.2,26.11.0,True
+2_E0,E0,Classical wait p95 (feed min),predictive-pinned,3,1.8,26.11.0,True
+2_E0,E0,Classical wait p95 (feed min),reactive,3,12.0,26.11.0,True
+2_E0,E0,Classical wait p95 (feed min),reservations,4,1.8,26.11.0,True
+2_E0,E0,Classical wait p95 (feed min),predictive,4,1.8,26.11.0,True
+2_E0,E0,Classical wait p95 (feed min),predictive-pinned,4,1.8,26.11.0,True
+2_E0,E0,Classical wait p95 (feed min),reactive,4,1.2,26.11.0,True
+2_E0,E0,Classical wait p95 (feed min),reservations,5,0.6,26.11.0,True
+2_E0,E0,Classical wait p95 (feed min),predictive,5,1.2,26.11.0,True
+2_E0,E0,Classical wait p95 (feed min),predictive-pinned,5,0.6,26.11.0,True
+2_E0,E0,Classical wait p95 (feed min),reactive,5,6.0,26.11.0,True
+2_E0,E0,Completion p95 (feed min),reservations,1,223.8,26.11.0,True
+2_E0,E0,Completion p95 (feed min),predictive,1,171.6,26.11.0,True
+2_E0,E0,Completion p95 (feed min),predictive-pinned,1,224.4,26.11.0,True
+2_E0,E0,Completion p95 (feed min),reactive,1,111.0,26.11.0,True
+2_E0,E0,Completion p95 (feed min),reservations,2,179.4,26.11.0,True
+2_E0,E0,Completion p95 (feed min),predictive,2,129.0,26.11.0,True
+2_E0,E0,Completion p95 (feed min),predictive-pinned,2,183.0,26.11.0,True
+2_E0,E0,Completion p95 (feed min),reactive,2,118.2,26.11.0,True
+2_E0,E0,Completion p95 (feed min),reservations,3,289.8,26.11.0,True
+2_E0,E0,Completion p95 (feed min),predictive,3,212.4,26.11.0,True
+2_E0,E0,Completion p95 (feed min),predictive-pinned,3,291.6,26.11.0,True
+2_E0,E0,Completion p95 (feed min),reactive,3,144.6,26.11.0,True
+2_E0,E0,Completion p95 (feed min),reservations,4,165.6,26.11.0,True
+2_E0,E0,Completion p95 (feed min),predictive,4,117.0,26.11.0,True
+2_E0,E0,Completion p95 (feed min),predictive-pinned,4,163.8,26.11.0,True
+2_E0,E0,Completion p95 (feed min),reactive,4,117.0,26.11.0,True
+2_E0,E0,Completion p95 (feed min),reservations,5,247.2,26.11.0,True
+2_E0,E0,Completion p95 (feed min),predictive,5,172.8,26.11.0,True
+2_E0,E0,Completion p95 (feed min),predictive-pinned,5,240.0,26.11.0,True
+2_E0,E0,Completion p95 (feed min),reactive,5,92.4,26.11.0,True
+2_E0,E0,"Overlap from unannounced on-demand recals (true windows, feed min)",reservations,1,0.0,26.11.0,True
+2_E0,E0,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive,1,0.0,26.11.0,True
+2_E0,E0,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive-pinned,1,0.0,26.11.0,True
+2_E0,E0,"Overlap from unannounced on-demand recals (true windows, feed min)",reactive,1,0.0,26.11.0,True
+2_E0,E0,"Overlap from unannounced on-demand recals (true windows, feed min)",reservations,2,0.0,26.11.0,True
+2_E0,E0,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive,2,0.0,26.11.0,True
+2_E0,E0,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive-pinned,2,0.0,26.11.0,True
+2_E0,E0,"Overlap from unannounced on-demand recals (true windows, feed min)",reactive,2,0.0,26.11.0,True
+2_E0,E0,"Overlap from unannounced on-demand recals (true windows, feed min)",reservations,3,0.0,26.11.0,True
+2_E0,E0,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive,3,0.0,26.11.0,True
+2_E0,E0,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive-pinned,3,0.0,26.11.0,True
+2_E0,E0,"Overlap from unannounced on-demand recals (true windows, feed min)",reactive,3,0.0,26.11.0,True
+2_E0,E0,"Overlap from unannounced on-demand recals (true windows, feed min)",reservations,4,0.0,26.11.0,True
+2_E0,E0,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive,4,0.0,26.11.0,True
+2_E0,E0,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive-pinned,4,0.0,26.11.0,True
+2_E0,E0,"Overlap from unannounced on-demand recals (true windows, feed min)",reactive,4,0.0,26.11.0,True
+2_E0,E0,"Overlap from unannounced on-demand recals (true windows, feed min)",reservations,5,0.0,26.11.0,True
+2_E0,E0,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive,5,0.0,26.11.0,True
+2_E0,E0,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive-pinned,5,0.0,26.11.0,True
+2_E0,E0,"Overlap from unannounced on-demand recals (true windows, feed min)",reactive,5,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reservations,1,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive,1,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive-pinned,1,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reactive,1,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reservations,2,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive,2,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive-pinned,2,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reactive,2,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reservations,3,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive,3,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive-pinned,3,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reactive,3,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reservations,4,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive,4,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive-pinned,4,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reactive,4,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reservations,5,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive,5,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive-pinned,5,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reactive,5,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came LATER than published (true windows, feed min)",reservations,1,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive,1,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive-pinned,1,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came LATER than published (true windows, feed min)",reactive,1,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came LATER than published (true windows, feed min)",reservations,2,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive,2,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive-pinned,2,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came LATER than published (true windows, feed min)",reactive,2,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came LATER than published (true windows, feed min)",reservations,3,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive,3,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive-pinned,3,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came LATER than published (true windows, feed min)",reactive,3,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came LATER than published (true windows, feed min)",reservations,4,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive,4,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive-pinned,4,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came LATER than published (true windows, feed min)",reactive,4,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came LATER than published (true windows, feed min)",reservations,5,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive,5,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive-pinned,5,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals that came LATER than published (true windows, feed min)",reactive,5,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals at the published time (true windows, feed min)",reservations,1,0.3,26.11.0,True
+2_E0,E0,"Overlap from announced recals at the published time (true windows, feed min)",predictive,1,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals at the published time (true windows, feed min)",predictive-pinned,1,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals at the published time (true windows, feed min)",reactive,1,72.3,26.11.0,True
+2_E0,E0,"Overlap from announced recals at the published time (true windows, feed min)",reservations,2,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals at the published time (true windows, feed min)",predictive,2,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals at the published time (true windows, feed min)",predictive-pinned,2,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals at the published time (true windows, feed min)",reactive,2,68.2,26.11.0,True
+2_E0,E0,"Overlap from announced recals at the published time (true windows, feed min)",reservations,3,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals at the published time (true windows, feed min)",predictive,3,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals at the published time (true windows, feed min)",predictive-pinned,3,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals at the published time (true windows, feed min)",reactive,3,106.8,26.11.0,True
+2_E0,E0,"Overlap from announced recals at the published time (true windows, feed min)",reservations,4,0.2,26.11.0,True
+2_E0,E0,"Overlap from announced recals at the published time (true windows, feed min)",predictive,4,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals at the published time (true windows, feed min)",predictive-pinned,4,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals at the published time (true windows, feed min)",reactive,4,29.4,26.11.0,True
+2_E0,E0,"Overlap from announced recals at the published time (true windows, feed min)",reservations,5,0.3,26.11.0,True
+2_E0,E0,"Overlap from announced recals at the published time (true windows, feed min)",predictive,5,0.0,26.11.0,True
+2_E0,E0,"Overlap from announced recals at the published time (true windows, feed min)",predictive-pinned,5,0.1,26.11.0,True
+2_E0,E0,"Overlap from announced recals at the published time (true windows, feed min)",reactive,5,45.7,26.11.0,True
+2_E0,E0,trade_ratio_vs_predictive,reservations,1,,26.11.0 vs 26.11.0,True
+2_E0,E0,trade_ratio_vs_predictive,reactive,1,12.6,26.11.0 vs 26.11.0,True
+2_E0,E0,trade_ratio_vs_predictive,reservations,2,,26.11.0 vs 26.11.0,True
+2_E0,E0,trade_ratio_vs_predictive,reactive,2,4.3,26.11.0 vs 26.11.0,True
+2_E0,E0,trade_ratio_vs_predictive,reservations,3,,26.11.0 vs 26.11.0,True
+2_E0,E0,trade_ratio_vs_predictive,reactive,3,6.5,26.11.0 vs 26.11.0,True
+2_E0,E0,trade_ratio_vs_predictive,reservations,4,,26.11.0 vs 26.11.0,True
+2_E0,E0,trade_ratio_vs_predictive,reactive,4,3.7,26.11.0 vs 26.11.0,True
+2_E0,E0,trade_ratio_vs_predictive,reservations,5,,26.11.0 vs 26.11.0,True
+2_E0,E0,trade_ratio_vs_predictive,reactive,5,14.8,26.11.0 vs 26.11.0,True
+2_E0,E0,trade_ratio_vs_predictive-pinned,reservations,1,,26.11.0 vs 26.11.0,True
+2_E0,E0,trade_ratio_vs_predictive-pinned,reactive,1,35.3,26.11.0 vs 26.11.0,True
+2_E0,E0,trade_ratio_vs_predictive-pinned,reservations,2,,26.11.0 vs 26.11.0,True
+2_E0,E0,trade_ratio_vs_predictive-pinned,reactive,2,16.6,26.11.0 vs 26.11.0,True
+2_E0,E0,trade_ratio_vs_predictive-pinned,reservations,3,0.1,26.11.0 vs 26.11.0,True
+2_E0,E0,trade_ratio_vs_predictive-pinned,reactive,3,18.7,26.11.0 vs 26.11.0,True
+2_E0,E0,trade_ratio_vs_predictive-pinned,reservations,4,,26.11.0 vs 26.11.0,True
+2_E0,E0,trade_ratio_vs_predictive-pinned,reactive,4,22.2,26.11.0 vs 26.11.0,True
+2_E0,E0,trade_ratio_vs_predictive-pinned,reservations,5,,26.11.0 vs 26.11.0,True
+2_E0,E0,trade_ratio_vs_predictive-pinned,reactive,5,24.5,26.11.0 vs 26.11.0,True
+2_E1,E1,Recal-overlap jobs,reservations,1,2,26.11.0,True
+2_E1,E1,Recal-overlap jobs,predictive,1,0,26.11.0,True
+2_E1,E1,Recal-overlap jobs,predictive-pinned,1,0,26.11.0,True
+2_E1,E1,Recal-overlap jobs,reactive,1,3,26.11.0,True
+2_E1,E1,Recal-overlap jobs,reservations,2,3,26.11.0,True
+2_E1,E1,Recal-overlap jobs,predictive,2,0,26.11.0,True
+2_E1,E1,Recal-overlap jobs,predictive-pinned,2,0,26.11.0,True
+2_E1,E1,Recal-overlap jobs,reactive,2,2,26.11.0,True
+2_E1,E1,Recal-overlap jobs,reservations,3,3,26.11.0,True
+2_E1,E1,Recal-overlap jobs,predictive,3,1,26.11.0,True
+2_E1,E1,Recal-overlap jobs,predictive-pinned,3,0,26.11.0,True
+2_E1,E1,Recal-overlap jobs,reactive,3,3,26.11.0,True
+2_E1,E1,Recal-overlap jobs,reservations,4,5,26.11.0,True
+2_E1,E1,Recal-overlap jobs,predictive,4,0,26.11.0,True
+2_E1,E1,Recal-overlap jobs,predictive-pinned,4,0,26.11.0,True
+2_E1,E1,Recal-overlap jobs,reactive,4,2,26.11.0,True
+2_E1,E1,Recal-overlap jobs,reservations,5,2,26.11.0,True
+2_E1,E1,Recal-overlap jobs,predictive,5,0,26.11.0,True
+2_E1,E1,Recal-overlap jobs,predictive-pinned,5,0,26.11.0,True
+2_E1,E1,Recal-overlap jobs,reactive,5,2,26.11.0,True
+2_E1,E1,Recal overlap (feed min),reservations,1,19.2,26.11.0,True
+2_E1,E1,Recal overlap (feed min),predictive,1,0.0,26.11.0,True
+2_E1,E1,Recal overlap (feed min),predictive-pinned,1,0.0,26.11.0,True
+2_E1,E1,Recal overlap (feed min),reactive,1,63.0,26.11.0,True
+2_E1,E1,Recal overlap (feed min),reservations,2,66.0,26.11.0,True
+2_E1,E1,Recal overlap (feed min),predictive,2,0.0,26.11.0,True
+2_E1,E1,Recal overlap (feed min),predictive-pinned,2,0.0,26.11.0,True
+2_E1,E1,Recal overlap (feed min),reactive,2,61.8,26.11.0,True
+2_E1,E1,Recal overlap (feed min),reservations,3,53.4,26.11.0,True
+2_E1,E1,Recal overlap (feed min),predictive,3,4.2,26.11.0,True
+2_E1,E1,Recal overlap (feed min),predictive-pinned,3,0.0,26.11.0,True
+2_E1,E1,Recal overlap (feed min),reactive,3,107.4,26.11.0,True
+2_E1,E1,Recal overlap (feed min),reservations,4,46.8,26.11.0,True
+2_E1,E1,Recal overlap (feed min),predictive,4,0.0,26.11.0,True
+2_E1,E1,Recal overlap (feed min),predictive-pinned,4,0.0,26.11.0,True
+2_E1,E1,Recal overlap (feed min),reactive,4,45.0,26.11.0,True
+2_E1,E1,Recal overlap (feed min),reservations,5,42.6,26.11.0,True
+2_E1,E1,Recal overlap (feed min),predictive,5,0.0,26.11.0,True
+2_E1,E1,Recal overlap (feed min),predictive-pinned,5,0.0,26.11.0,True
+2_E1,E1,Recal overlap (feed min),reactive,5,37.8,26.11.0,True
+2_E1,E1,Recal overlap vs the feed's true windows (feed min),reservations,1,13.2,26.11.0,True
+2_E1,E1,Recal overlap vs the feed's true windows (feed min),predictive,1,0.0,26.11.0,True
+2_E1,E1,Recal overlap vs the feed's true windows (feed min),predictive-pinned,1,0.0,26.11.0,True
+2_E1,E1,Recal overlap vs the feed's true windows (feed min),reactive,1,72.6,26.11.0,True
+2_E1,E1,Recal overlap vs the feed's true windows (feed min),reservations,2,61.4,26.11.0,True
+2_E1,E1,Recal overlap vs the feed's true windows (feed min),predictive,2,0.0,26.11.0,True
+2_E1,E1,Recal overlap vs the feed's true windows (feed min),predictive-pinned,2,0.0,26.11.0,True
+2_E1,E1,Recal overlap vs the feed's true windows (feed min),reactive,2,68.7,26.11.0,True
+2_E1,E1,Recal overlap vs the feed's true windows (feed min),reservations,3,43.3,26.11.0,True
+2_E1,E1,Recal overlap vs the feed's true windows (feed min),predictive,3,5.8,26.11.0,True
+2_E1,E1,Recal overlap vs the feed's true windows (feed min),predictive-pinned,3,0.0,26.11.0,True
+2_E1,E1,Recal overlap vs the feed's true windows (feed min),reactive,3,107.4,26.11.0,True
+2_E1,E1,Recal overlap vs the feed's true windows (feed min),reservations,4,42.1,26.11.0,True
+2_E1,E1,Recal overlap vs the feed's true windows (feed min),predictive,4,1.9,26.11.0,True
+2_E1,E1,Recal overlap vs the feed's true windows (feed min),predictive-pinned,4,0.0,26.11.0,True
+2_E1,E1,Recal overlap vs the feed's true windows (feed min),reactive,4,49.1,26.11.0,True
+2_E1,E1,Recal overlap vs the feed's true windows (feed min),reservations,5,38.0,26.11.0,True
+2_E1,E1,Recal overlap vs the feed's true windows (feed min),predictive,5,0.0,26.11.0,True
+2_E1,E1,Recal overlap vs the feed's true windows (feed min),predictive-pinned,5,0.0,26.11.0,True
+2_E1,E1,Recal overlap vs the feed's true windows (feed min),reactive,5,45.5,26.11.0,True
+2_E1,E1,QPU-only wait median (feed min),reservations,1,65.4,26.11.0,True
+2_E1,E1,QPU-only wait median (feed min),predictive,1,1.8,26.11.0,True
+2_E1,E1,QPU-only wait median (feed min),predictive-pinned,1,70.8,26.11.0,True
+2_E1,E1,QPU-only wait median (feed min),reactive,1,0.0,26.11.0,True
+2_E1,E1,QPU-only wait median (feed min),reservations,2,44.1,26.11.0,True
+2_E1,E1,QPU-only wait median (feed min),predictive,2,1.8,26.11.0,True
+2_E1,E1,QPU-only wait median (feed min),predictive-pinned,2,61.8,26.11.0,True
+2_E1,E1,QPU-only wait median (feed min),reactive,2,0.0,26.11.0,True
+2_E1,E1,QPU-only wait median (feed min),reservations,3,127.2,26.11.0,True
+2_E1,E1,QPU-only wait median (feed min),predictive,3,26.4,26.11.0,True
+2_E1,E1,QPU-only wait median (feed min),predictive-pinned,3,73.2,26.11.0,True
+2_E1,E1,QPU-only wait median (feed min),reactive,3,0.6,26.11.0,True
+2_E1,E1,QPU-only wait median (feed min),reservations,4,0.0,26.11.0,True
+2_E1,E1,QPU-only wait median (feed min),predictive,4,0.0,26.11.0,True
+2_E1,E1,QPU-only wait median (feed min),predictive-pinned,4,1.8,26.11.0,True
+2_E1,E1,QPU-only wait median (feed min),reactive,4,0.0,26.11.0,True
+2_E1,E1,QPU-only wait median (feed min),reservations,5,32.7,26.11.0,True
+2_E1,E1,QPU-only wait median (feed min),predictive,5,1.8,26.11.0,True
+2_E1,E1,QPU-only wait median (feed min),predictive-pinned,5,51.6,26.11.0,True
+2_E1,E1,QPU-only wait median (feed min),reactive,5,0.9,26.11.0,True
+2_E1,E1,QPU-only wait p95 (feed min),reservations,1,245.4,26.11.0,True
+2_E1,E1,QPU-only wait p95 (feed min),predictive,1,115.2,26.11.0,True
+2_E1,E1,QPU-only wait p95 (feed min),predictive-pinned,1,231.0,26.11.0,True
+2_E1,E1,QPU-only wait p95 (feed min),reactive,1,75.6,26.11.0,True
+2_E1,E1,QPU-only wait p95 (feed min),reservations,2,229.2,26.11.0,True
+2_E1,E1,QPU-only wait p95 (feed min),predictive,2,114.0,26.11.0,True
+2_E1,E1,QPU-only wait p95 (feed min),predictive-pinned,2,224.4,26.11.0,True
+2_E1,E1,QPU-only wait p95 (feed min),reactive,2,32.4,26.11.0,True
+2_E1,E1,QPU-only wait p95 (feed min),reservations,3,311.4,26.11.0,True
+2_E1,E1,QPU-only wait p95 (feed min),predictive,3,114.6,26.11.0,True
+2_E1,E1,QPU-only wait p95 (feed min),predictive-pinned,3,250.8,26.11.0,True
+2_E1,E1,QPU-only wait p95 (feed min),reactive,3,31.8,26.11.0,True
+2_E1,E1,QPU-only wait p95 (feed min),reservations,4,117.0,26.11.0,True
+2_E1,E1,QPU-only wait p95 (feed min),predictive,4,16.8,26.11.0,True
+2_E1,E1,QPU-only wait p95 (feed min),predictive-pinned,4,174.6,26.11.0,True
+2_E1,E1,QPU-only wait p95 (feed min),reactive,4,0.6,26.11.0,True
+2_E1,E1,QPU-only wait p95 (feed min),reservations,5,241.2,26.11.0,True
+2_E1,E1,QPU-only wait p95 (feed min),predictive,5,115.2,26.11.0,True
+2_E1,E1,QPU-only wait p95 (feed min),predictive-pinned,5,209.4,26.11.0,True
+2_E1,E1,QPU-only wait p95 (feed min),reactive,5,84.6,26.11.0,True
+2_E1,E1,Hybrid wait p95 (feed min),reservations,1,181.2,26.11.0,True
+2_E1,E1,Hybrid wait p95 (feed min),predictive,1,145.2,26.11.0,True
+2_E1,E1,Hybrid wait p95 (feed min),predictive-pinned,1,188.4,26.11.0,True
+2_E1,E1,Hybrid wait p95 (feed min),reactive,1,13.8,26.11.0,True
+2_E1,E1,Hybrid wait p95 (feed min),reservations,2,159.0,26.11.0,True
+2_E1,E1,Hybrid wait p95 (feed min),predictive,2,55.2,26.11.0,True
+2_E1,E1,Hybrid wait p95 (feed min),predictive-pinned,2,127.8,26.11.0,True
+2_E1,E1,Hybrid wait p95 (feed min),reactive,2,40.8,26.11.0,True
+2_E1,E1,Hybrid wait p95 (feed min),reservations,3,246.0,26.11.0,True
+2_E1,E1,Hybrid wait p95 (feed min),predictive,3,104.4,26.11.0,True
+2_E1,E1,Hybrid wait p95 (feed min),predictive-pinned,3,216.0,26.11.0,True
+2_E1,E1,Hybrid wait p95 (feed min),reactive,3,46.8,26.11.0,True
+2_E1,E1,Hybrid wait p95 (feed min),reservations,4,76.2,26.11.0,True
+2_E1,E1,Hybrid wait p95 (feed min),predictive,4,104.4,26.11.0,True
+2_E1,E1,Hybrid wait p95 (feed min),predictive-pinned,4,118.8,26.11.0,True
+2_E1,E1,Hybrid wait p95 (feed min),reactive,4,12.0,26.11.0,True
+2_E1,E1,Hybrid wait p95 (feed min),reservations,5,241.2,26.11.0,True
+2_E1,E1,Hybrid wait p95 (feed min),predictive,5,124.8,26.11.0,True
+2_E1,E1,Hybrid wait p95 (feed min),predictive-pinned,5,223.2,26.11.0,True
+2_E1,E1,Hybrid wait p95 (feed min),reactive,5,1.2,26.11.0,True
+2_E1,E1,Classical wait p95 (feed min),reservations,1,1.2,26.11.0,True
+2_E1,E1,Classical wait p95 (feed min),predictive,1,12.0,26.11.0,True
+2_E1,E1,Classical wait p95 (feed min),predictive-pinned,1,1.2,26.11.0,True
+2_E1,E1,Classical wait p95 (feed min),reactive,1,1.2,26.11.0,True
+2_E1,E1,Classical wait p95 (feed min),reservations,2,0.6,26.11.0,True
+2_E1,E1,Classical wait p95 (feed min),predictive,2,17.4,26.11.0,True
+2_E1,E1,Classical wait p95 (feed min),predictive-pinned,2,1.8,26.11.0,True
+2_E1,E1,Classical wait p95 (feed min),reactive,2,14.4,26.11.0,True
+2_E1,E1,Classical wait p95 (feed min),reservations,3,0.6,26.11.0,True
+2_E1,E1,Classical wait p95 (feed min),predictive,3,15.6,26.11.0,True
+2_E1,E1,Classical wait p95 (feed min),predictive-pinned,3,1.8,26.11.0,True
+2_E1,E1,Classical wait p95 (feed min),reactive,3,12.0,26.11.0,True
+2_E1,E1,Classical wait p95 (feed min),reservations,4,1.8,26.11.0,True
+2_E1,E1,Classical wait p95 (feed min),predictive,4,1.8,26.11.0,True
+2_E1,E1,Classical wait p95 (feed min),predictive-pinned,4,1.8,26.11.0,True
+2_E1,E1,Classical wait p95 (feed min),reactive,4,1.8,26.11.0,True
+2_E1,E1,Classical wait p95 (feed min),reservations,5,0.6,26.11.0,True
+2_E1,E1,Classical wait p95 (feed min),predictive,5,1.8,26.11.0,True
+2_E1,E1,Classical wait p95 (feed min),predictive-pinned,5,1.2,26.11.0,True
+2_E1,E1,Classical wait p95 (feed min),reactive,5,6.0,26.11.0,True
+2_E1,E1,Completion p95 (feed min),reservations,1,219.0,26.11.0,True
+2_E1,E1,Completion p95 (feed min),predictive,1,171.0,26.11.0,True
+2_E1,E1,Completion p95 (feed min),predictive-pinned,1,225.0,26.11.0,True
+2_E1,E1,Completion p95 (feed min),reactive,1,111.0,26.11.0,True
+2_E1,E1,Completion p95 (feed min),reservations,2,215.4,26.11.0,True
+2_E1,E1,Completion p95 (feed min),predictive,2,149.4,26.11.0,True
+2_E1,E1,Completion p95 (feed min),predictive-pinned,2,253.2,26.11.0,True
+2_E1,E1,Completion p95 (feed min),reactive,2,118.2,26.11.0,True
+2_E1,E1,Completion p95 (feed min),reservations,3,309.6,26.11.0,True
+2_E1,E1,Completion p95 (feed min),predictive,3,160.2,26.11.0,True
+2_E1,E1,Completion p95 (feed min),predictive-pinned,3,286.2,26.11.0,True
+2_E1,E1,Completion p95 (feed min),reactive,3,144.6,26.11.0,True
+2_E1,E1,Completion p95 (feed min),reservations,4,150.6,26.11.0,True
+2_E1,E1,Completion p95 (feed min),predictive,4,123.0,26.11.0,True
+2_E1,E1,Completion p95 (feed min),predictive-pinned,4,161.4,26.11.0,True
+2_E1,E1,Completion p95 (feed min),reactive,4,117.0,26.11.0,True
+2_E1,E1,Completion p95 (feed min),reservations,5,247.2,26.11.0,True
+2_E1,E1,Completion p95 (feed min),predictive,5,125.4,26.11.0,True
+2_E1,E1,Completion p95 (feed min),predictive-pinned,5,245.4,26.11.0,True
+2_E1,E1,Completion p95 (feed min),reactive,5,92.4,26.11.0,True
+2_E1,E1,"Overlap from unannounced on-demand recals (true windows, feed min)",reservations,1,0.0,26.11.0,True
+2_E1,E1,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive,1,0.0,26.11.0,True
+2_E1,E1,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive-pinned,1,0.0,26.11.0,True
+2_E1,E1,"Overlap from unannounced on-demand recals (true windows, feed min)",reactive,1,0.0,26.11.0,True
+2_E1,E1,"Overlap from unannounced on-demand recals (true windows, feed min)",reservations,2,0.0,26.11.0,True
+2_E1,E1,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive,2,0.0,26.11.0,True
+2_E1,E1,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive-pinned,2,0.0,26.11.0,True
+2_E1,E1,"Overlap from unannounced on-demand recals (true windows, feed min)",reactive,2,0.0,26.11.0,True
+2_E1,E1,"Overlap from unannounced on-demand recals (true windows, feed min)",reservations,3,0.0,26.11.0,True
+2_E1,E1,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive,3,0.0,26.11.0,True
+2_E1,E1,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive-pinned,3,0.0,26.11.0,True
+2_E1,E1,"Overlap from unannounced on-demand recals (true windows, feed min)",reactive,3,0.0,26.11.0,True
+2_E1,E1,"Overlap from unannounced on-demand recals (true windows, feed min)",reservations,4,0.0,26.11.0,True
+2_E1,E1,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive,4,0.0,26.11.0,True
+2_E1,E1,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive-pinned,4,0.0,26.11.0,True
+2_E1,E1,"Overlap from unannounced on-demand recals (true windows, feed min)",reactive,4,0.0,26.11.0,True
+2_E1,E1,"Overlap from unannounced on-demand recals (true windows, feed min)",reservations,5,0.0,26.11.0,True
+2_E1,E1,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive,5,0.0,26.11.0,True
+2_E1,E1,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive-pinned,5,0.0,26.11.0,True
+2_E1,E1,"Overlap from unannounced on-demand recals (true windows, feed min)",reactive,5,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reservations,1,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive,1,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive-pinned,1,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reactive,1,4.4,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reservations,2,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive,2,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive-pinned,2,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reactive,2,68.7,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reservations,3,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive,3,5.8,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive-pinned,3,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reactive,3,67.4,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reservations,4,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive,4,1.9,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive-pinned,4,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reactive,4,30.5,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reservations,5,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive,5,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive-pinned,5,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reactive,5,45.5,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came LATER than published (true windows, feed min)",reservations,1,13.2,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive,1,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive-pinned,1,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came LATER than published (true windows, feed min)",reactive,1,68.2,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came LATER than published (true windows, feed min)",reservations,2,61.4,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive,2,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive-pinned,2,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came LATER than published (true windows, feed min)",reactive,2,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came LATER than published (true windows, feed min)",reservations,3,43.3,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive,3,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive-pinned,3,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came LATER than published (true windows, feed min)",reactive,3,40.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came LATER than published (true windows, feed min)",reservations,4,42.1,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive,4,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive-pinned,4,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came LATER than published (true windows, feed min)",reactive,4,18.6,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came LATER than published (true windows, feed min)",reservations,5,38.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive,5,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive-pinned,5,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals that came LATER than published (true windows, feed min)",reactive,5,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals at the published time (true windows, feed min)",reservations,1,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals at the published time (true windows, feed min)",predictive,1,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals at the published time (true windows, feed min)",predictive-pinned,1,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals at the published time (true windows, feed min)",reactive,1,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals at the published time (true windows, feed min)",reservations,2,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals at the published time (true windows, feed min)",predictive,2,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals at the published time (true windows, feed min)",predictive-pinned,2,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals at the published time (true windows, feed min)",reactive,2,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals at the published time (true windows, feed min)",reservations,3,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals at the published time (true windows, feed min)",predictive,3,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals at the published time (true windows, feed min)",predictive-pinned,3,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals at the published time (true windows, feed min)",reactive,3,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals at the published time (true windows, feed min)",reservations,4,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals at the published time (true windows, feed min)",predictive,4,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals at the published time (true windows, feed min)",predictive-pinned,4,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals at the published time (true windows, feed min)",reactive,4,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals at the published time (true windows, feed min)",reservations,5,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals at the published time (true windows, feed min)",predictive,5,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals at the published time (true windows, feed min)",predictive-pinned,5,0.0,26.11.0,True
+2_E1,E1,"Overlap from announced recals at the published time (true windows, feed min)",reactive,5,0.0,26.11.0,True
+2_E1,E1,trade_ratio_vs_predictive,reservations,1,,26.11.0 vs 26.11.0,True
+2_E1,E1,trade_ratio_vs_predictive,reactive,1,12.8,26.11.0 vs 26.11.0,True
+2_E1,E1,trade_ratio_vs_predictive,reservations,2,,26.11.0 vs 26.11.0,True
+2_E1,E1,trade_ratio_vs_predictive,reactive,2,5.4,26.11.0 vs 26.11.0,True
+2_E1,E1,trade_ratio_vs_predictive,reservations,3,,26.11.0 vs 26.11.0,True
+2_E1,E1,trade_ratio_vs_predictive,reactive,3,6.5,26.11.0 vs 26.11.0,True
+2_E1,E1,trade_ratio_vs_predictive,reservations,4,,26.11.0 vs 26.11.0,True
+2_E1,E1,trade_ratio_vs_predictive,reactive,4,3.9,26.11.0 vs 26.11.0,True
+2_E1,E1,trade_ratio_vs_predictive,reservations,5,,26.11.0 vs 26.11.0,True
+2_E1,E1,trade_ratio_vs_predictive,reactive,5,7.9,26.11.0 vs 26.11.0,True
+2_E1,E1,trade_ratio_vs_predictive-pinned,reservations,1,12.9,26.11.0 vs 26.11.0,True
+2_E1,E1,trade_ratio_vs_predictive-pinned,reactive,1,35.8,26.11.0 vs 26.11.0,True
+2_E1,E1,trade_ratio_vs_predictive-pinned,reservations,2,,26.11.0 vs 26.11.0,True
+2_E1,E1,trade_ratio_vs_predictive-pinned,reactive,2,20.8,26.11.0 vs 26.11.0,True
+2_E1,E1,trade_ratio_vs_predictive-pinned,reservations,3,,26.11.0 vs 26.11.0,True
+2_E1,E1,trade_ratio_vs_predictive-pinned,reactive,3,20.1,26.11.0 vs 26.11.0,True
+2_E1,E1,trade_ratio_vs_predictive-pinned,reservations,4,,26.11.0 vs 26.11.0,True
+2_E1,E1,trade_ratio_vs_predictive-pinned,reactive,4,13.8,26.11.0 vs 26.11.0,True
+2_E1,E1,trade_ratio_vs_predictive-pinned,reservations,5,9.4,26.11.0 vs 26.11.0,True
+2_E1,E1,trade_ratio_vs_predictive-pinned,reactive,5,35.3,26.11.0 vs 26.11.0,True
+2_E2,E2,Recal-overlap jobs,reservations,1,8,26.11.0,True
+2_E2,E2,Recal-overlap jobs,predictive,1,1,26.11.0,True
+2_E2,E2,Recal-overlap jobs,predictive-pinned,1,1,26.11.0,True
+2_E2,E2,Recal-overlap jobs,reactive,1,3,26.11.0,True
+2_E2,E2,Recal-overlap jobs,reservations,2,1,26.11.0,True
+2_E2,E2,Recal-overlap jobs,predictive,2,0,26.11.0,True
+2_E2,E2,Recal-overlap jobs,predictive-pinned,2,0,26.11.0,True
+2_E2,E2,Recal-overlap jobs,reactive,2,2,26.11.0,True
+2_E2,E2,Recal-overlap jobs,reservations,3,3,26.11.0,True
+2_E2,E2,Recal-overlap jobs,predictive,3,1,26.11.0,True
+2_E2,E2,Recal-overlap jobs,predictive-pinned,3,1,26.11.0,True
+2_E2,E2,Recal-overlap jobs,reactive,3,4,26.11.0,True
+2_E2,E2,Recal-overlap jobs,reservations,4,5,26.11.0,True
+2_E2,E2,Recal-overlap jobs,predictive,4,1,26.11.0,True
+2_E2,E2,Recal-overlap jobs,predictive-pinned,4,1,26.11.0,True
+2_E2,E2,Recal-overlap jobs,reactive,4,3,26.11.0,True
+2_E2,E2,Recal-overlap jobs,reservations,5,3,26.11.0,True
+2_E2,E2,Recal-overlap jobs,predictive,5,0,26.11.0,True
+2_E2,E2,Recal-overlap jobs,predictive-pinned,5,2,26.11.0,True
+2_E2,E2,Recal-overlap jobs,reactive,5,2,26.11.0,True
+2_E2,E2,Recal overlap (feed min),reservations,1,45.6,26.11.0,True
+2_E2,E2,Recal overlap (feed min),predictive,1,42.6,26.11.0,True
+2_E2,E2,Recal overlap (feed min),predictive-pinned,1,4.8,26.11.0,True
+2_E2,E2,Recal overlap (feed min),reactive,1,63.6,26.11.0,True
+2_E2,E2,Recal overlap (feed min),reservations,2,0.6,26.11.0,True
+2_E2,E2,Recal overlap (feed min),predictive,2,0.0,26.11.0,True
+2_E2,E2,Recal overlap (feed min),predictive-pinned,2,0.0,26.11.0,True
+2_E2,E2,Recal overlap (feed min),reactive,2,61.2,26.11.0,True
+2_E2,E2,Recal overlap (feed min),reservations,3,36.0,26.11.0,True
+2_E2,E2,Recal overlap (feed min),predictive,3,27.0,26.11.0,True
+2_E2,E2,Recal overlap (feed min),predictive-pinned,3,27.6,26.11.0,True
+2_E2,E2,Recal overlap (feed min),reactive,3,166.8,26.11.0,True
+2_E2,E2,Recal overlap (feed min),reservations,4,22.8,26.11.0,True
+2_E2,E2,Recal overlap (feed min),predictive,4,12.0,26.11.0,True
+2_E2,E2,Recal overlap (feed min),predictive-pinned,4,6.0,26.11.0,True
+2_E2,E2,Recal overlap (feed min),reactive,4,50.4,26.11.0,True
+2_E2,E2,Recal overlap (feed min),reservations,5,67.8,26.11.0,True
+2_E2,E2,Recal overlap (feed min),predictive,5,0.0,26.11.0,True
+2_E2,E2,Recal overlap (feed min),predictive-pinned,5,58.8,26.11.0,True
+2_E2,E2,Recal overlap (feed min),reactive,5,37.8,26.11.0,True
+2_E2,E2,Recal overlap vs the feed's true windows (feed min),reservations,1,36.6,26.11.0,True
+2_E2,E2,Recal overlap vs the feed's true windows (feed min),predictive,1,40.0,26.11.0,True
+2_E2,E2,Recal overlap vs the feed's true windows (feed min),predictive-pinned,1,10.0,26.11.0,True
+2_E2,E2,Recal overlap vs the feed's true windows (feed min),reactive,1,73.4,26.11.0,True
+2_E2,E2,Recal overlap vs the feed's true windows (feed min),reservations,2,0.0,26.11.0,True
+2_E2,E2,Recal overlap vs the feed's true windows (feed min),predictive,2,0.0,26.11.0,True
+2_E2,E2,Recal overlap vs the feed's true windows (feed min),predictive-pinned,2,0.0,26.11.0,True
+2_E2,E2,Recal overlap vs the feed's true windows (feed min),reactive,2,68.1,26.11.0,True
+2_E2,E2,Recal overlap vs the feed's true windows (feed min),reservations,3,28.9,26.11.0,True
+2_E2,E2,Recal overlap vs the feed's true windows (feed min),predictive,3,29.6,26.11.0,True
+2_E2,E2,Recal overlap vs the feed's true windows (feed min),predictive-pinned,3,30.2,26.11.0,True
+2_E2,E2,Recal overlap vs the feed's true windows (feed min),reactive,3,173.9,26.11.0,True
+2_E2,E2,Recal overlap vs the feed's true windows (feed min),reservations,4,19.9,26.11.0,True
+2_E2,E2,Recal overlap vs the feed's true windows (feed min),predictive,4,17.3,26.11.0,True
+2_E2,E2,Recal overlap vs the feed's true windows (feed min),predictive-pinned,4,10.7,26.11.0,True
+2_E2,E2,Recal overlap vs the feed's true windows (feed min),reactive,4,55.2,26.11.0,True
+2_E2,E2,Recal overlap vs the feed's true windows (feed min),reservations,5,66.5,26.11.0,True
+2_E2,E2,Recal overlap vs the feed's true windows (feed min),predictive,5,0.1,26.11.0,True
+2_E2,E2,Recal overlap vs the feed's true windows (feed min),predictive-pinned,5,64.4,26.11.0,True
+2_E2,E2,Recal overlap vs the feed's true windows (feed min),reactive,5,45.2,26.11.0,True
+2_E2,E2,QPU-only wait median (feed min),reservations,1,45.0,26.11.0,True
+2_E2,E2,QPU-only wait median (feed min),predictive,1,2.4,26.11.0,True
+2_E2,E2,QPU-only wait median (feed min),predictive-pinned,1,81.6,26.11.0,True
+2_E2,E2,QPU-only wait median (feed min),reactive,1,0.0,26.11.0,True
+2_E2,E2,QPU-only wait median (feed min),reservations,2,26.4,26.11.0,True
+2_E2,E2,QPU-only wait median (feed min),predictive,2,2.1,26.11.0,True
+2_E2,E2,QPU-only wait median (feed min),predictive-pinned,2,24.6,26.11.0,True
+2_E2,E2,QPU-only wait median (feed min),reactive,2,0.0,26.11.0,True
+2_E2,E2,QPU-only wait median (feed min),reservations,3,79.8,26.11.0,True
+2_E2,E2,QPU-only wait median (feed min),predictive,3,25.2,26.11.0,True
+2_E2,E2,QPU-only wait median (feed min),predictive-pinned,3,70.2,26.11.0,True
+2_E2,E2,QPU-only wait median (feed min),reactive,3,7.2,26.11.0,True
+2_E2,E2,QPU-only wait median (feed min),reservations,4,0.0,26.11.0,True
+2_E2,E2,QPU-only wait median (feed min),predictive,4,1.8,26.11.0,True
+2_E2,E2,QPU-only wait median (feed min),predictive-pinned,4,2.4,26.11.0,True
+2_E2,E2,QPU-only wait median (feed min),reactive,4,0.6,26.11.0,True
+2_E2,E2,QPU-only wait median (feed min),reservations,5,2.7,26.11.0,True
+2_E2,E2,QPU-only wait median (feed min),predictive,5,6.0,26.11.0,True
+2_E2,E2,QPU-only wait median (feed min),predictive-pinned,5,28.5,26.11.0,True
+2_E2,E2,QPU-only wait median (feed min),reactive,5,0.9,26.11.0,True
+2_E2,E2,QPU-only wait p95 (feed min),reservations,1,231.6,26.11.0,True
+2_E2,E2,QPU-only wait p95 (feed min),predictive,1,115.2,26.11.0,True
+2_E2,E2,QPU-only wait p95 (feed min),predictive-pinned,1,232.8,26.11.0,True
+2_E2,E2,QPU-only wait p95 (feed min),reactive,1,75.6,26.11.0,True
+2_E2,E2,QPU-only wait p95 (feed min),reservations,2,229.2,26.11.0,True
+2_E2,E2,QPU-only wait p95 (feed min),predictive,2,79.8,26.11.0,True
+2_E2,E2,QPU-only wait p95 (feed min),predictive-pinned,2,223.2,26.11.0,True
+2_E2,E2,QPU-only wait p95 (feed min),reactive,2,31.8,26.11.0,True
+2_E2,E2,QPU-only wait p95 (feed min),reservations,3,258.6,26.11.0,True
+2_E2,E2,QPU-only wait p95 (feed min),predictive,3,130.8,26.11.0,True
+2_E2,E2,QPU-only wait p95 (feed min),predictive-pinned,3,247.2,26.11.0,True
+2_E2,E2,QPU-only wait p95 (feed min),reactive,3,34.3,26.11.0,True
+2_E2,E2,QPU-only wait p95 (feed min),reservations,4,177.0,26.11.0,True
+2_E2,E2,QPU-only wait p95 (feed min),predictive,4,94.2,26.11.0,True
+2_E2,E2,QPU-only wait p95 (feed min),predictive-pinned,4,168.6,26.11.0,True
+2_E2,E2,QPU-only wait p95 (feed min),reactive,4,1.2,26.11.0,True
+2_E2,E2,QPU-only wait p95 (feed min),reservations,5,223.2,26.11.0,True
+2_E2,E2,QPU-only wait p95 (feed min),predictive,5,169.8,26.11.0,True
+2_E2,E2,QPU-only wait p95 (feed min),predictive-pinned,5,212.4,26.11.0,True
+2_E2,E2,QPU-only wait p95 (feed min),reactive,5,84.0,26.11.0,True
+2_E2,E2,Hybrid wait p95 (feed min),reservations,1,183.0,26.11.0,True
+2_E2,E2,Hybrid wait p95 (feed min),predictive,1,147.0,26.11.0,True
+2_E2,E2,Hybrid wait p95 (feed min),predictive-pinned,1,189.0,26.11.0,True
+2_E2,E2,Hybrid wait p95 (feed min),reactive,1,16.8,26.11.0,True
+2_E2,E2,Hybrid wait p95 (feed min),reservations,2,125.4,26.11.0,True
+2_E2,E2,Hybrid wait p95 (feed min),predictive,2,72.0,26.11.0,True
+2_E2,E2,Hybrid wait p95 (feed min),predictive-pinned,2,126.0,26.11.0,True
+2_E2,E2,Hybrid wait p95 (feed min),reactive,2,40.8,26.11.0,True
+2_E2,E2,Hybrid wait p95 (feed min),reservations,3,219.6,26.11.0,True
+2_E2,E2,Hybrid wait p95 (feed min),predictive,3,151.2,26.11.0,True
+2_E2,E2,Hybrid wait p95 (feed min),predictive-pinned,3,222.0,26.11.0,True
+2_E2,E2,Hybrid wait p95 (feed min),reactive,3,46.2,26.11.0,True
+2_E2,E2,Hybrid wait p95 (feed min),reservations,4,121.2,26.11.0,True
+2_E2,E2,Hybrid wait p95 (feed min),predictive,4,22.2,26.11.0,True
+2_E2,E2,Hybrid wait p95 (feed min),predictive-pinned,4,113.4,26.11.0,True
+2_E2,E2,Hybrid wait p95 (feed min),reactive,4,11.4,26.11.0,True
+2_E2,E2,Hybrid wait p95 (feed min),reservations,5,222.6,26.11.0,True
+2_E2,E2,Hybrid wait p95 (feed min),predictive,5,125.4,26.11.0,True
+2_E2,E2,Hybrid wait p95 (feed min),predictive-pinned,5,210.6,26.11.0,True
+2_E2,E2,Hybrid wait p95 (feed min),reactive,5,1.2,26.11.0,True
+2_E2,E2,Classical wait p95 (feed min),reservations,1,1.2,26.11.0,True
+2_E2,E2,Classical wait p95 (feed min),predictive,1,13.8,26.11.0,True
+2_E2,E2,Classical wait p95 (feed min),predictive-pinned,1,1.2,26.11.0,True
+2_E2,E2,Classical wait p95 (feed min),reactive,1,2.4,26.11.0,True
+2_E2,E2,Classical wait p95 (feed min),reservations,2,0.6,26.11.0,True
+2_E2,E2,Classical wait p95 (feed min),predictive,2,13.2,26.11.0,True
+2_E2,E2,Classical wait p95 (feed min),predictive-pinned,2,0.6,26.11.0,True
+2_E2,E2,Classical wait p95 (feed min),reactive,2,9.0,26.11.0,True
+2_E2,E2,Classical wait p95 (feed min),reservations,3,0.6,26.11.0,True
+2_E2,E2,Classical wait p95 (feed min),predictive,3,16.2,26.11.0,True
+2_E2,E2,Classical wait p95 (feed min),predictive-pinned,3,1.8,26.11.0,True
+2_E2,E2,Classical wait p95 (feed min),reactive,3,12.0,26.11.0,True
+2_E2,E2,Classical wait p95 (feed min),reservations,4,0.6,26.11.0,True
+2_E2,E2,Classical wait p95 (feed min),predictive,4,1.8,26.11.0,True
+2_E2,E2,Classical wait p95 (feed min),predictive-pinned,4,0.6,26.11.0,True
+2_E2,E2,Classical wait p95 (feed min),reactive,4,1.8,26.11.0,True
+2_E2,E2,Classical wait p95 (feed min),reservations,5,0.6,26.11.0,True
+2_E2,E2,Classical wait p95 (feed min),predictive,5,1.2,26.11.0,True
+2_E2,E2,Classical wait p95 (feed min),predictive-pinned,5,1.2,26.11.0,True
+2_E2,E2,Classical wait p95 (feed min),reactive,5,6.0,26.11.0,True
+2_E2,E2,Completion p95 (feed min),reservations,1,216.6,26.11.0,True
+2_E2,E2,Completion p95 (feed min),predictive,1,166.2,26.11.0,True
+2_E2,E2,Completion p95 (feed min),predictive-pinned,1,228.0,26.11.0,True
+2_E2,E2,Completion p95 (feed min),reactive,1,111.0,26.11.0,True
+2_E2,E2,Completion p95 (feed min),reservations,2,180.6,26.11.0,True
+2_E2,E2,Completion p95 (feed min),predictive,2,130.2,26.11.0,True
+2_E2,E2,Completion p95 (feed min),predictive-pinned,2,181.8,26.11.0,True
+2_E2,E2,Completion p95 (feed min),reactive,2,118.8,26.11.0,True
+2_E2,E2,Completion p95 (feed min),reservations,3,289.8,26.11.0,True
+2_E2,E2,Completion p95 (feed min),predictive,3,214.2,26.11.0,True
+2_E2,E2,Completion p95 (feed min),predictive-pinned,3,292.2,26.11.0,True
+2_E2,E2,Completion p95 (feed min),reactive,3,144.6,26.11.0,True
+2_E2,E2,Completion p95 (feed min),reservations,4,161.4,26.11.0,True
+2_E2,E2,Completion p95 (feed min),predictive,4,117.6,26.11.0,True
+2_E2,E2,Completion p95 (feed min),predictive-pinned,4,164.4,26.11.0,True
+2_E2,E2,Completion p95 (feed min),reactive,4,117.0,26.11.0,True
+2_E2,E2,Completion p95 (feed min),reservations,5,247.2,26.11.0,True
+2_E2,E2,Completion p95 (feed min),predictive,5,168.0,26.11.0,True
+2_E2,E2,Completion p95 (feed min),predictive-pinned,5,241.2,26.11.0,True
+2_E2,E2,Completion p95 (feed min),reactive,5,92.4,26.11.0,True
+2_E2,E2,"Overlap from unannounced on-demand recals (true windows, feed min)",reservations,1,36.5,26.11.0,True
+2_E2,E2,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive,1,40.0,26.11.0,True
+2_E2,E2,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive-pinned,1,10.0,26.11.0,True
+2_E2,E2,"Overlap from unannounced on-demand recals (true windows, feed min)",reactive,1,0.0,26.11.0,True
+2_E2,E2,"Overlap from unannounced on-demand recals (true windows, feed min)",reservations,2,0.0,26.11.0,True
+2_E2,E2,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive,2,0.0,26.11.0,True
+2_E2,E2,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive-pinned,2,0.0,26.11.0,True
+2_E2,E2,"Overlap from unannounced on-demand recals (true windows, feed min)",reactive,2,0.0,26.11.0,True
+2_E2,E2,"Overlap from unannounced on-demand recals (true windows, feed min)",reservations,3,28.9,26.11.0,True
+2_E2,E2,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive,3,29.6,26.11.0,True
+2_E2,E2,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive-pinned,3,30.2,26.11.0,True
+2_E2,E2,"Overlap from unannounced on-demand recals (true windows, feed min)",reactive,3,35.5,26.11.0,True
+2_E2,E2,"Overlap from unannounced on-demand recals (true windows, feed min)",reservations,4,19.8,26.11.0,True
+2_E2,E2,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive,4,17.3,26.11.0,True
+2_E2,E2,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive-pinned,4,10.7,26.11.0,True
+2_E2,E2,"Overlap from unannounced on-demand recals (true windows, feed min)",reactive,4,6.6,26.11.0,True
+2_E2,E2,"Overlap from unannounced on-demand recals (true windows, feed min)",reservations,5,66.5,26.11.0,True
+2_E2,E2,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive,5,0.0,26.11.0,True
+2_E2,E2,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive-pinned,5,64.4,26.11.0,True
+2_E2,E2,"Overlap from unannounced on-demand recals (true windows, feed min)",reactive,5,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reservations,1,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive,1,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive-pinned,1,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reactive,1,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reservations,2,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive,2,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive-pinned,2,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reactive,2,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reservations,3,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive,3,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive-pinned,3,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reactive,3,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reservations,4,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive,4,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive-pinned,4,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reactive,4,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reservations,5,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive,5,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive-pinned,5,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reactive,5,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came LATER than published (true windows, feed min)",reservations,1,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive,1,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive-pinned,1,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came LATER than published (true windows, feed min)",reactive,1,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came LATER than published (true windows, feed min)",reservations,2,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive,2,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive-pinned,2,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came LATER than published (true windows, feed min)",reactive,2,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came LATER than published (true windows, feed min)",reservations,3,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive,3,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive-pinned,3,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came LATER than published (true windows, feed min)",reactive,3,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came LATER than published (true windows, feed min)",reservations,4,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive,4,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive-pinned,4,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came LATER than published (true windows, feed min)",reactive,4,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came LATER than published (true windows, feed min)",reservations,5,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive,5,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive-pinned,5,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals that came LATER than published (true windows, feed min)",reactive,5,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals at the published time (true windows, feed min)",reservations,1,0.1,26.11.0,True
+2_E2,E2,"Overlap from announced recals at the published time (true windows, feed min)",predictive,1,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals at the published time (true windows, feed min)",predictive-pinned,1,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals at the published time (true windows, feed min)",reactive,1,73.4,26.11.0,True
+2_E2,E2,"Overlap from announced recals at the published time (true windows, feed min)",reservations,2,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals at the published time (true windows, feed min)",predictive,2,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals at the published time (true windows, feed min)",predictive-pinned,2,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals at the published time (true windows, feed min)",reactive,2,68.1,26.11.0,True
+2_E2,E2,"Overlap from announced recals at the published time (true windows, feed min)",reservations,3,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals at the published time (true windows, feed min)",predictive,3,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals at the published time (true windows, feed min)",predictive-pinned,3,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals at the published time (true windows, feed min)",reactive,3,138.5,26.11.0,True
+2_E2,E2,"Overlap from announced recals at the published time (true windows, feed min)",reservations,4,0.1,26.11.0,True
+2_E2,E2,"Overlap from announced recals at the published time (true windows, feed min)",predictive,4,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals at the published time (true windows, feed min)",predictive-pinned,4,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals at the published time (true windows, feed min)",reactive,4,48.6,26.11.0,True
+2_E2,E2,"Overlap from announced recals at the published time (true windows, feed min)",reservations,5,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals at the published time (true windows, feed min)",predictive,5,0.1,26.11.0,True
+2_E2,E2,"Overlap from announced recals at the published time (true windows, feed min)",predictive-pinned,5,0.0,26.11.0,True
+2_E2,E2,"Overlap from announced recals at the published time (true windows, feed min)",reactive,5,45.2,26.11.0,True
+2_E2,E2,trade_ratio_vs_predictive,reservations,1,,26.11.0 vs 26.11.0,True
+2_E2,E2,trade_ratio_vs_predictive,reactive,1,33.3,26.11.0 vs 26.11.0,True
+2_E2,E2,trade_ratio_vs_predictive,reservations,2,,26.11.0 vs 26.11.0,True
+2_E2,E2,trade_ratio_vs_predictive,reactive,2,4.3,26.11.0 vs 26.11.0,True
+2_E2,E2,trade_ratio_vs_predictive,reservations,3,,26.11.0 vs 26.11.0,True
+2_E2,E2,trade_ratio_vs_predictive,reactive,3,4.6,26.11.0 vs 26.11.0,True
+2_E2,E2,trade_ratio_vs_predictive,reservations,4,,26.11.0 vs 26.11.0,True
+2_E2,E2,trade_ratio_vs_predictive,reactive,4,4.7,26.11.0 vs 26.11.0,True
+2_E2,E2,trade_ratio_vs_predictive,reservations,5,,26.11.0 vs 26.11.0,True
+2_E2,E2,trade_ratio_vs_predictive,reactive,5,13.5,26.11.0 vs 26.11.0,True
+2_E2,E2,trade_ratio_vs_predictive-pinned,reservations,1,10.8,26.11.0 vs 26.11.0,True
+2_E2,E2,trade_ratio_vs_predictive-pinned,reactive,1,39.9,26.11.0 vs 26.11.0,True
+2_E2,E2,trade_ratio_vs_predictive-pinned,reservations,2,,26.11.0 vs 26.11.0,True
+2_E2,E2,trade_ratio_vs_predictive-pinned,reactive,2,16.0,26.11.0 vs 26.11.0,True
+2_E2,E2,trade_ratio_vs_predictive-pinned,reservations,3,,26.11.0 vs 26.11.0,True
+2_E2,E2,trade_ratio_vs_predictive-pinned,reactive,3,13.8,26.11.0 vs 26.11.0,True
+2_E2,E2,trade_ratio_vs_predictive-pinned,reservations,4,,26.11.0 vs 26.11.0,True
+2_E2,E2,trade_ratio_vs_predictive-pinned,reactive,4,13.4,26.11.0 vs 26.11.0,True
+2_E2,E2,trade_ratio_vs_predictive-pinned,reservations,5,13.3,26.11.0 vs 26.11.0,True
+2_E2,E2,trade_ratio_vs_predictive-pinned,reactive,5,,26.11.0 vs 26.11.0,True
+2_E3,E3,Recal-overlap jobs,reservations,1,8,26.11.0,True
+2_E3,E3,Recal-overlap jobs,predictive,1,1,26.11.0,True
+2_E3,E3,Recal-overlap jobs,predictive-pinned,1,1,26.11.0,True
+2_E3,E3,Recal-overlap jobs,reactive,1,4,26.11.0,True
+2_E3,E3,Recal-overlap jobs,reservations,2,3,26.11.0,True
+2_E3,E3,Recal-overlap jobs,predictive,2,0,26.11.0,True
+2_E3,E3,Recal-overlap jobs,predictive-pinned,2,0,26.11.0,True
+2_E3,E3,Recal-overlap jobs,reactive,2,2,26.11.0,True
+2_E3,E3,Recal-overlap jobs,reservations,3,4,26.11.0,True
+2_E3,E3,Recal-overlap jobs,predictive,3,2,26.11.0,True
+2_E3,E3,Recal-overlap jobs,predictive-pinned,3,1,26.11.0,True
+2_E3,E3,Recal-overlap jobs,reactive,3,4,26.11.0,True
+2_E3,E3,Recal-overlap jobs,reservations,4,7,26.11.0,True
+2_E3,E3,Recal-overlap jobs,predictive,4,2,26.11.0,True
+2_E3,E3,Recal-overlap jobs,predictive-pinned,4,1,26.11.0,True
+2_E3,E3,Recal-overlap jobs,reactive,4,3,26.11.0,True
+2_E3,E3,Recal-overlap jobs,reservations,5,3,26.11.0,True
+2_E3,E3,Recal-overlap jobs,predictive,5,0,26.11.0,True
+2_E3,E3,Recal-overlap jobs,predictive-pinned,5,1,26.11.0,True
+2_E3,E3,Recal-overlap jobs,reactive,5,2,26.11.0,True
+2_E3,E3,Recal overlap (feed min),reservations,1,70.2,26.11.0,True
+2_E3,E3,Recal overlap (feed min),predictive,1,42.6,26.11.0,True
+2_E3,E3,Recal overlap (feed min),predictive-pinned,1,4.8,26.11.0,True
+2_E3,E3,Recal overlap (feed min),reactive,1,66.6,26.11.0,True
+2_E3,E3,Recal overlap (feed min),reservations,2,59.4,26.11.0,True
+2_E3,E3,Recal overlap (feed min),predictive,2,0.0,26.11.0,True
+2_E3,E3,Recal overlap (feed min),predictive-pinned,2,0.0,26.11.0,True
+2_E3,E3,Recal overlap (feed min),reactive,2,61.2,26.11.0,True
+2_E3,E3,Recal overlap (feed min),reservations,3,78.6,26.11.0,True
+2_E3,E3,Recal overlap (feed min),predictive,3,34.8,26.11.0,True
+2_E3,E3,Recal overlap (feed min),predictive-pinned,3,27.6,26.11.0,True
+2_E3,E3,Recal overlap (feed min),reactive,3,167.4,26.11.0,True
+2_E3,E3,Recal overlap (feed min),reservations,4,52.2,26.11.0,True
+2_E3,E3,Recal overlap (feed min),predictive,4,13.8,26.11.0,True
+2_E3,E3,Recal overlap (feed min),predictive-pinned,4,6.0,26.11.0,True
+2_E3,E3,Recal overlap (feed min),reactive,4,51.0,26.11.0,True
+2_E3,E3,Recal overlap (feed min),reservations,5,90.0,26.11.0,True
+2_E3,E3,Recal overlap (feed min),predictive,5,0.0,26.11.0,True
+2_E3,E3,Recal overlap (feed min),predictive-pinned,5,36.6,26.11.0,True
+2_E3,E3,Recal overlap (feed min),reactive,5,37.8,26.11.0,True
+2_E3,E3,Recal overlap vs the feed's true windows (feed min),reservations,1,62.0,26.11.0,True
+2_E3,E3,Recal overlap vs the feed's true windows (feed min),predictive,1,40.0,26.11.0,True
+2_E3,E3,Recal overlap vs the feed's true windows (feed min),predictive-pinned,1,5.3,26.11.0,True
+2_E3,E3,Recal overlap vs the feed's true windows (feed min),reactive,1,76.9,26.11.0,True
+2_E3,E3,Recal overlap vs the feed's true windows (feed min),reservations,2,55.0,26.11.0,True
+2_E3,E3,Recal overlap vs the feed's true windows (feed min),predictive,2,0.0,26.11.0,True
+2_E3,E3,Recal overlap vs the feed's true windows (feed min),predictive-pinned,2,0.0,26.11.0,True
+2_E3,E3,Recal overlap vs the feed's true windows (feed min),reactive,2,68.0,26.11.0,True
+2_E3,E3,Recal overlap vs the feed's true windows (feed min),reservations,3,69.8,26.11.0,True
+2_E3,E3,Recal overlap vs the feed's true windows (feed min),predictive,3,37.7,26.11.0,True
+2_E3,E3,Recal overlap vs the feed's true windows (feed min),predictive-pinned,3,30.0,26.11.0,True
+2_E3,E3,Recal overlap vs the feed's true windows (feed min),reactive,3,174.9,26.11.0,True
+2_E3,E3,Recal overlap vs the feed's true windows (feed min),reservations,4,51.5,26.11.0,True
+2_E3,E3,Recal overlap vs the feed's true windows (feed min),predictive,4,19.4,26.11.0,True
+2_E3,E3,Recal overlap vs the feed's true windows (feed min),predictive-pinned,4,12.0,26.11.0,True
+2_E3,E3,Recal overlap vs the feed's true windows (feed min),reactive,4,55.8,26.11.0,True
+2_E3,E3,Recal overlap vs the feed's true windows (feed min),reservations,5,78.5,26.11.0,True
+2_E3,E3,Recal overlap vs the feed's true windows (feed min),predictive,5,0.0,26.11.0,True
+2_E3,E3,Recal overlap vs the feed's true windows (feed min),predictive-pinned,5,40.1,26.11.0,True
+2_E3,E3,Recal overlap vs the feed's true windows (feed min),reactive,5,45.4,26.11.0,True
+2_E3,E3,QPU-only wait median (feed min),reservations,1,73.2,26.11.0,True
+2_E3,E3,QPU-only wait median (feed min),predictive,1,1.8,26.11.0,True
+2_E3,E3,QPU-only wait median (feed min),predictive-pinned,1,82.2,26.11.0,True
+2_E3,E3,QPU-only wait median (feed min),reactive,1,0.0,26.11.0,True
+2_E3,E3,QPU-only wait median (feed min),reservations,2,46.8,26.11.0,True
+2_E3,E3,QPU-only wait median (feed min),predictive,2,2.7,26.11.0,True
+2_E3,E3,QPU-only wait median (feed min),predictive-pinned,2,60.3,26.11.0,True
+2_E3,E3,QPU-only wait median (feed min),reactive,2,0.0,26.11.0,True
+2_E3,E3,QPU-only wait median (feed min),reservations,3,126.6,26.11.0,True
+2_E3,E3,QPU-only wait median (feed min),predictive,3,26.4,26.11.0,True
+2_E3,E3,QPU-only wait median (feed min),predictive-pinned,3,82.8,26.11.0,True
+2_E3,E3,QPU-only wait median (feed min),reactive,3,6.6,26.11.0,True
+2_E3,E3,QPU-only wait median (feed min),reservations,4,0.6,26.11.0,True
+2_E3,E3,QPU-only wait median (feed min),predictive,4,1.8,26.11.0,True
+2_E3,E3,QPU-only wait median (feed min),predictive-pinned,4,1.8,26.11.0,True
+2_E3,E3,QPU-only wait median (feed min),reactive,4,0.0,26.11.0,True
+2_E3,E3,QPU-only wait median (feed min),reservations,5,31.5,26.11.0,True
+2_E3,E3,QPU-only wait median (feed min),predictive,5,2.1,26.11.0,True
+2_E3,E3,QPU-only wait median (feed min),predictive-pinned,5,51.3,26.11.0,True
+2_E3,E3,QPU-only wait median (feed min),reactive,5,0.9,26.11.0,True
+2_E3,E3,QPU-only wait p95 (feed min),reservations,1,231.6,26.11.0,True
+2_E3,E3,QPU-only wait p95 (feed min),predictive,1,115.2,26.11.0,True
+2_E3,E3,QPU-only wait p95 (feed min),predictive-pinned,1,232.8,26.11.0,True
+2_E3,E3,QPU-only wait p95 (feed min),reactive,1,75.0,26.11.0,True
+2_E3,E3,QPU-only wait p95 (feed min),reservations,2,229.2,26.11.0,True
+2_E3,E3,QPU-only wait p95 (feed min),predictive,2,114.6,26.11.0,True
+2_E3,E3,QPU-only wait p95 (feed min),predictive-pinned,2,220.2,26.11.0,True
+2_E3,E3,QPU-only wait p95 (feed min),reactive,2,31.8,26.11.0,True
+2_E3,E3,QPU-only wait p95 (feed min),reservations,3,311.4,26.11.0,True
+2_E3,E3,QPU-only wait p95 (feed min),predictive,3,111.0,26.11.0,True
+2_E3,E3,QPU-only wait p95 (feed min),predictive-pinned,3,246.6,26.11.0,True
+2_E3,E3,QPU-only wait p95 (feed min),reactive,3,34.3,26.11.0,True
+2_E3,E3,QPU-only wait p95 (feed min),reservations,4,116.4,26.11.0,True
+2_E3,E3,QPU-only wait p95 (feed min),predictive,4,94.2,26.11.0,True
+2_E3,E3,QPU-only wait p95 (feed min),predictive-pinned,4,168.6,26.11.0,True
+2_E3,E3,QPU-only wait p95 (feed min),reactive,4,0.6,26.11.0,True
+2_E3,E3,QPU-only wait p95 (feed min),reservations,5,240.6,26.11.0,True
+2_E3,E3,QPU-only wait p95 (feed min),predictive,5,114.0,26.11.0,True
+2_E3,E3,QPU-only wait p95 (feed min),predictive-pinned,5,211.2,26.11.0,True
+2_E3,E3,QPU-only wait p95 (feed min),reactive,5,84.6,26.11.0,True
+2_E3,E3,Hybrid wait p95 (feed min),reservations,1,181.2,26.11.0,True
+2_E3,E3,Hybrid wait p95 (feed min),predictive,1,147.0,26.11.0,True
+2_E3,E3,Hybrid wait p95 (feed min),predictive-pinned,1,188.4,26.11.0,True
+2_E3,E3,Hybrid wait p95 (feed min),reactive,1,15.0,26.11.0,True
+2_E3,E3,Hybrid wait p95 (feed min),reservations,2,160.2,26.11.0,True
+2_E3,E3,Hybrid wait p95 (feed min),predictive,2,57.0,26.11.0,True
+2_E3,E3,Hybrid wait p95 (feed min),predictive-pinned,2,128.4,26.11.0,True
+2_E3,E3,Hybrid wait p95 (feed min),reactive,2,40.8,26.11.0,True
+2_E3,E3,Hybrid wait p95 (feed min),reservations,3,246.0,26.11.0,True
+2_E3,E3,Hybrid wait p95 (feed min),predictive,3,108.6,26.11.0,True
+2_E3,E3,Hybrid wait p95 (feed min),predictive-pinned,3,219.6,26.11.0,True
+2_E3,E3,Hybrid wait p95 (feed min),reactive,3,46.2,26.11.0,True
+2_E3,E3,Hybrid wait p95 (feed min),reservations,4,76.2,26.11.0,True
+2_E3,E3,Hybrid wait p95 (feed min),predictive,4,22.8,26.11.0,True
+2_E3,E3,Hybrid wait p95 (feed min),predictive-pinned,4,113.4,26.11.0,True
+2_E3,E3,Hybrid wait p95 (feed min),reactive,4,11.4,26.11.0,True
+2_E3,E3,Hybrid wait p95 (feed min),reservations,5,240.6,26.11.0,True
+2_E3,E3,Hybrid wait p95 (feed min),predictive,5,124.8,26.11.0,True
+2_E3,E3,Hybrid wait p95 (feed min),predictive-pinned,5,218.4,26.11.0,True
+2_E3,E3,Hybrid wait p95 (feed min),reactive,5,1.2,26.11.0,True
+2_E3,E3,Classical wait p95 (feed min),reservations,1,1.8,26.11.0,True
+2_E3,E3,Classical wait p95 (feed min),predictive,1,8.4,26.11.0,True
+2_E3,E3,Classical wait p95 (feed min),predictive-pinned,1,1.2,26.11.0,True
+2_E3,E3,Classical wait p95 (feed min),reactive,1,2.4,26.11.0,True
+2_E3,E3,Classical wait p95 (feed min),reservations,2,0.6,26.11.0,True
+2_E3,E3,Classical wait p95 (feed min),predictive,2,13.2,26.11.0,True
+2_E3,E3,Classical wait p95 (feed min),predictive-pinned,2,1.2,26.11.0,True
+2_E3,E3,Classical wait p95 (feed min),reactive,2,9.0,26.11.0,True
+2_E3,E3,Classical wait p95 (feed min),reservations,3,0.6,26.11.0,True
+2_E3,E3,Classical wait p95 (feed min),predictive,3,16.8,26.11.0,True
+2_E3,E3,Classical wait p95 (feed min),predictive-pinned,3,0.6,26.11.0,True
+2_E3,E3,Classical wait p95 (feed min),reactive,3,12.0,26.11.0,True
+2_E3,E3,Classical wait p95 (feed min),reservations,4,0.6,26.11.0,True
+2_E3,E3,Classical wait p95 (feed min),predictive,4,1.8,26.11.0,True
+2_E3,E3,Classical wait p95 (feed min),predictive-pinned,4,0.6,26.11.0,True
+2_E3,E3,Classical wait p95 (feed min),reactive,4,1.8,26.11.0,True
+2_E3,E3,Classical wait p95 (feed min),reservations,5,1.2,26.11.0,True
+2_E3,E3,Classical wait p95 (feed min),predictive,5,1.2,26.11.0,True
+2_E3,E3,Classical wait p95 (feed min),predictive-pinned,5,1.2,26.11.0,True
+2_E3,E3,Classical wait p95 (feed min),reactive,5,6.0,26.11.0,True
+2_E3,E3,Completion p95 (feed min),reservations,1,225.0,26.11.0,True
+2_E3,E3,Completion p95 (feed min),predictive,1,168.6,26.11.0,True
+2_E3,E3,Completion p95 (feed min),predictive-pinned,1,226.8,26.11.0,True
+2_E3,E3,Completion p95 (feed min),reactive,1,110.4,26.11.0,True
+2_E3,E3,Completion p95 (feed min),reservations,2,216.6,26.11.0,True
+2_E3,E3,Completion p95 (feed min),predictive,2,150.6,26.11.0,True
+2_E3,E3,Completion p95 (feed min),predictive-pinned,2,253.8,26.11.0,True
+2_E3,E3,Completion p95 (feed min),reactive,2,118.2,26.11.0,True
+2_E3,E3,Completion p95 (feed min),reservations,3,311.4,26.11.0,True
+2_E3,E3,Completion p95 (feed min),predictive,3,160.8,26.11.0,True
+2_E3,E3,Completion p95 (feed min),predictive-pinned,3,289.8,26.11.0,True
+2_E3,E3,Completion p95 (feed min),reactive,3,144.6,26.11.0,True
+2_E3,E3,Completion p95 (feed min),reservations,4,150.6,26.11.0,True
+2_E3,E3,Completion p95 (feed min),predictive,4,118.2,26.11.0,True
+2_E3,E3,Completion p95 (feed min),predictive-pinned,4,165.6,26.11.0,True
+2_E3,E3,Completion p95 (feed min),reactive,4,117.0,26.11.0,True
+2_E3,E3,Completion p95 (feed min),reservations,5,247.2,26.11.0,True
+2_E3,E3,Completion p95 (feed min),predictive,5,126.6,26.11.0,True
+2_E3,E3,Completion p95 (feed min),predictive-pinned,5,241.2,26.11.0,True
+2_E3,E3,Completion p95 (feed min),reactive,5,92.4,26.11.0,True
+2_E3,E3,"Overlap from unannounced on-demand recals (true windows, feed min)",reservations,1,53.9,26.11.0,True
+2_E3,E3,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive,1,40.0,26.11.0,True
+2_E3,E3,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive-pinned,1,5.3,26.11.0,True
+2_E3,E3,"Overlap from unannounced on-demand recals (true windows, feed min)",reactive,1,4.2,26.11.0,True
+2_E3,E3,"Overlap from unannounced on-demand recals (true windows, feed min)",reservations,2,0.0,26.11.0,True
+2_E3,E3,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive,2,0.0,26.11.0,True
+2_E3,E3,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive-pinned,2,0.0,26.11.0,True
+2_E3,E3,"Overlap from unannounced on-demand recals (true windows, feed min)",reactive,2,0.0,26.11.0,True
+2_E3,E3,"Overlap from unannounced on-demand recals (true windows, feed min)",reservations,3,28.9,26.11.0,True
+2_E3,E3,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive,3,29.4,26.11.0,True
+2_E3,E3,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive-pinned,3,30.0,26.11.0,True
+2_E3,E3,"Overlap from unannounced on-demand recals (true windows, feed min)",reactive,3,35.5,26.11.0,True
+2_E3,E3,"Overlap from unannounced on-demand recals (true windows, feed min)",reservations,4,11.5,26.11.0,True
+2_E3,E3,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive,4,16.8,26.11.0,True
+2_E3,E3,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive-pinned,4,12.0,26.11.0,True
+2_E3,E3,"Overlap from unannounced on-demand recals (true windows, feed min)",reactive,4,7.2,26.11.0,True
+2_E3,E3,"Overlap from unannounced on-demand recals (true windows, feed min)",reservations,5,40.0,26.11.0,True
+2_E3,E3,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive,5,0.0,26.11.0,True
+2_E3,E3,"Overlap from unannounced on-demand recals (true windows, feed min)",predictive-pinned,5,40.0,26.11.0,True
+2_E3,E3,"Overlap from unannounced on-demand recals (true windows, feed min)",reactive,5,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reservations,1,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive,1,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive-pinned,1,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reactive,1,4.2,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reservations,2,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive,2,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive-pinned,2,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reactive,2,68.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reservations,3,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive,3,8.3,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive-pinned,3,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reactive,3,99.5,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reservations,4,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive,4,2.6,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive-pinned,4,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reactive,4,30.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reservations,5,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive,5,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",predictive-pinned,5,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came EARLIER than published (true windows, feed min)",reactive,5,45.4,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came LATER than published (true windows, feed min)",reservations,1,8.1,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive,1,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive-pinned,1,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came LATER than published (true windows, feed min)",reactive,1,68.5,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came LATER than published (true windows, feed min)",reservations,2,55.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive,2,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive-pinned,2,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came LATER than published (true windows, feed min)",reactive,2,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came LATER than published (true windows, feed min)",reservations,3,41.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive,3,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive-pinned,3,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came LATER than published (true windows, feed min)",reactive,3,40.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came LATER than published (true windows, feed min)",reservations,4,40.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive,4,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive-pinned,4,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came LATER than published (true windows, feed min)",reactive,4,18.6,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came LATER than published (true windows, feed min)",reservations,5,38.5,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive,5,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came LATER than published (true windows, feed min)",predictive-pinned,5,0.1,26.11.0,True
+2_E3,E3,"Overlap from announced recals that came LATER than published (true windows, feed min)",reactive,5,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals at the published time (true windows, feed min)",reservations,1,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals at the published time (true windows, feed min)",predictive,1,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals at the published time (true windows, feed min)",predictive-pinned,1,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals at the published time (true windows, feed min)",reactive,1,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals at the published time (true windows, feed min)",reservations,2,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals at the published time (true windows, feed min)",predictive,2,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals at the published time (true windows, feed min)",predictive-pinned,2,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals at the published time (true windows, feed min)",reactive,2,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals at the published time (true windows, feed min)",reservations,3,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals at the published time (true windows, feed min)",predictive,3,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals at the published time (true windows, feed min)",predictive-pinned,3,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals at the published time (true windows, feed min)",reactive,3,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals at the published time (true windows, feed min)",reservations,4,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals at the published time (true windows, feed min)",predictive,4,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals at the published time (true windows, feed min)",predictive-pinned,4,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals at the published time (true windows, feed min)",reactive,4,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals at the published time (true windows, feed min)",reservations,5,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals at the published time (true windows, feed min)",predictive,5,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals at the published time (true windows, feed min)",predictive-pinned,5,0.0,26.11.0,True
+2_E3,E3,"Overlap from announced recals at the published time (true windows, feed min)",reactive,5,0.0,26.11.0,True
+2_E3,E3,trade_ratio_vs_predictive,reservations,1,,26.11.0 vs 26.11.0,True
+2_E3,E3,trade_ratio_vs_predictive,reactive,1,31.3,26.11.0 vs 26.11.0,True
+2_E3,E3,trade_ratio_vs_predictive,reservations,2,,26.11.0 vs 26.11.0,True
+2_E3,E3,trade_ratio_vs_predictive,reactive,2,5.7,26.11.0 vs 26.11.0,True
+2_E3,E3,trade_ratio_vs_predictive,reservations,3,,26.11.0 vs 26.11.0,True
+2_E3,E3,trade_ratio_vs_predictive,reactive,3,4.8,26.11.0 vs 26.11.0,True
+2_E3,E3,trade_ratio_vs_predictive,reservations,4,,26.11.0 vs 26.11.0,True
+2_E3,E3,trade_ratio_vs_predictive,reactive,4,5.7,26.11.0 vs 26.11.0,True
+2_E3,E3,trade_ratio_vs_predictive,reservations,5,,26.11.0 vs 26.11.0,True
+2_E3,E3,trade_ratio_vs_predictive,reactive,5,8.8,26.11.0 vs 26.11.0,True
+2_E3,E3,trade_ratio_vs_predictive-pinned,reservations,1,2.7,26.11.0 vs 26.11.0,True
+2_E3,E3,trade_ratio_vs_predictive-pinned,reactive,1,38.0,26.11.0 vs 26.11.0,True
+2_E3,E3,trade_ratio_vs_predictive-pinned,reservations,2,,26.11.0 vs 26.11.0,True
+2_E3,E3,trade_ratio_vs_predictive-pinned,reactive,2,20.6,26.11.0 vs 26.11.0,True
+2_E3,E3,trade_ratio_vs_predictive-pinned,reservations,3,,26.11.0 vs 26.11.0,True
+2_E3,E3,trade_ratio_vs_predictive-pinned,reactive,3,15.3,26.11.0 vs 26.11.0,True
+2_E3,E3,trade_ratio_vs_predictive-pinned,reservations,4,,26.11.0 vs 26.11.0,True
+2_E3,E3,trade_ratio_vs_predictive-pinned,reactive,4,13.4,26.11.0 vs 26.11.0,True
+2_E3,E3,trade_ratio_vs_predictive-pinned,reservations,5,6.8,26.11.0 vs 26.11.0,True
+2_E3,E3,trade_ratio_vs_predictive-pinned,reactive,5,1096.0,26.11.0 vs 26.11.0,True

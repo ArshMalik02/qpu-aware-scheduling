@@ -115,6 +115,21 @@ def recal_overlap(jobs: list[dict], transitions: list[dict], speed: float, run_e
             "total_overlap_wall_s": round(total, 1), "total_overlap_feed_min": feed_min(total, speed)}
 
 
+def pending_for_qpu_out(jid: str, reason: str, out_nodes: set, pinned_node: dict) -> bool:
+    """Is this pending QPU job waiting because a QPU is out (check 2)?
+
+    Either-QPU (GRES) jobs: only reason "Resources", which is what a missing qpu GRES
+    produces; other reasons (e.g. ReqNodeNotAvail when nodes are down) aren't caused by the
+    loop. Pinned jobs (predictive-pinned; pinned_node = job id -> its QPU's node): Slurm
+    never says "Resources" for them while their QPU is out. The gate keeps them held
+    (JobHeldUser), and a released one with ExcNodeList pends "ReqNodeNotAvail" (Step 0,
+    Slurm 26.11.0). So for them it is: pending, with any reason, while their own QPU is out.
+    """
+    if jid in pinned_node:
+        return pinned_node[jid] in out_nodes
+    return reason == "Resources"
+
+
 def forecast_split(overlap: dict, transitions: list[dict], forecast: list[dict],
                    mapping: dict[str, str], speed: float, feed_end: datetime | None) -> dict:
     """Split recal overlap by the direction of each recal's forecast error (simulated).
@@ -125,6 +140,10 @@ def forecast_split(overlap: dict, transitions: list[dict], forecast: list[dict],
     can only make the gate hold jobs longer. Each overlapping window (a logged QPU_OUT on
     a node) is matched to the recal on that node's QPU whose true [start, end) contains
     the QPU_OUT's feed time.
+
+    Unannounced on-demand recals (forecast.log "announced": false, no published start)
+    get their own direction, "ondemand": the gate never saw them coming. Logs without the
+    field are all announced recals.
     """
     node_qpu = {n: q for q, n in mapping.items()}
     out_feed = {(t["node"], t["wall"]): ts(t.get("feed_time")) for t in transitions if t.get("action") == "QPU_OUT"}
@@ -139,9 +158,11 @@ def forecast_split(overlap: dict, transitions: list[dict], forecast: list[dict],
     def direction(r: dict | None) -> str:
         if r is None:
             return "unmatched"
+        if r.get("announced") is False:
+            return "ondemand"
         return "exact" if r["offset_s"] == 0 else ("earlier_than_published" if r["offset_s"] > 0 else "later_than_published")
 
-    keys = ("earlier_than_published", "later_than_published", "exact", "unmatched")
+    keys = ("earlier_than_published", "later_than_published", "exact", "ondemand", "unmatched")
     by_dir = {k: {"jobs": set(), "wall_s": 0.0} for k in keys}
     per_recal: dict[tuple, dict] = {}
     for h in overlap["jobs"]:
@@ -165,7 +186,7 @@ def forecast_split(overlap: dict, transitions: list[dict], forecast: list[dict],
     return {"recals_in_run": recals,
             "overlap_by_direction": {k: {"jobs": len(v["jobs"]), "wall_s": round(v["wall_s"], 1),
                                          "feed_min": feed_min(v["wall_s"], speed)} for k, v in by_dir.items()},
-            "recals_by_direction": {k: sum(r["direction"] == k for r in recals) for k in keys[:3]}}
+            "recals_by_direction": {k: sum(r["direction"] == k for r in recals) for k in keys[:4]}}
 
 
 def _makespan(jobs: list[dict], speed: float) -> dict | None:
@@ -234,15 +255,17 @@ def main(argv: list[str] | None = None) -> int:
     run_end = max(ends) if ends else datetime.max
 
     pending_examples, running_examples = [], []
+    policy = cfg.get("policy", "reactive")
+    qpu_node = dict(kv.split("=") for kv in cfg.get("map", "qpu0=c1,qpu1=c2").split(","))
+    pinned_node = ({jid: qpu_node.get(r["qpu_license"]) for jid, r in submitted.items() if r.get("qpu_license")}
+                   if policy == "predictive-pinned" else {})
     for p in polls:
         out_nodes = {n for n, c in p["qpus"].items() if c == 0}
         if not out_nodes:
             continue
         for line in p["queue"]:
             jid, name, state, reason, gres, node = (line.split("|") + [""] * 6)[:6]
-            # Only "Resources": that's what a missing qpu GRES produces. Other reasons
-            # (e.g. ReqNodeNotAvail when nodes are down) aren't caused by the loop.
-            if state == "PENDING" and "qpu" in gres and reason == "Resources":
+            if state == "PENDING" and "qpu" in gres and pending_for_qpu_out(jid, reason, out_nodes, pinned_node):
                 pending_examples.append({"wall": p["wall"], "feed_time": p["feed_time"],
                                          "qpus_out_on": sorted(out_nodes), "job": jid,
                                          "name": name, "reason": reason})
@@ -280,16 +303,15 @@ def main(argv: list[str] | None = None) -> int:
         "qpu_job_pending_while_qpu_out": {"count": len(pending_examples), "first": pending_examples[:3]},
         "classical_running_on_qpu_out_node": {"count": len(running_examples), "first": running_examples[:3]},
     }
-    policy = cfg.get("policy", "reactive")
     checks = {
         "0_all_jobs_completed": bool(jobs) and all(j["state"] == "COMPLETED" for j in jobs),
         # static only observes the recal windows (reactive.py --observe-only), so check 1
         # means "windows were observed" there, and 2-3 (QPU actually taken out) don't apply.
         "1_qpu_taken_out_and_restored": summary["transitions"]["QPU_OUT"] > 0 and summary["transitions"]["QPU_IN"] > 0,
     }
-    # Checks 2-3 need the loop to take QPUs out (reactive, predictive). static, hres and
-    # reservations run it with --observe-only (it only logs the recal windows).
-    if policy in ("reactive", "predictive"):
+    # Checks 2-3 need the loop to take QPUs out (reactive, predictive, predictive-pinned).
+    # static, hres and reservations run it with --observe-only (it only logs the recal windows).
+    if policy in ("reactive", "predictive", "predictive-pinned"):
         checks["2_qpu_job_pending_while_qpu_out"] = len(pending_examples) > 0
         checks["3_classical_running_on_qpu_out_node"] = len(running_examples) > 0
     summary["checks"] = checks

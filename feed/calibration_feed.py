@@ -31,6 +31,12 @@ Model (see feed/README.md for the sources behind the defaults):
     next_recal.start is its true start plus a seeded offset uniform in [-N, +N]
     minutes. The recal itself (status "paused") still happens at the true start.
     With N = 0 no offset is drawn and the output is exactly the same as before.
+  * On-demand recals (--ondemand-per-day K, default 0): K unannounced recals per
+    QPU per simulated day (kind "ondemand", quick_recal_min long), at a seeded time in
+    the free time between announced windows, never overlapping them. While one runs the
+    status is "paused" like any recal, but it is never published: next_recal skips it
+    (even while it runs) and forecast_log() marks it announced=false. With K = 0 the
+    output is exactly the same as before. The rate and placement are ASSUMPTIONS.
 
 Stdlib only. Python 3.9+.
 """
@@ -76,6 +82,8 @@ class FeedConfig:
     slots: int = 1
     # Forecast error: published next_recal.start = true start + U(-N, +N) minutes.
     forecast_err_min: float = 0.0
+    # Unannounced on-demand recals per QPU per simulated day (assumption; 0 = off).
+    ondemand_per_day: int = 0
 
 
 @dataclass(frozen=True)
@@ -157,8 +165,63 @@ def published_start(cfg: FeedConfig, qpu: str, w: Window) -> datetime:
     return w.start + timedelta(seconds=forecast_offset_s(cfg, qpu, w))
 
 
-def forecast_log(cfg: FeedConfig, t0: datetime, t1: datetime) -> list[dict]:
-    """Every recal starting in [t0, t1): true start, published start, offset (simulated)."""
+def _ceil_s(t: datetime) -> datetime:
+    return t if not t.microsecond else t.replace(microsecond=0) + timedelta(seconds=1)
+
+
+@lru_cache(maxsize=4096)
+def _ondemand_windows(cfg: FeedConfig, qpu: str, day: int) -> tuple[Window, ...]:
+    """Unannounced on-demand recals on a simulated day (none unless ondemand_per_day > 0).
+
+    Each is quick_recal_min long and starts at a seeded time, uniform over the moments
+    in [day start, day end - duration] where it overlaps no announced recal or
+    maintenance window (of this or the adjacent days) and no earlier on-demand recal.
+    It ends within the day, so on-demand recals of adjacent days can't overlap. Seeded
+    by (seed, qpu, "ondemand", day), a stream separate from the announced schedule's.
+    """
+    if cfg.ondemand_per_day <= 0:
+        return ()
+    d0, dur = _day_start(cfg, day), timedelta(minutes=cfg.quick_recal_min)
+    busy = sorted((w.start, w.end) for d in (day - 1, day, day + 1) for w in _day_windows(cfg, qpu, d))
+    r = _rng(cfg, qpu, "ondemand", day)
+    placed: list[Window] = []
+    for _ in range(cfg.ondemand_per_day):
+        # Start ranges [a, b] where a window of length dur fits between busy blocks and
+        # ends by the end of the day (a zero-length block at the day's end closes it).
+        blocks = sorted(busy + [(w.start, w.end) for w in placed] + [(d0 + DAY, d0 + DAY)])
+        free, cur = [], d0
+        for s, e in blocks:
+            s = min(s, d0 + DAY)
+            if s - cur >= dur:
+                free.append((cur, s - dur))
+            cur = max(cur, e)
+            if cur >= d0 + DAY:
+                break
+        # Whole-second starts (the log prints seconds), kept inside each range.
+        free = [(_ceil_s(a), b.replace(microsecond=0)) for a, b in free]
+        free = [(a, b) for a, b in free if b >= a]
+        total = sum((b - a).total_seconds() for a, b in free)
+        if not free or total <= 0:
+            break
+        x = r.uniform(0, total)
+        for a, b in free:
+            span = (b - a).total_seconds()
+            if x <= span:
+                start = a + timedelta(seconds=math.floor(x))
+                break
+            x -= span
+        placed.append(Window(start, start + dur, "ondemand"))
+    return tuple(sorted(placed, key=lambda w: w.start))
+
+
+def forecast_log(cfg: FeedConfig, t0: datetime, t1: datetime, mark_announced: bool = False) -> list[dict]:
+    """Every recal starting in [t0, t1): true start, published start, offset (simulated).
+
+    With on-demand recals enabled (or mark_announced=True), each entry also has
+    "announced": announced recals True, on-demand ones False with no published start
+    or offset (they are never published). With both off the output is unchanged.
+    """
+    mark = mark_announced or cfg.ondemand_per_day > 0
     out = []
     for qpu in qpu_ids(cfg):
         seen = set()
@@ -168,11 +231,20 @@ def forecast_log(cfg: FeedConfig, t0: datetime, t1: datetime) -> list[dict]:
                     continue
                 seen.add(w.start)
                 off = forecast_offset_s(cfg, qpu, w)
-                out.append({"qpu": qpu, "kind": w.kind, "true_start": _iso(w.start),
-                            "published_start": _iso(w.start + timedelta(seconds=off)),
-                            "true_end": _iso(w.end), "offset_s": off,
-                            "offset_min": round(off / 60, 2),
-                            "forecast_err_min": cfg.forecast_err_min, "simulated": True})
+                rec = {"qpu": qpu, "kind": w.kind, "true_start": _iso(w.start),
+                       "published_start": _iso(w.start + timedelta(seconds=off)),
+                       "true_end": _iso(w.end), "offset_s": off,
+                       "offset_min": round(off / 60, 2),
+                       "forecast_err_min": cfg.forecast_err_min, "simulated": True}
+                if mark:
+                    rec["announced"] = True
+                out.append(rec)
+            for w in _ondemand_windows(cfg, qpu, day):
+                if t0 <= w.start < t1:
+                    out.append({"qpu": qpu, "kind": w.kind, "true_start": _iso(w.start),
+                                "published_start": None, "true_end": _iso(w.end), "offset_s": None,
+                                "offset_min": None, "forecast_err_min": cfg.forecast_err_min,
+                                "announced": False, "simulated": True})
     return sorted(out, key=lambda r: (r["true_start"], r["qpu"]))
 
 
@@ -181,6 +253,7 @@ def _windows_around(cfg: FeedConfig, qpu: str, t: datetime) -> list[Window]:
     out: list[Window] = []
     for d in (day - 1, day, day + 1):
         out.extend(_day_windows(cfg, qpu, d))
+        out.extend(_ondemand_windows(cfg, qpu, d))   # empty unless ondemand_per_day > 0
     return sorted(out, key=lambda w: w.start)
 
 
@@ -239,7 +312,8 @@ def qpu_state(cfg: FeedConfig, qpu: str, t: datetime, override: dict | None = No
                 status, reason = "paused", f"{w.kind} recalibration in progress (simulated)"
             break
 
-    upcoming = next(w for w in windows if w.kind != "maintenance" and w.start > t)
+    # Only announced recals are published: on-demand ones are never next_recal.
+    upcoming = next(w for w in windows if w.kind not in ("maintenance", "ondemand") and w.start > t)
 
     # Quality: today's AR(1) draw, set by the most recent full recal.
     fulls = [w for w in windows if w.kind == "full" and w.end <= t]
@@ -419,6 +493,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--full-recal-min", type=int, default=FeedConfig.full_recal_min)
     p.add_argument("--day-phi", type=float, default=FeedConfig.day_phi,
                    help="AR(1) coefficient for day-to-day calibration quality")
+    p.add_argument("--ondemand-per-day", type=int, default=FeedConfig.ondemand_per_day,
+                   help="unannounced on-demand recals per QPU per simulated day (default 0: none)")
     p.add_argument("--forecast-err-min", type=float, default=FeedConfig.forecast_err_min,
                    help="publish next_recal.start = true start + U(-N, +N) min (default 0: exact)")
     p.add_argument("--dump-forecast", nargs=2, metavar=("FROM", "TO"),
@@ -429,7 +505,7 @@ def main(argv: list[str] | None = None) -> None:
     cfg = FeedConfig(
         seed=a.seed, n_qpus=a.qpus, slots=a.slots, epoch=parse_time(a.epoch), speed=a.speed,
         quick_recal_min=a.quick_recal_min, full_recal_min=a.full_recal_min, day_phi=a.day_phi,
-        forecast_err_min=a.forecast_err_min,
+        forecast_err_min=a.forecast_err_min, ondemand_per_day=a.ondemand_per_day,
     )
     if a.dump_forecast:
         for rec in forecast_log(cfg, parse_time(a.dump_forecast[0]), parse_time(a.dump_forecast[1])):
@@ -438,7 +514,8 @@ def main(argv: list[str] | None = None) -> None:
     server = ThreadingHTTPServer((a.host, a.port), make_handler(cfg, SimClock(cfg)))
     print(f"SIMULATED calibration feed on http://{a.host}:{a.port} "
           f"(seed={cfg.seed}, qpus={cfg.n_qpus}, speed={cfg.speed}x, "
-          f"forecast_err_min={cfg.forecast_err_min:g})", file=sys.stderr)
+          f"forecast_err_min={cfg.forecast_err_min:g}, ondemand_per_day={cfg.ondemand_per_day})",
+          file=sys.stderr)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

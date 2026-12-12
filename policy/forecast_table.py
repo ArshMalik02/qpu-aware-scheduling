@@ -64,7 +64,9 @@ class Run:
         import calibration_feed as f
         q = [json.loads(l) for l in (self.d / "queue.log").read_text().splitlines() if l.strip()]
         end = max(ts(x["feed_time"]) for x in q if x.get("feed_time")) + timedelta(hours=4)
-        cfg = f.FeedConfig(seed=int(self.cfg["feed_seed"]), speed=float(self.cfg["feed_speed"]))
+        cfg = f.FeedConfig(seed=int(self.cfg["feed_seed"]), speed=float(self.cfg["feed_speed"]),
+                           forecast_err_min=float(self.cfg.get("forecast_err_min", 0)),
+                           ondemand_per_day=int(self.cfg.get("ondemand_per_day", 0)))
         return f.forecast_log(cfg, cfg.epoch, end)
 
     def to_feed(self):
@@ -111,7 +113,7 @@ class Run:
         rec = g(self.s, "forecast", "recals_in_run")
         if rec is None:
             return 0
-        return max([r["offset_min"] for r in rec if r["offset_min"] > 0], default=0)
+        return max([r["offset_min"] for r in rec if (r["offset_min"] or 0) > 0], default=0)
 
     def split(self, k: str, field: str):
         if not self.predictive:
