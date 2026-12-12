@@ -155,6 +155,9 @@ class MarginTests(unittest.TestCase):
                 ("c2", F("00:50"), F("01:10")),   # skips the on-demand recal; next announced qpu1 at 03:00 -> +110
                 ("c1", F("05:00"), F("05:10"))]   # no next recal in the log: left out
         self.assertEqual(s.published_margins(jobs, self.REC, self.NQ), [40.0, 12.0, -5.0, 110.0])
+        from datetime import timezone
+        aware = [(n, a.replace(tzinfo=timezone.utc), b.replace(tzinfo=timezone.utc)) for n, a, b in jobs]
+        self.assertEqual(s.published_margins(aware, self.REC, self.NQ), [40.0, 12.0, -5.0, 110.0])
 
     def test_stats(self):
         self.assertIsNone(s.margin_stats([]))

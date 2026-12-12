@@ -29,7 +29,7 @@ import csv
 import json
 import statistics
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 
@@ -211,9 +211,12 @@ def published_margins(jobs_feed: list[tuple[str, datetime, datetime]], recals: l
     later than published. Jobs that ran into a recal (end > true start) or have no next
     recal are left out.
     """
+    def naive(t: datetime) -> datetime:  # accept aware or naive UTC job times
+        return t.astimezone(timezone.utc).replace(tzinfo=None) if t.tzinfo else t
+
     out = []
     for node, st, en in jobs_feed:
-        q = node_qpu.get(node)
+        st, en, q = naive(st), naive(en), node_qpu.get(node)
         nxt = sorted((ts(r["true_start"]), r) for r in recals
                      if r.get("qpu") == q and r.get("announced") is not False and r.get("published_start")
                      and ts(r["true_end"]) > st)
