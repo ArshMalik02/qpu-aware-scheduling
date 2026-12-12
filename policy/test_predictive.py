@@ -132,5 +132,41 @@ class ParseTests(unittest.TestCase):
         self.assertIsNone(p.parse_slurm_limit("UNLIMITED"))
 
 
+class PendingLineTests(unittest.TestCase):
+    """parse_pending_line: one `squeue -h -t PD -o "%i|%r|%b|%l|%W"` line (pure)."""
+
+    def test_format_string(self):
+        self.assertEqual(p.SQUEUE_PENDING_FMT, "%i|%r|%b|%l|%W")
+
+    def test_gres_job_unpinned(self):
+        self.assertEqual(p.parse_pending_line("101|JobHeldUser|gres/qpu:1|2:00|(null)", MAP),
+                         {"jid": "101", "reason": "JobHeldUser", "held": True, "limit_s": 120, "pinned": None})
+
+    def test_pinned_job(self):
+        r = p.parse_pending_line("102|ReqNodeNotAvail, May be reserved for other job|gres/qpu:1|1:00|qpu1:1", MAP)
+        self.assertEqual((r["jid"], r["held"], r["limit_s"], r["pinned"]), ("102", False, 60, ["c2"]))
+        self.assertEqual(p.parse_pending_line("103|JobHeldAdmin|gres/qpu:1|7:00|qpu0:1", MAP)["pinned"], ["c1"])
+        self.assertTrue(p.parse_pending_line("103|JobHeldAdmin|gres/qpu:1|7:00|qpu0:1", MAP)["held"])
+
+    def test_not_the_gates_jobs(self):
+        self.assertIsNone(p.parse_pending_line("104|Priority|N/A|1:00|(null)", MAP))      # classical
+        self.assertIsNone(p.parse_pending_line("105|Resources|N/A|1:00|qpu0:1", MAP))     # license-only (hres/reservations)
+        self.assertIsNone(p.parse_pending_line("106|Resources|gres/qpu:1|1:00", MAP))      # old 4-field line
+        self.assertIsNone(p.parse_pending_line("", MAP))
+
+    def test_unparseable_limit(self):
+        self.assertIsNone(p.parse_pending_line("107|JobHeldUser|gres/qpu:1|UNLIMITED|(null)", MAP)["limit_s"])
+
+    def test_pinned_filter(self):
+        self.assertEqual(p.restrict_to_pinned(["c1", "c2"], None), ["c1", "c2"])   # either-QPU job
+        self.assertEqual(p.restrict_to_pinned(["c1", "c2"], ["c2"]), ["c2"])
+        self.assertEqual(p.restrict_to_pinned(["c1"], ["c2"]), [])                 # own QPU doesn't fit -> stays held
+        line = p.parse_pending_line("108|JobHeldUser|gres/qpu:1|2:00|qpu0:1", MAP)
+        states = {"qpu0": state("online", 30), "qpu1": state("online", 300)}
+        ok = p.restrict_to_pinned(p.fitting_nodes(states, MAP, {"qpu0": T0, "qpu1": T0}, line["limit_s"], 36, 10),
+                                  line["pinned"])
+        self.assertEqual(p.decide(line["held"], ok, NODES, None), ("stay", None))
+
+
 if __name__ == "__main__":
     unittest.main()

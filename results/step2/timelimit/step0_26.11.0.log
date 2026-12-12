@@ -1,0 +1,54 @@
+# Part B Step 0 on Slurm 26.11.0 (SIMULATED QPUs), 2026-12-12. How sbatch --time=MM:SS limits are stored and enforced. Raw output.
+[18:08:01Z] $ scontrol --version
+    slurm 26.11.0
+    (exit 0)
+[18:08:01Z] $ scontrol show config | grep -E 'OverTimeLimit|KillWait|MinJobAge'
+    KillWait                = 30 sec
+    MinJobAge               = 300 sec
+    OverTimeLimit           = 0 min
+    (exit 0)
+[18:08:01Z] $ sbatch --parsable --hold -J lim-00:12 -c1 --mem=500M --time=00:12 -o /dev/null --wrap 'sleep 1'
+    4900
+    (exit 0)
+[18:08:01Z] $ sbatch --parsable --hold -J lim-00:45 -c1 --mem=500M --time=00:45 -o /dev/null --wrap 'sleep 1'
+    4901
+    (exit 0)
+[18:08:01Z] $ sbatch --parsable --hold -J lim-00:59 -c1 --mem=500M --time=00:59 -o /dev/null --wrap 'sleep 1'
+    4902
+    (exit 0)
+[18:08:01Z] $ sbatch --parsable --hold -J lim-01:00 -c1 --mem=500M --time=01:00 -o /dev/null --wrap 'sleep 1'
+    4903
+    (exit 0)
+[18:08:02Z] $ sbatch --parsable --hold -J lim-01:01 -c1 --mem=500M --time=01:01 -o /dev/null --wrap 'sleep 1'
+    4904
+    (exit 0)
+[18:08:02Z] $ sbatch --parsable --hold -J lim-01:45 -c1 --mem=500M --time=01:45 -o /dev/null --wrap 'sleep 1'
+    4905
+    (exit 0)
+[18:08:02Z] $ squeue -h -o '%i|%j|%T|%l' -n lim-00:12,lim-00:45,lim-00:59,lim-01:00,lim-01:01,lim-01:45
+    4905|lim-01:45|PENDING|2:00
+    4904|lim-01:01|PENDING|2:00
+    4903|lim-01:00|PENDING|1:00
+    4902|lim-00:59|PENDING|1:00
+    4901|lim-00:45|PENDING|1:00
+    4900|lim-00:12|PENDING|1:00
+    (exit 0)
+[18:08:02Z] $ scontrol show job $(squeue -h -n lim-00:45 -o %i) | grep -o 'TimeLimit=[^ ]*'
+    TimeLimit=00:01:00
+    (exit 0)
+[18:08:02Z] $ scancel -n lim-00:12,lim-00:45,lim-00:59,lim-01:00,lim-01:01,lim-01:45
+    (exit 0)
+== Enforcement: --time=00:12 with sleep 40 (does it run past 12 s? until the 1 min limit?)
+[18:08:02Z] $ sbatch --parsable -J enf-00:12 -c1 --mem=500M --time=00:12 -o /dev/null --wrap 'sleep 40'
+    4906
+    (exit 0)
+[18:08:52Z] $ sacct -X -n -P -S today -o JobID,JobName,State,Timelimit,Start,End,Elapsed --name enf-00:12
+    4906|enf-00:12|COMPLETED|00:01:00|2026-12-12T18:08:04|2026-12-12T18:08:44|00:00:40
+    (exit 0)
+== Enforcement: --time=00:12 with sleep 75 (killed at the whole-minute limit?)
+[18:08:52Z] $ sbatch --parsable -J enf2-00:12 -c1 --mem=500M --time=00:12 -o /dev/null --wrap 'sleep 75'
+    4907
+    (exit 0)
+[18:10:17Z] $ sacct -X -n -P -S today -o JobID,JobName,State,Timelimit,Start,End,Elapsed --name enf2-00:12
+    4907|enf2-00:12|TIMEOUT|00:01:00|2026-12-12T18:08:52|2026-12-12T18:09:53|00:01:01
+    (exit 0)

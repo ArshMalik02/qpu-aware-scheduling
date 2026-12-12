@@ -120,6 +120,31 @@ def pinned_nodes(licenses: str, mapping: dict[str, str]) -> list[str] | None:
     return nodes or None
 
 
+SQUEUE_PENDING_FMT = "%i|%r|%b|%l|%W"   # job id | reason | tres-per-node | time limit | licenses
+
+
+def parse_pending_line(line: str, mapping: dict[str, str]) -> dict | None:
+    """One line of `squeue -h -t PD -o "%i|%r|%b|%l|%W"` -> the gate's view of the job (pure).
+
+    None unless it has exactly 5 fields and requests the qpu GRES (%b contains "qpu");
+    GRES-less license-only jobs and classical jobs are not the gate's. Otherwise
+    {"jid", "reason", "held" (reason is a user/admin hold), "limit_s" (None if %l can't be
+    parsed: the gate then skips the job), "pinned" (pinned_nodes(%W): the job's own
+    QPU's node(s) for a predictive-pinned job, None for an either-QPU GRES job)}.
+    """
+    parts = line.split("|")
+    if len(parts) != 5 or "qpu" not in parts[2]:
+        return None
+    jid, reason, _, lim, lic = parts
+    return {"jid": jid, "reason": reason, "held": reason in HELD_REASONS,
+            "limit_s": parse_slurm_limit(lim), "pinned": pinned_nodes(lic, mapping)}
+
+
+def restrict_to_pinned(fitting: list[str], pinned: list[str] | None) -> list[str]:
+    """predictive-pinned: only the job's own QPU's node counts (pure); unpinned: unchanged."""
+    return fitting if pinned is None else [n for n in fitting if n in pinned]
+
+
 def decide(held: bool, fitting: list[str], all_nodes: list[str],
            current_exc: tuple[str, ...] | None) -> tuple[str, tuple[str, ...] | None]:
     """The gate's per-job decision (pure) -> (action, ExcNodeList to set).
@@ -178,22 +203,18 @@ class PredictiveLoop(Loop):
             return  # no feed state yet
         now = self.now_feed()
         states = {q: s for q, (s, _) in self.last_state.items()}
-        out = run("squeue", "-h", "-t", "PD", "-o", "%i|%r|%b|%l|%W")
+        out = run("squeue", "-h", "-t", "PD", "-o", SQUEUE_PENDING_FMT)
         seen = set()
         for line in out.splitlines():
-            parts = line.split("|")
-            if len(parts) != 5 or "qpu" not in parts[2]:
+            p = parse_pending_line(line, self.mapping)
+            if p is None:
                 continue
-            jid, reason, _, lim, lic = parts
+            jid, limit_s, held = p["jid"], p["limit_s"], p["held"]
             seen.add(jid)
-            limit_s = parse_slurm_limit(lim)
             if limit_s is None:
                 continue
-            ok = fitting_nodes(states, self.mapping, now, limit_s, self.speed, self.interval)
-            pinned = pinned_nodes(lic, self.mapping)
-            if pinned is not None:  # predictive-pinned: only the job's own QPU counts
-                ok = [n for n in ok if n in pinned]
-            held = reason in HELD_REASONS
+            ok = restrict_to_pinned(fitting_nodes(states, self.mapping, now, limit_s, self.speed, self.interval),
+                                    p["pinned"])
             j = self.jobs.setdefault(jid, {"exc": None, "gated": False})
             action, exc = decide(held, ok, list(self.mapping.values()), j["exc"])
             if action == "release":

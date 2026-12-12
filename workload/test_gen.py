@@ -1,5 +1,7 @@
 """Tests for the workload generator. Run: python3 -m unittest -v (from workload/)."""
 
+import contextlib
+import io
 import json
 import tempfile
 import unittest
@@ -113,6 +115,56 @@ class GresAndLicenseTests(unittest.TestCase):
             self.assertEqual(pick(a), pick(b))
         c = next(j for j in m["jobs"] if not j["qpu"])
         self.assertEqual(gen.sbatch_args(c, "/o", True, None, True), gen.sbatch_args(c, "/o"))  # classical untouched
+
+
+class LimitRuleTests(unittest.TestCase):
+    """--limit-factor F / --limit-pad-s P: limit_s = ceil(hold_s * F) + P (an assumption)."""
+    STATIC = Path(__file__).resolve().parent.parent / "results" / "static"
+
+    def manifest(self, seed, *extra):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "m.json"
+            gen.main(["--seed", str(seed), "--duration-min", "30", "--rate-per-min", "1.5",
+                      "--manifest", str(p), *extra])
+            return p.read_bytes()
+
+    def test_defaults_byte_identical_to_static_runs(self):
+        for seed in range(1, 6):
+            ref = self.STATIC / f"seed{seed}" / "manifest.json"
+            if not ref.exists():
+                self.skipTest("results/static not present")
+            self.assertEqual(self.manifest(seed), ref.read_bytes())
+            self.assertEqual(self.manifest(seed, "--limit-factor", "1.5", "--limit-pad-s", "30"), ref.read_bytes())
+
+    def test_tight_changes_only_limits(self):
+        for seed in range(1, 6):
+            base, tight = json.loads(self.manifest(seed)), json.loads(self.manifest(seed, "--limit-factor", "1.1",
+                                                                                     "--limit-pad-s", "10"))
+            self.assertEqual(tight["limit_rule"], "limit_s = ceil(hold_s * 1.1) + 10; Slurm rounds up to whole minutes")
+            self.assertEqual({k: v for k, v in base.items() if k not in ("jobs", "limit_rule")},
+                             {k: v for k, v in tight.items() if k not in ("jobs", "limit_rule")})
+            self.assertEqual(len(base["jobs"]), len(tight["jobs"]))
+            for b, t in zip(base["jobs"], tight["jobs"]):
+                for k in ("idx", "arrival_s", "hold_s", "type", "cpus", "qpu"):
+                    self.assertEqual(b[k], t[k])
+                self.assertEqual((t["limit_s"], t["slurm_limit_s"]), gen.limit_for(t["hold_s"], 1.1, 10))
+                self.assertLess(t["hold_s"], t["limit_s"])
+                self.assertLessEqual(t["limit_s"], t["slurm_limit_s"])
+                self.assertLessEqual(t["slurm_limit_s"], b["slurm_limit_s"])
+                self.assertGreaterEqual(t["slurm_limit_s"], 60)
+
+    def test_limit_examples(self):
+        self.assertEqual(gen.limit_for(10.0, 1.1, 10), (21, 60))   # 10*1.1 = 11.000000000000002 -> 11
+        self.assertEqual(gen.limit_for(38.1, 1.1, 10), (52, 60))
+        self.assertEqual(gen.limit_for(240.0, 1.1, 10), (274, 300))
+        self.assertEqual(gen.limit_for(10.0), gen.limit_for(10.0, 1.5, 30))
+        self.assertEqual(gen.limit_rule(), "limit_s = ceil(hold_s * 1.5) + 30; Slurm rounds up to whole minutes")
+
+    def test_rejects_limits_that_could_be_below_the_hold(self):
+        for extra in (["--limit-factor", "0.9"], ["--limit-pad-s", "0"]):
+            with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+                self.manifest(1, *extra)
+
 
 if __name__ == "__main__":
     unittest.main()

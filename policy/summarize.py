@@ -189,6 +189,61 @@ def forecast_split(overlap: dict, transitions: list[dict], forecast: list[dict],
             "recals_by_direction": {k: sum(r["direction"] == k for r in recals) for k in keys[:4]}}
 
 
+def wall_to_feed(polls: list[dict], speed: float):
+    """wall -> feed time, anchored on the first queue.log poll with a feed time (the feed
+    clock runs at `speed`). None if no poll has one."""
+    p0 = next((p for p in polls if p.get("feed_time")), None)
+    if p0 is None:
+        return None
+    aw, af = ts(p0["wall"]), ts(p0["feed_time"])
+    return lambda w: af + (w - aw) * speed
+
+
+def published_margins(jobs_feed: list[tuple[str, datetime, datetime]], recals: list[dict],
+                      node_qpu: dict[str, str]) -> list[float]:
+    """Margin before the next recal, per QPU/hybrid job that ended before it (pure).
+
+    jobs_feed: (node, start, end) in feed time. The job's next recal is the first ANNOUNCED
+    recal on its node's QPU whose true window ends after the job started (unannounced
+    on-demand recals have no published start and are skipped). A job that ended at or
+    before that recal's true start gets margin = published start - job end, in feed min;
+    a negative margin means the job ended after the published start, i.e. the recal came
+    later than published. Jobs that ran into a recal (end > true start) or have no next
+    recal are left out.
+    """
+    out = []
+    for node, st, en in jobs_feed:
+        q = node_qpu.get(node)
+        nxt = sorted((ts(r["true_start"]), r) for r in recals
+                     if r.get("qpu") == q and r.get("announced") is not False and r.get("published_start")
+                     and ts(r["true_end"]) > st)
+        if not nxt:
+            continue
+        true_start, r = nxt[0]
+        if en <= true_start:
+            out.append(round((ts(r["published_start"]) - en).total_seconds() / 60, 2))
+    return out
+
+
+def margin_stats(xs: list[float]) -> dict | None:
+    """n, median, p5 (index int(0.05 n)), min, max and count < 0 of margins in feed min."""
+    if not xs:
+        return None
+    v = sorted(xs)
+    return {"n": len(v), "median": round(statistics.median(v), 2), "p5": v[int(0.05 * len(v))],
+            "min": v[0], "max": v[-1], "n_negative": sum(x < 0 for x in v), "unit": "feed_min"}
+
+
+def reservation_counts(events: list[dict]) -> dict:
+    """Reservation creates from a run's reservations.log (as of the summary): made and
+    failed (rc != 0; reported, not hidden), plus watch ticks if make_reservations.py
+    watch ran."""
+    cr = [e for e in events if e.get("event") == "create"]
+    return {"created": sum(e.get("rc") == 0 for e in cr), "failed": sum(e.get("rc") != 0 for e in cr),
+            "failed_names": [e.get("name") for e in cr if e.get("rc") != 0],
+            "watch_ticks": sum(e.get("event") == "tick" for e in events)}
+
+
 def _makespan(jobs: list[dict], speed: float) -> dict | None:
     subs = [ts(j["submit"]) for j in jobs if ts(j["submit"])]
     ends = [ts(j["end"]) for j in jobs if ts(j["end"])]
@@ -305,6 +360,8 @@ def main(argv: list[str] | None = None) -> int:
     }
     checks = {
         "0_all_jobs_completed": bool(jobs) and all(j["state"] == "COMPLETED" for j in jobs),
+        # Explicit for the tighter time limits (check 0 already fails on a TIMEOUT).
+        "0b_no_job_timeout": not any(j["state"] == "TIMEOUT" for j in jobs),
         # static only observes the recal windows (reactive.py --observe-only), so check 1
         # means "windows were observed" there, and 2-3 (QPU actually taken out) don't apply.
         "1_qpu_taken_out_and_restored": summary["transitions"]["QPU_OUT"] > 0 and summary["transitions"]["QPU_IN"] > 0,
@@ -320,8 +377,17 @@ def main(argv: list[str] | None = None) -> int:
     if (d / "forecast.log").exists():
         mapping = dict(kv.split("=") for kv in cfg.get("map", "qpu0=c1,qpu1=c2").split(","))
         feed_times = [ts(q.get("feed_time")) for q in load_jsonl(d / "queue.log") if q.get("feed_time")]
-        summary["forecast"] = forecast_split(summary["recal_overlap"], trans, load_jsonl(d / "forecast.log"),
+        forecast = load_jsonl(d / "forecast.log")
+        summary["forecast"] = forecast_split(summary["recal_overlap"], trans, forecast,
                                              mapping, speed, max(feed_times) if feed_times else None)
+        to_feed = wall_to_feed(polls, speed)
+        if to_feed:
+            node_qpu = {n: q for q, n in mapping.items()}
+            jf = [(j["node"], to_feed(ts(j["start"])), to_feed(ts(j["end"]))) for j in jobs
+                  if j["type"] != "classical" and ts(j["start"]) and ts(j["end"])]
+            summary["recal_margin_published"] = margin_stats(published_margins(jf, forecast, node_qpu))
+    if (d / "reservations.log").exists():
+        summary["reservations"] = reservation_counts(load_jsonl(d / "reservations.log"))
     (d / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 
     print(json.dumps({k: summary[k] for k in ("jobs_by_type", "states", "transitions", "qpu_wait",

@@ -129,5 +129,52 @@ class RecalOverlapTests(unittest.TestCase):
         self.assertEqual(s.feed_min(60, 72), 72.0)
 
 
+def F(hhmm):  # feed time on 2026-11-01
+    return s.ts(f"2026-11-01T{hhmm}:00Z")
+
+
+class MarginTests(unittest.TestCase):
+    """published_margins: published next-recal start - job end, for jobs that ended before it."""
+    REC = [
+        {"qpu": "qpu0", "true_start": "2026-11-01T02:00:00Z", "true_end": "2026-11-01T02:40:00Z",
+         "published_start": "2026-11-01T02:10:00Z", "announced": True},   # came 10 min EARLIER than published
+        {"qpu": "qpu0", "true_start": "2026-11-01T04:00:00Z", "true_end": "2026-11-01T04:40:00Z",
+         "published_start": "2026-11-01T03:50:00Z", "announced": True},   # came 10 min LATER than published
+        {"qpu": "qpu1", "true_start": "2026-11-01T01:00:00Z", "true_end": "2026-11-01T01:40:00Z",
+         "published_start": None, "announced": False},                    # on-demand: never published
+        {"qpu": "qpu1", "true_start": "2026-11-01T03:00:00Z", "true_end": "2026-11-01T03:40:00Z",
+         "published_start": "2026-11-01T03:00:00Z"},                      # no "announced" field = announced
+    ]
+    NQ = {"c1": "qpu0", "c2": "qpu1"}
+
+    def test_margins(self):
+        jobs = [("c1", F("01:00"), F("01:30")),   # next qpu0 recal published 02:10 -> +40
+                ("c1", F("01:50"), F("01:58")),   # ended before the true start (02:00), after... -> 02:10-01:58 = +12
+                ("c1", F("01:55"), F("02:05")),   # ran into the early recal: left out
+                ("c1", F("03:00"), F("03:55")),   # ended after the published start but before the true one -> -5
+                ("c2", F("00:50"), F("01:10")),   # skips the on-demand recal; next announced qpu1 at 03:00 -> +110
+                ("c1", F("05:00"), F("05:10"))]   # no next recal in the log: left out
+        self.assertEqual(s.published_margins(jobs, self.REC, self.NQ), [40.0, 12.0, -5.0, 110.0])
+
+    def test_stats(self):
+        self.assertIsNone(s.margin_stats([]))
+        st = s.margin_stats([40.0, 12.0, -5.0, 110.0])
+        self.assertEqual((st["n"], st["median"], st["p5"], st["min"], st["max"], st["n_negative"]),
+                         (4, 26.0, -5.0, -5.0, 110.0, 1))
+
+    def test_wall_to_feed(self):
+        f = s.wall_to_feed([{"wall": "2026-12-12T10:00:00Z"},
+                            {"wall": "2026-12-12T10:00:10Z", "feed_time": "2026-11-01T00:00:00Z"}], 36)
+        self.assertEqual(f(s.ts("2026-12-12T10:00:20Z")), F("00:06"))   # 10 wall s = 6 feed min
+        self.assertIsNone(s.wall_to_feed([{"wall": "2026-12-12T10:00:00Z"}], 36))
+
+
+class ReservationCountTests(unittest.TestCase):
+    def test_counts(self):
+        ev = [{"event": "plan"}, {"event": "create", "name": "a", "rc": 0}, {"event": "create", "name": "b", "rc": 1},
+              {"event": "tick"}, {"event": "tick"}, {"event": "delete", "name": "a", "rc": 0}]
+        self.assertEqual(s.reservation_counts(ev), {"created": 1, "failed": 1, "failed_names": ["b"], "watch_ticks": 2})
+
+
 if __name__ == "__main__":
     unittest.main()

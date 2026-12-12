@@ -19,6 +19,9 @@
 #   ONDEMAND_PER_DAY  unannounced on-demand recals per QPU per simulated day (default 0 = none;
 #                 an assumption): the QPU pauses for quick_recal_min, but next_recal never shows
 #                 it and reservations are never made for it
+#   LIMIT_FACTOR, LIMIT_PAD_S  time-limit rule (an assumption): limit_s = ceil(hold_s * F) + P,
+#                 default F = 1.5, P = 30 (gen.py --limit-factor/--limit-pad-s; the defaults give
+#                 the same manifest as before; Slurm rounds limits up to whole minutes)
 #   DEST          where results go (default $RESULTS_DIR/<policy>/seed<N>)
 #   RESULTS_DIR   default results
 #   CLUSTER_ENV_FILE  compose env file for the cluster, e.g. .env.26.11 (default: none = 26.05.2)
@@ -29,6 +32,11 @@
 #                 feed); the loop only observes recal windows (reactive.py --observe-only)
 #   reservations  HRES licenses without the plugin, plus one license-only reservation per
 #                 published recal (policy/make_reservations.py); the loop only observes
+#   reservations-hres  reservations + live status: the same license requests and reservations,
+#                 with the vendor HRES plugin ON (baked resources.yaml), so a QPU the feed
+#                 reports paused also blocks new license jobs (HRESDisabled); the loop only observes
+# Policies with RESERVE=1 (reservations, reservations-hres) get the reservations made before
+# the workload starts and deleted afterwards (and on any early exit).
 #   predictive-pinned  predictive.py with each QPU/hybrid job pinned to one QPU like hres and
 #                 reservations: --gres=qpu:1 --licenses=qpu<k>:1 (same round-robin), submitted
 #                 held, HRES licenses without the plugin (resources.noplugin.yaml). The GRES
@@ -56,7 +64,10 @@ DEST=${DEST:-${RESULTS_DIR}/${POLICY}/seed${SEED}}
 CLUSTER_ENV_FILE=${CLUSTER_ENV_FILE:-}
 QPU_REQ=gres    # gres | license | gres+license
 HRES_MODE=""    # "" | plugin | noplugin (26.11 resources.yaml for this run)
+RESERVE=0       # 1: license-only reservations from the published recal schedule
 PINNING="none: either QPU (GRES)"
+LIMIT_FACTOR=${LIMIT_FACTOR:-1.5}
+LIMIT_PAD_S=${LIMIT_PAD_S:-30}
 
 case "$POLICY" in
     static)     LOOP="python3 /data/policy/reactive.py --observe-only --interval $INTERVAL_S"; HOLD="" ;;
@@ -66,11 +77,13 @@ case "$POLICY" in
     hres)       LOOP="python3 /data/policy/reactive.py --observe-only --interval $INTERVAL_S"; HOLD=""
                 QPU_REQ=license; HRES_MODE=plugin; PINNING="license qpu<k>:1, round-robin (gen.py license_for)" ;;
     reservations) LOOP="python3 /data/policy/reactive.py --observe-only --interval $INTERVAL_S"; HOLD=""
-                QPU_REQ=license; HRES_MODE=noplugin; PINNING="license qpu<k>:1, round-robin (gen.py license_for)" ;;
+                QPU_REQ=license; HRES_MODE=noplugin; RESERVE=1; PINNING="license qpu<k>:1, round-robin (gen.py license_for)" ;;
+    reservations-hres) LOOP="python3 /data/policy/reactive.py --observe-only --interval $INTERVAL_S"; HOLD=""
+                QPU_REQ=license; HRES_MODE=plugin; RESERVE=1; PINNING="license qpu<k>:1, round-robin (gen.py license_for)" ;;
     predictive-pinned) LOOP="python3 /data/policy/predictive.py --interval $INTERVAL_S --feed-speed $FEED_SPEED"
                 HOLD="--hold-qpu"; QPU_REQ=gres+license; HRES_MODE=noplugin
                 PINNING="--gres=qpu:1 --licenses=qpu<k>:1, round-robin (gen.py license_for), resources.noplugin.yaml; gate releases only onto the license's node" ;;
-    *) echo "unknown POLICY=$POLICY (static|reactive|predictive|predictive-pinned|hres|reservations)" >&2; exit 2 ;;
+    *) echo "unknown POLICY=$POLICY (static|reactive|predictive|predictive-pinned|hres|reservations|reservations-hres)" >&2; exit 2 ;;
 esac
 
 ctl() { docker exec slurmctld "$@"; }
@@ -97,12 +110,12 @@ on_exit() {
     ctl pkill -TERM -f "/data/workload/gen.py" >/dev/null 2>&1 || true  # stop submitting first
     cancel_and_wait "early exit" || true
     stop_loop
-    [ "$POLICY" = reservations ] && del_reservations
+    [ "$RESERVE" = 1 ] && del_reservations
 }
 trap on_exit EXIT
 trap 'exit 130' INT TERM HUP  # so a killed run still goes through on_exit
 
-echo "==> [$POLICY seed $SEED] cluster + feed sidecar (feed seed $FEED_SEED, speed ${FEED_SPEED}x, forecast error ±${FORECAST_ERR_MIN} min, on-demand recals/QPU/day ${ONDEMAND_PER_DAY}; simulated)"
+echo "==> [$POLICY seed $SEED] cluster + feed sidecar (feed seed $FEED_SEED, speed ${FEED_SPEED}x, forecast error ±${FORECAST_ERR_MIN} min, on-demand recals/QPU/day ${ONDEMAND_PER_DAY}, time limit ceil(hold*${LIMIT_FACTOR})+${LIMIT_PAD_S} s; simulated)"
 compose up -d >/dev/null && compose up -d --force-recreate feed >/dev/null
 for _ in $(seq 1 30); do
     ctl python3 -c "import urllib.request; urllib.request.urlopen('http://feed:8787/healthz')" 2>/dev/null && break
@@ -154,7 +167,8 @@ SLURM_VERSION_RUN=$(ctl scontrol --version | awk '{print $2}')
 
 # Slurm 26.11: this run's HRES config. hres/static/reactive/predictive use the baked
 # resources.yaml (the vendor plugin; GRES jobs don't request its licenses), reservations
-# uses HRES without the plugin. Leftover recal_* reservations are always removed.
+# and predictive-pinned use HRES without the plugin, hres and reservations-hres the plugin.
+# Leftover recal_* reservations are always removed.
 if ctl test -f /etc/slurm.baked/resources.yaml; then
     del_reservations
     src=/etc/slurm.baked/resources.yaml
@@ -174,11 +188,11 @@ fi
 start_utc=$(ctl date -u +%Y-%m-%dT%H:%M:%S)
 
 # Run config: summarize.py reads policy and feed_speed from here.
-printf '{"policy": "%s", "seed": %s, "feed_seed": %s, "feed_speed": %s, "forecast_err_min": %s, "run_min": %s, "rate_per_min": %s, "poll_interval_s": %s, "map": "qpu0=c1,qpu1=c2", "slurm_version": "%s", "qpu_request": "%s", "hres_config": "%s", "pinning": "%s", "ondemand_per_day": %s, "start_utc": "%s", "simulated": true}\n' \
-    "$POLICY" "$SEED" "$FEED_SEED" "$FEED_SPEED" "$FORECAST_ERR_MIN" "$RUN_MIN" "$RATE_PER_MIN" "$INTERVAL_S" "$SLURM_VERSION_RUN" "$QPU_REQ" "${HRES_MODE:-none}" "$PINNING" "$ONDEMAND_PER_DAY" "$start_utc" \
+printf '{"policy": "%s", "seed": %s, "feed_seed": %s, "feed_speed": %s, "forecast_err_min": %s, "run_min": %s, "rate_per_min": %s, "poll_interval_s": %s, "map": "qpu0=c1,qpu1=c2", "slurm_version": "%s", "qpu_request": "%s", "hres_config": "%s", "reserve": %s, "pinning": "%s", "ondemand_per_day": %s, "limit_factor": %s, "limit_pad_s": %s, "drain_min": %s, "start_utc": "%s", "simulated": true}\n' \
+    "$POLICY" "$SEED" "$FEED_SEED" "$FEED_SPEED" "$FORECAST_ERR_MIN" "$RUN_MIN" "$RATE_PER_MIN" "$INTERVAL_S" "$SLURM_VERSION_RUN" "$QPU_REQ" "${HRES_MODE:-none}" "$([ "$RESERVE" = 1 ] && echo true || echo false)" "$PINNING" "$ONDEMAND_PER_DAY" "$LIMIT_FACTOR" "$LIMIT_PAD_S" "$DRAIN_MIN" "$start_utc" \
     | docker exec -i slurmctld tee "$RUN/run_config.json" >/dev/null
 
-if [ "$POLICY" = reservations ]; then
+if [ "$RESERVE" = 1 ]; then
     echo "==> License-only reservations from the feed's published recal schedule"
     ctl python3 /data/policy/make_reservations.py create --seed "$FEED_SEED" --speed "$FEED_SPEED" \
         --forecast-err-min "$FORECAST_ERR_MIN" --ondemand-per-day "$ONDEMAND_PER_DAY" --horizon-min $((RUN_MIN + DRAIN_MIN + 5)) \
@@ -191,7 +205,8 @@ ctl bash -c "cd /data/policy && nohup $LOOP --out-dir $RUN > $RUN/loop.out 2>&1 
 echo "==> Submitting the seeded workload (seed $SEED, ${RUN_MIN} min, ${RATE_PER_MIN}/min)"
 # In the background + wait, so a signal reaches the trap now, not after the arrival window.
 ctl python3 /data/workload/gen.py --seed "$SEED" --duration-min "$RUN_MIN" \
-    --rate-per-min "$RATE_PER_MIN" --manifest "$RUN/manifest.json" --submit $HOLD --qpu-request "$QPU_REQ" \
+    --rate-per-min "$RATE_PER_MIN" --limit-factor "$LIMIT_FACTOR" --limit-pad-s "$LIMIT_PAD_S" \
+    --manifest "$RUN/manifest.json" --submit $HOLD --qpu-request "$QPU_REQ" \
     --out-dir "$RUN/jobs" --submit-log "$RUN/submitted.log" &
 wait $!
 
@@ -234,7 +249,7 @@ ctl python3 /data/policy/summarize.py --run-dir "$RUN" || status=$?
 
 echo "==> Copying results to $DEST/"
 rm -rf "$DEST" && mkdir -p "$DEST"
-[ "$POLICY" = reservations ] && del_reservations "$RUN/reservations.log"
+[ "$RESERVE" = 1 ] && del_reservations "$RUN/reservations.log"
 for f in run_config.json manifest.json submitted.log transitions.log queue.log loop.out sacct.txt jobs.csv summary.json forecast.log reservations.log; do
     ctl test -f "$RUN/$f" || continue
     docker cp --quiet "slurmctld:$RUN/$f" "$DEST/$f"

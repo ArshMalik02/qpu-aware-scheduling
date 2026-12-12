@@ -8,10 +8,14 @@ Poisson arrivals of three job types:
 Each job then holds its resources for a seeded "hold" time (sleep), standing in for
 device/compute time. Hold times and the mix are ASSUMED parameters, not measured.
 
-Time limits: each job gets limit_s = ceil(hold_s * 1.5) + 30, passed as --time=MM:SS.
-Slurm rounds a time limit up to whole minutes (--time=01:45 becomes 00:02:00 on
-26.05.2), so the manifest also records slurm_limit_s, the limit Slurm enforces.
-hold_s < limit_s <= slurm_limit_s always holds (tested).
+Time limits: each job gets limit_s = ceil(hold_s * F) + P, passed as --time=MM:SS, with
+F = 1.5 and P = 30 s by default (--limit-factor, --limit-pad-s; the rule is an
+ASSUMPTION). Slurm rounds a time limit up to whole minutes (--time=01:45 becomes
+00:02:00 on 26.05.2; --time=00:12 becomes 00:01:00 on 26.11.0, so 60 s is the shortest
+effective limit), so the manifest also records slurm_limit_s, the limit Slurm enforces.
+hold_s < limit_s <= slurm_limit_s holds for F >= 1 and P > 0 (tested). With the default
+F and P the manifest is byte-identical to before; other values only change limit_s,
+slurm_limit_s and the manifest's limit_rule string.
 
 --hold-qpu submits QPU and hybrid jobs held (sbatch --hold), for the predictive policy,
 which releases each job only once it fits before the next recal. A held submit is
@@ -41,17 +45,28 @@ CPUS = {"qpu": 1, "hybrid": 2, "classical": 1}
 MAX_HOLD_S = 240.0
 
 
-def limit_for(hold_s: float) -> tuple[int, int]:
-    """(limit_s, slurm_limit_s): the requested limit and Slurm's whole-minute round-up."""
-    limit_s = math.ceil(hold_s * 1.5) + 30
+LIMIT_FACTOR, LIMIT_PAD_S = 1.5, 30  # default time-limit rule (assumed)
+
+
+def limit_for(hold_s: float, factor: float = LIMIT_FACTOR, pad_s: int = LIMIT_PAD_S) -> tuple[int, int]:
+    """(limit_s, slurm_limit_s): limit_s = ceil(hold_s * factor) + pad_s, and Slurm's
+    whole-minute round-up of it. The product is rounded to 6 decimals before the ceil, so
+    float error can't add a second (10.0 * 1.1 = 11.000000000000002 -> 11, not 12)."""
+    limit_s = math.ceil(round(hold_s * factor, 6)) + pad_s
     return limit_s, math.ceil(limit_s / 60) * 60
+
+
+def limit_rule(factor: float = LIMIT_FACTOR, pad_s: int = LIMIT_PAD_S) -> str:
+    """The manifest's limit_rule string (the default one is unchanged from before)."""
+    return f"limit_s = ceil(hold_s * {factor:g}) + {pad_s:g}; Slurm rounds up to whole minutes"
 
 
 def time_arg(limit_s: int) -> str:
     return f"--time={limit_s // 60:02d}:{limit_s % 60:02d}"
 
 
-def make_manifest(seed: int, duration_min: float, rate_per_min: float) -> dict:
+def make_manifest(seed: int, duration_min: float, rate_per_min: float,
+                  limit_factor: float = LIMIT_FACTOR, limit_pad_s: int = LIMIT_PAD_S) -> dict:
     r = random.Random(seed)
     jobs, t, horizon = [], 0.0, duration_min * 60
     while True:
@@ -61,13 +76,13 @@ def make_manifest(seed: int, duration_min: float, rate_per_min: float) -> dict:
         kind = r.choices(list(MIX), weights=list(MIX.values()))[0]
         hold = min(MAX_HOLD_S, r.expovariate(1.0 / MEAN_HOLD_S[kind]))
         hold = round(hold, 1)
-        limit_s, slurm_limit_s = limit_for(hold)
+        limit_s, slurm_limit_s = limit_for(hold, limit_factor, limit_pad_s)
         jobs.append({"idx": len(jobs), "type": kind, "arrival_s": round(t, 2),
                      "hold_s": hold, "limit_s": limit_s, "slurm_limit_s": slurm_limit_s,
                      "cpus": CPUS[kind], "qpu": kind != "classical"})
     return {"seed": seed, "duration_min": duration_min, "rate_per_min": rate_per_min,
             "mix": MIX, "mean_hold_s": MEAN_HOLD_S, "max_hold_s": MAX_HOLD_S,
-            "limit_rule": "limit_s = ceil(hold_s * 1.5) + 30; Slurm rounds up to whole minutes",
+            "limit_rule": limit_rule(limit_factor, limit_pad_s),
             "assumed": True, "simulated": True, "jobs": jobs}
 
 
@@ -180,8 +195,14 @@ def main(argv: list[str] | None = None) -> None:
                         "Slurm 26.11 HRES license, one QPU per job round-robin (hres, reservations). "
                         "gres+license: both, so the job is pinned like license but still a GRES job "
                         "(predictive-pinned)")
+    p.add_argument("--limit-factor", type=float, default=LIMIT_FACTOR,
+                   help="time limit = ceil(hold_s * F) + P (default F = 1.5; an assumption)")
+    p.add_argument("--limit-pad-s", type=int, default=LIMIT_PAD_S,
+                   help="time limit pad P in seconds (default 30; an assumption)")
     a = p.parse_args(argv)
-    m = make_manifest(a.seed, a.duration_min, a.rate_per_min)
+    if a.limit_factor < 1 or a.limit_pad_s <= 0:
+        p.error("--limit-factor must be >= 1 and --limit-pad-s > 0 (a limit must exceed the hold time)")
+    m = make_manifest(a.seed, a.duration_min, a.rate_per_min, a.limit_factor, a.limit_pad_s)
     Path(a.manifest).parent.mkdir(parents=True, exist_ok=True)
     Path(a.manifest).write_text(json.dumps(m, indent=2, sort_keys=True) + "\n")
     counts = {k: sum(j["type"] == k for j in m["jobs"]) for k in MIX}
