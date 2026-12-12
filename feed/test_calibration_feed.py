@@ -1,5 +1,7 @@
 """Tests for the simulated calibration feed. Run: python3 -m unittest -v (from feed/)."""
 
+import contextlib
+import io
 import json
 import threading
 import unittest
@@ -383,6 +385,146 @@ class HttpTests(unittest.TestCase):
         with self.assertRaises(urllib.error.HTTPError) as e:
             self.get("/qpus/nope/state")
         self.assertEqual(e.exception.code, 404)
+
+
+class AnnounceLeadTests(unittest.TestCase):
+    """--announce-lead-min L: a recal is published as next_recal only from true start - L
+    (an ASSUMPTION; default unset = as before)."""
+
+    # sha256 of the feed's output before the lead time existed (seeds 42, 101-105 x forecast
+    # error 0/60 x on-demand 0/1, 2 days: qpu_state every 7 min, forecast_log with and
+    # without mark_announced).
+    GOLDEN = ("0e7ba9b0139c0c86f7083600a6db32ab6565e72233b597855b122ad420660ecc",
+              "8449d234da86164ee7dd46690e8d2649a30d2272b9e5ecd8f455ec2bb800dcb5")
+
+    def test_unset_is_byte_identical_to_before(self):
+        import hashlib
+        self.assertIsNone(f.FeedConfig().announce_lead_min)
+        h1, h2 = hashlib.sha256(), hashlib.sha256()
+        for seed in (42, 101, 102, 103, 104, 105):
+            for n in (0, 60):
+                for od in (0, 1):
+                    cfg = f.FeedConfig(seed=seed, forecast_err_min=n, ondemand_per_day=od)
+                    t = cfg.epoch
+                    while t < cfg.epoch + timedelta(days=2):
+                        for q in f.qpu_ids(cfg):
+                            h1.update(json.dumps(f.qpu_state(cfg, q, t), sort_keys=True).encode())
+                        t += timedelta(minutes=7)
+                    for mark in (False, True):
+                        h2.update(json.dumps(f.forecast_log(cfg, cfg.epoch, cfg.epoch + timedelta(days=2),
+                                                            mark_announced=mark), sort_keys=True).encode())
+        self.assertEqual((h1.hexdigest(), h2.hexdigest()), self.GOLDEN)
+
+    def test_visible_only_from_true_start_minus_l(self):
+        for lead in (30, 120):
+            cfg = f.FeedConfig(seed=101, ondemand_per_day=1, announce_lead_min=lead)
+            log = f.forecast_log(cfg, cfg.epoch, cfg.epoch + timedelta(days=2))
+            ann = [r for r in log if r["announced"]]
+            self.assertTrue(ann)
+            for r in log:
+                if not r["announced"]:
+                    self.assertIsNone(r["announce_time"])
+                    continue
+                at, start = f.parse_time(r["announce_time"]), f.parse_time(r["true_start"])
+                self.assertEqual(start - at, timedelta(minutes=lead))
+                self.assertEqual(r["published_start"], r["true_start"])   # N = 0: exact
+                # logged times are truncated to whole seconds (true starts have sub-second
+                # parts), so test 1 s either side of the logged announce time
+                for dt, visible in ((-timedelta(seconds=1), False), (timedelta(seconds=1), True),
+                                    (timedelta(minutes=lead) - timedelta(seconds=1), True)):
+                    t = at + dt
+                    if t <= cfg.epoch:
+                        continue
+                    nr = f.qpu_state(cfg, r["qpu"], t)["next_recal"]
+                    # just before the announce time the recal isn't next_recal (null, unless an
+                    # earlier announced recal on this QPU is still ahead)
+                    self.assertEqual(nr is not None and nr["start"] == r["true_start"], visible, (r, dt))
+
+    def test_null_when_nothing_announced(self):
+        cfg = f.FeedConfig(seed=101, announce_lead_min=30)
+        plain = f.FeedConfig(seed=101)
+        nulls = 0
+        t = cfg.epoch
+        while t < cfg.epoch + timedelta(days=1):
+            for q in f.qpu_ids(cfg):
+                st, ref = f.qpu_state(cfg, q, t), f.qpu_state(plain, q, t)
+                self.assertEqual({k: v for k, v in st.items() if k != "next_recal"},
+                                 {k: v for k, v in ref.items() if k != "next_recal"})  # only next_recal changes
+                if st["next_recal"] is None:
+                    nulls += 1
+                else:
+                    self.assertEqual(st["next_recal"], ref["next_recal"])
+                    start = f.parse_time(ref["next_recal"]["start"])
+                    self.assertLessEqual(start - t, timedelta(minutes=30))
+            t += timedelta(minutes=5)
+        self.assertGreater(nulls, 0)
+
+    def test_ondemand_never_announced(self):
+        cfg = f.FeedConfig(seed=102, ondemand_per_day=1, announce_lead_min=120)
+        log = f.forecast_log(cfg, cfg.epoch, cfg.epoch + timedelta(days=2))
+        for r in (r for r in log if r["kind"] == "ondemand"):
+            for m in (-60, 0, 20):
+                nr = f.qpu_state(cfg, r["qpu"], f.parse_time(r["true_start"]) + timedelta(minutes=m))["next_recal"]
+                self.assertTrue(nr is None or nr["start"] != r["true_start"])
+
+    def test_needs_exact_forecast(self):
+        with self.assertRaises(ValueError):
+            f.FeedConfig(forecast_err_min=60, announce_lead_min=30)
+        with self.assertRaises(ValueError):
+            f.FeedConfig(announce_lead_min=-1)
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            f.main(["--forecast-err-min", "60", "--announce-lead-min", "30", "--dump-forecast",
+                    "2026-11-01T00:00:00Z", "2026-11-01T01:00:00Z"])
+
+    def test_dump_forecast_cli(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            f.main(["--seed", "101", "--announce-lead-min", "120", "--dump-forecast",
+                    "2026-11-01T00:00:00Z", "2026-11-02T00:00:00Z"])
+        recs = [json.loads(l) for l in out.getvalue().splitlines()]
+        self.assertTrue(recs and all("announce_time" in r for r in recs))
+
+
+class NullNextRecalConsumerTests(unittest.TestCase):
+    """With a lead time, next_recal can be null: the HTTP feed serves it, and the HRES
+    plugin's status shim (cluster/config/26.11/hres/qrmi.lua, PY_STATUS) still reports the
+    QPU's status. predictive.py and make_reservations.py are tested in policy/."""
+
+    @classmethod
+    def setUpClass(cls):
+        cfg = f.FeedConfig(seed=101, announce_lead_min=30)   # at the epoch nothing is announced yet
+        cls.srv = ThreadingHTTPServer(("127.0.0.1", 0), f.make_handler(cfg, f.SimClock(cfg)))
+        cls.base = f"http://127.0.0.1:{cls.srv.server_address[1]}"
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.shutdown()
+
+    def test_http_serves_null(self):
+        with urllib.request.urlopen(self.base + "/qpus/qpu0/state") as r:
+            st = json.load(r)
+        self.assertIsNone(st["next_recal"])
+        self.assertEqual(st["status"], "online")
+        with urllib.request.urlopen(self.base + "/qpus") as r:
+            self.assertTrue(all(q["next_recal"] is None for q in json.load(r)["qpus"]))
+
+    def test_hres_shim_status_script(self):
+        import re
+        import subprocess
+        from pathlib import Path
+        lua = (Path(__file__).resolve().parent.parent / "cluster/config/26.11/hres/qrmi.lua").read_text()
+        script = re.search(r"local PY_STATUS = \[\[\n(.*?)\]\]", lua, re.S).group(1)
+        out = subprocess.run(["python3", "-c", script, self.base, "qpu0"], capture_output=True, text=True,
+                             timeout=10).stdout
+        self.assertIn("status=online", out)
+        self.assertIn("available_slots=1", out)
+        self.assertNotIn("error=", out)
+
+    def test_compose_passes_unset_as_none(self):
+        self.assertIsNone(f._opt_float("none"))
+        self.assertIsNone(f._opt_float(""))
+        self.assertEqual(f._opt_float("30"), 30.0)
 
 
 if __name__ == "__main__":

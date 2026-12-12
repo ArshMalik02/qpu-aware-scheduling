@@ -19,6 +19,11 @@
 #   ONDEMAND_PER_DAY  unannounced on-demand recals per QPU per simulated day (default 0 = none;
 #                 an assumption): the QPU pauses for quick_recal_min, but next_recal never shows
 #                 it and reservations are never made for it
+#   ANNOUNCE_LEAD_MIN  feed announcement lead time L in feed min (default unset = every recal is
+#                 published as soon as it is the next one, as before; an assumption): a recal is
+#                 visible as next_recal only from true start - L, else next_recal is null. Needs
+#                 FORECAST_ERR_MIN=0. With RESERVE=1, make_reservations.py watch (every 5 wall s)
+#                 reserves each recal once it is announced, instead of create up front.
 #   LIMIT_FACTOR, LIMIT_PAD_S  time-limit rule (an assumption): limit_s = ceil(hold_s * F) + P,
 #                 default F = 1.5, P = 30 (gen.py --limit-factor/--limit-pad-s; the defaults give
 #                 the same manifest as before; Slurm rounds limits up to whole minutes)
@@ -57,6 +62,7 @@ RATE_PER_MIN=${RATE_PER_MIN:-1.5}
 DRAIN_MIN=${DRAIN_MIN:-15}
 export FORECAST_ERR_MIN=${FORECAST_ERR_MIN:-0}
 export ONDEMAND_PER_DAY=${ONDEMAND_PER_DAY:-0}
+export ANNOUNCE_LEAD_MIN=${ANNOUNCE_LEAD_MIN:-}
 INTERVAL_S=10
 RUN=/data/results/run
 RESULTS_DIR=${RESULTS_DIR:-results}
@@ -86,12 +92,18 @@ case "$POLICY" in
     *) echo "unknown POLICY=$POLICY (static|reactive|predictive|predictive-pinned|hres|reservations|reservations-hres)" >&2; exit 2 ;;
 esac
 
+if [ -n "$ANNOUNCE_LEAD_MIN" ] && [ "$FORECAST_ERR_MIN" != 0 ]; then
+    echo "ANNOUNCE_LEAD_MIN needs FORECAST_ERR_MIN=0 (got $FORECAST_ERR_MIN)" >&2; exit 2
+fi
+
 ctl() { docker exec slurmctld "$@"; }
 cd "$(dirname "$0")/.."
 compose() { (cd cluster && docker compose ${CLUSTER_ENV_FILE:+--env-file "$CLUSTER_ENV_FILE"} --profile reactive "$@"); }
 del_reservations() { ctl python3 /data/policy/make_reservations.py delete --log "${1:-/dev/null}" >/dev/null 2>&1 || true; }
 
-stop_loop() { ctl pkill -TERM -f "/data/policy/(reactive|predictive).py" >/dev/null 2>&1 || true; }
+# The loop and, with ANNOUNCE_LEAD_MIN, the reservation watcher.
+LOOP_PAT="/data/policy/(reactive\.py|predictive\.py|make_reservations\.py watch)"
+stop_loop() { ctl pkill -TERM -f "$LOOP_PAT" >/dev/null 2>&1 || true; }
 queue_empty() { [ -z "$(ctl squeue -h 2>/dev/null)" ]; }
 # cancel_and_wait <why>: scancel everything, then wait (up to 2 min) until squeue is empty.
 cancel_and_wait() {
@@ -115,7 +127,7 @@ on_exit() {
 trap on_exit EXIT
 trap 'exit 130' INT TERM HUP  # so a killed run still goes through on_exit
 
-echo "==> [$POLICY seed $SEED] cluster + feed sidecar (feed seed $FEED_SEED, speed ${FEED_SPEED}x, forecast error ±${FORECAST_ERR_MIN} min, on-demand recals/QPU/day ${ONDEMAND_PER_DAY}, time limit ceil(hold*${LIMIT_FACTOR})+${LIMIT_PAD_S} s; simulated)"
+echo "==> [$POLICY seed $SEED] cluster + feed sidecar (feed seed $FEED_SEED, speed ${FEED_SPEED}x, forecast error ±${FORECAST_ERR_MIN} min, on-demand recals/QPU/day ${ONDEMAND_PER_DAY}, announce lead ${ANNOUNCE_LEAD_MIN:-unset} min, time limit ceil(hold*${LIMIT_FACTOR})+${LIMIT_PAD_S} s; simulated)"
 compose up -d >/dev/null && compose up -d --force-recreate feed >/dev/null
 for _ in $(seq 1 30); do
     ctl python3 -c "import urllib.request; urllib.request.urlopen('http://feed:8787/healthz')" 2>/dev/null && break
@@ -188,11 +200,14 @@ fi
 start_utc=$(ctl date -u +%Y-%m-%dT%H:%M:%S)
 
 # Run config: summarize.py reads policy and feed_speed from here.
-printf '{"policy": "%s", "seed": %s, "feed_seed": %s, "feed_speed": %s, "forecast_err_min": %s, "run_min": %s, "rate_per_min": %s, "poll_interval_s": %s, "map": "qpu0=c1,qpu1=c2", "slurm_version": "%s", "qpu_request": "%s", "hres_config": "%s", "reserve": %s, "pinning": "%s", "ondemand_per_day": %s, "limit_factor": %s, "limit_pad_s": %s, "drain_min": %s, "start_utc": "%s", "simulated": true}\n' \
-    "$POLICY" "$SEED" "$FEED_SEED" "$FEED_SPEED" "$FORECAST_ERR_MIN" "$RUN_MIN" "$RATE_PER_MIN" "$INTERVAL_S" "$SLURM_VERSION_RUN" "$QPU_REQ" "${HRES_MODE:-none}" "$([ "$RESERVE" = 1 ] && echo true || echo false)" "$PINNING" "$ONDEMAND_PER_DAY" "$LIMIT_FACTOR" "$LIMIT_PAD_S" "$DRAIN_MIN" "$start_utc" \
+printf '{"policy": "%s", "seed": %s, "feed_seed": %s, "feed_speed": %s, "forecast_err_min": %s, "run_min": %s, "rate_per_min": %s, "poll_interval_s": %s, "map": "qpu0=c1,qpu1=c2", "slurm_version": "%s", "qpu_request": "%s", "hres_config": "%s", "reserve": %s, "pinning": "%s", "ondemand_per_day": %s, "limit_factor": %s, "limit_pad_s": %s, "announce_lead_min": %s, "drain_min": %s, "start_utc": "%s", "simulated": true}\n' \
+    "$POLICY" "$SEED" "$FEED_SEED" "$FEED_SPEED" "$FORECAST_ERR_MIN" "$RUN_MIN" "$RATE_PER_MIN" "$INTERVAL_S" "$SLURM_VERSION_RUN" "$QPU_REQ" "${HRES_MODE:-none}" "$([ "$RESERVE" = 1 ] && echo true || echo false)" "$PINNING" "$ONDEMAND_PER_DAY" "$LIMIT_FACTOR" "$LIMIT_PAD_S" "${ANNOUNCE_LEAD_MIN:-null}" "$DRAIN_MIN" "$start_utc" \
     | docker exec -i slurmctld tee "$RUN/run_config.json" >/dev/null
 
-if [ "$RESERVE" = 1 ]; then
+if [ "$RESERVE" = 1 ] && [ -n "$ANNOUNCE_LEAD_MIN" ]; then
+    echo "==> License-only reservations as recals are announced (${ANNOUNCE_LEAD_MIN} feed min ahead): make_reservations.py watch"
+    ctl bash -c "cd /data/policy && nohup python3 /data/policy/make_reservations.py watch --speed $FEED_SPEED --interval 5 --log $RUN/reservations.log > $RUN/watch.out 2>&1 &"
+elif [ "$RESERVE" = 1 ]; then
     echo "==> License-only reservations from the feed's published recal schedule"
     ctl python3 /data/policy/make_reservations.py create --seed "$FEED_SEED" --speed "$FEED_SPEED" \
         --forecast-err-min "$FORECAST_ERR_MIN" --ondemand-per-day "$ONDEMAND_PER_DAY" --horizon-min $((RUN_MIN + DRAIN_MIN + 5)) \
@@ -223,7 +238,7 @@ fi
 
 echo "==> Stopping the loop (restores every QPU)"
 stop_loop
-for _ in $(seq 1 20); do ctl pgrep -f "/data/policy/(reactive|predictive).py" >/dev/null || break; sleep 1; done
+for _ in $(seq 1 20); do ctl pgrep -f "$LOOP_PAT" >/dev/null || break; sleep 1; done
 ctl sinfo -N -o "%N %G %t"
 
 sleep 3  # accounting
@@ -238,7 +253,7 @@ import calibration_feed as f
 q = [json.loads(l) for l in open(sys.argv[1] + '/queue.log') if l.strip()]
 end = max(f.parse_time(x['feed_time']) for x in q if x.get('feed_time')) + timedelta(hours=4)
 cfg = f.FeedConfig(seed=$FEED_SEED, speed=$FEED_SPEED, forecast_err_min=$FORECAST_ERR_MIN,
-                   ondemand_per_day=$ONDEMAND_PER_DAY)
+                   ondemand_per_day=$ONDEMAND_PER_DAY, announce_lead_min=${ANNOUNCE_LEAD_MIN:-None})
 for r in f.forecast_log(cfg, cfg.epoch, end, mark_announced=True):
     print(json.dumps(r))
 PY"
@@ -250,7 +265,7 @@ ctl python3 /data/policy/summarize.py --run-dir "$RUN" || status=$?
 echo "==> Copying results to $DEST/"
 rm -rf "$DEST" && mkdir -p "$DEST"
 [ "$RESERVE" = 1 ] && del_reservations "$RUN/reservations.log"
-for f in run_config.json manifest.json submitted.log transitions.log queue.log loop.out sacct.txt jobs.csv summary.json forecast.log reservations.log; do
+for f in run_config.json manifest.json submitted.log transitions.log queue.log loop.out sacct.txt jobs.csv summary.json forecast.log reservations.log watch.out; do
     ctl test -f "$RUN/$f" || continue
     docker cp --quiet "slurmctld:$RUN/$f" "$DEST/$f"
 done

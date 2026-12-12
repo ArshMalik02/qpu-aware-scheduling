@@ -168,5 +168,19 @@ class PendingLineTests(unittest.TestCase):
         self.assertEqual(p.decide(line["held"], ok, NODES, None), ("stay", None))
 
 
+class NullNextRecalTests(unittest.TestCase):
+    """Feed --announce-lead-min: next_recal is null while no recal is announced for the QPU."""
+
+    def test_null_next_recal_fits_if_online(self):
+        states = {"qpu0": {"status": "online", "next_recal": None, "healthy": True},
+                  "qpu1": {"status": "paused", "next_recal": None, "healthy": True}}
+        self.assertEqual(p.fitting_nodes(states, MAP, {"qpu0": T0, "qpu1": T0}, 420, 36, 10), ["c1"])
+
+    def test_announced_recal_still_gates(self):
+        states = {"qpu0": {"status": "online", "next_recal": None}, "qpu1": state("online", 30)}
+        # a 120 s limit is 72 feed min at 36x: qpu1's recal 30 feed min ahead doesn't fit
+        self.assertEqual(p.fitting_nodes(states, MAP, {"qpu0": T0, "qpu1": T0}, 120, 36, 10), ["c1"])
+
+
 if __name__ == "__main__":
     unittest.main()
