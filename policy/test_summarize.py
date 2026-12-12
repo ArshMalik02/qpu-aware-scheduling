@@ -174,9 +174,13 @@ class MarginTests(unittest.TestCase):
 
 class ReservationCountTests(unittest.TestCase):
     def test_counts(self):
-        ev = [{"event": "plan"}, {"event": "create", "name": "a", "rc": 0}, {"event": "create", "name": "b", "rc": 1},
-              {"event": "tick"}, {"event": "tick"}, {"event": "delete", "name": "a", "rc": 0}]
-        self.assertEqual(s.reservation_counts(ev), {"created": 1, "failed": 1, "failed_names": ["b"], "watch_ticks": 2})
+        ev = [{"event": "watch_start"}, {"event": "create", "name": "a", "rc": 0}, {"event": "create", "name": "b", "rc": 1},
+              {"event": "feed_error"}, {"event": "watch_stop", "ticks": 540, "feed_errors": 1},
+              {"event": "delete", "name": "a", "rc": 0}]
+        self.assertEqual(s.reservation_counts(ev), {"created": 1, "failed": 1, "failed_names": ["b"], "watch_ticks": 540,
+                                                    "watch_feed_errors": 1})
+        self.assertEqual(s.reservation_counts([{"event": "plan"}, {"event": "create", "name": "a", "rc": 0}]),
+                         {"created": 1, "failed": 0, "failed_names": [], "watch_ticks": 0, "watch_feed_errors": 0})
 
 
 if __name__ == "__main__":

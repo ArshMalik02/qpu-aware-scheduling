@@ -37,6 +37,14 @@ Model (see feed/README.md for the sources behind the defaults):
     status is "paused" like any recal, but it is never published: next_recal skips it
     (even while it runs) and forecast_log() marks it announced=false. With K = 0 the
     output is exactly the same as before. The rate and placement are ASSUMPTIONS.
+  * Announcement lead time (--announce-lead-min L, default unset = every recal is
+    published as soon as it is the next one, as before): an announced recal becomes
+    visible as next_recal only from true_start - L on; before that, if no recal is
+    announced for the QPU, next_recal is null. On-demand recals stay unannounced.
+    forecast_log() adds "announce_time" only when L is set. Only for forecast error
+    N = 0 (a shifted published start and a lead time would need a rule for which one the
+    lead counts from). With L unset the output is exactly the same as before. L is an
+    ASSUMPTION.
 
 Stdlib only. Python 3.9+.
 """
@@ -84,6 +92,15 @@ class FeedConfig:
     forecast_err_min: float = 0.0
     # Unannounced on-demand recals per QPU per simulated day (assumption; 0 = off).
     ondemand_per_day: int = 0
+    # Announcement lead time in minutes (assumption; None = off, published as before).
+    announce_lead_min: float | None = None
+
+    def __post_init__(self):
+        if self.announce_lead_min is not None:
+            if self.announce_lead_min < 0:
+                raise ValueError("announce_lead_min must be >= 0")
+            if self.forecast_err_min:
+                raise ValueError("announce_lead_min needs forecast_err_min = 0")
 
 
 @dataclass(frozen=True)
@@ -214,12 +231,22 @@ def _ondemand_windows(cfg: FeedConfig, qpu: str, day: int) -> tuple[Window, ...]
     return tuple(sorted(placed, key=lambda w: w.start))
 
 
+def announce_time(cfg: FeedConfig, w: Window) -> datetime | None:
+    """When an announced recal becomes visible as next_recal: true start - L with
+    announce_lead_min = L; None (as soon as it is the next recal) when L is unset."""
+    if cfg.announce_lead_min is None:
+        return None
+    return w.start - timedelta(minutes=cfg.announce_lead_min)
+
+
 def forecast_log(cfg: FeedConfig, t0: datetime, t1: datetime, mark_announced: bool = False) -> list[dict]:
     """Every recal starting in [t0, t1): true start, published start, offset (simulated).
 
     With on-demand recals enabled (or mark_announced=True), each entry also has
     "announced": announced recals True, on-demand ones False with no published start
     or offset (they are never published). With both off the output is unchanged.
+    With announce_lead_min set, each entry also has "announce_time": true start - L for
+    announced recals, None for on-demand ones.
     """
     mark = mark_announced or cfg.ondemand_per_day > 0
     out = []
@@ -238,13 +265,16 @@ def forecast_log(cfg: FeedConfig, t0: datetime, t1: datetime, mark_announced: bo
                        "forecast_err_min": cfg.forecast_err_min, "simulated": True}
                 if mark:
                     rec["announced"] = True
+                if cfg.announce_lead_min is not None:
+                    rec["announce_time"] = _iso(announce_time(cfg, w))
                 out.append(rec)
             for w in _ondemand_windows(cfg, qpu, day):
                 if t0 <= w.start < t1:
                     out.append({"qpu": qpu, "kind": w.kind, "true_start": _iso(w.start),
                                 "published_start": None, "true_end": _iso(w.end), "offset_s": None,
                                 "offset_min": None, "forecast_err_min": cfg.forecast_err_min,
-                                "announced": False, "simulated": True})
+                                "announced": False, "simulated": True}
+                               | ({"announce_time": None} if cfg.announce_lead_min is not None else {}))
     return sorted(out, key=lambda r: (r["true_start"], r["qpu"]))
 
 
@@ -314,6 +344,10 @@ def qpu_state(cfg: FeedConfig, qpu: str, t: datetime, override: dict | None = No
 
     # Only announced recals are published: on-demand ones are never next_recal.
     upcoming = next(w for w in windows if w.kind not in ("maintenance", "ondemand") and w.start > t)
+    # With a lead time, the next recal is published only from true start - L on.
+    at = announce_time(cfg, upcoming)
+    if at is not None and t < at:
+        upcoming = None
 
     # Quality: today's AR(1) draw, set by the most recent full recal.
     fulls = [w for w in windows if w.kind == "full" and w.end <= t]
@@ -354,7 +388,7 @@ def qpu_state(cfg: FeedConfig, qpu: str, t: datetime, override: dict | None = No
         "id": qpu,
         "status": status,
         "status_reason": reason,
-        "next_recal": {
+        "next_recal": None if upcoming is None else {
             "start": _iso(published_start(cfg, qpu, upcoming)),
             "kind": upcoming.kind,
             "duration_min": upcoming.duration_min,
@@ -477,6 +511,11 @@ def make_handler(cfg: FeedConfig, clock: SimClock):
     return Handler
 
 
+def _opt_float(v: str) -> float | None:
+    """A float, or None for "" / "none" (so docker compose can pass the flag unset)."""
+    return None if v.strip().lower() in ("", "none") else float(v)
+
+
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description="Simulated QPU calibration feed (all data is fake).")
     p.add_argument("--seed", type=int, default=0)
@@ -497,15 +536,21 @@ def main(argv: list[str] | None = None) -> None:
                    help="unannounced on-demand recals per QPU per simulated day (default 0: none)")
     p.add_argument("--forecast-err-min", type=float, default=FeedConfig.forecast_err_min,
                    help="publish next_recal.start = true start + U(-N, +N) min (default 0: exact)")
+    p.add_argument("--announce-lead-min", type=_opt_float, default=None,
+                   help="publish each recal as next_recal only from true start - L min (default: unset, "
+                        "published as soon as it is the next recal); needs --forecast-err-min 0")
     p.add_argument("--dump-forecast", nargs=2, metavar=("FROM", "TO"),
                    help="print one JSON line per recal in [FROM, TO) (true/published start, "
                         "offset) and exit, instead of serving")
     a = p.parse_args(argv)
+    if a.announce_lead_min is not None and (a.announce_lead_min < 0 or a.forecast_err_min):
+        p.error("--announce-lead-min must be >= 0 and needs --forecast-err-min 0")
 
     cfg = FeedConfig(
         seed=a.seed, n_qpus=a.qpus, slots=a.slots, epoch=parse_time(a.epoch), speed=a.speed,
         quick_recal_min=a.quick_recal_min, full_recal_min=a.full_recal_min, day_phi=a.day_phi,
         forecast_err_min=a.forecast_err_min, ondemand_per_day=a.ondemand_per_day,
+        announce_lead_min=a.announce_lead_min,
     )
     if a.dump_forecast:
         for rec in forecast_log(cfg, parse_time(a.dump_forecast[0]), parse_time(a.dump_forecast[1])):
@@ -514,7 +559,8 @@ def main(argv: list[str] | None = None) -> None:
     server = ThreadingHTTPServer((a.host, a.port), make_handler(cfg, SimClock(cfg)))
     print(f"SIMULATED calibration feed on http://{a.host}:{a.port} "
           f"(seed={cfg.seed}, qpus={cfg.n_qpus}, speed={cfg.speed}x, "
-          f"forecast_err_min={cfg.forecast_err_min:g}, ondemand_per_day={cfg.ondemand_per_day})",
+          f"forecast_err_min={cfg.forecast_err_min:g}, ondemand_per_day={cfg.ondemand_per_day}"
+          + (f", announce_lead_min={cfg.announce_lead_min:g}" if cfg.announce_lead_min is not None else "") + ")",
           file=sys.stderr)
     try:
         server.serve_forever()

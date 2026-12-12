@@ -244,7 +244,8 @@ def reservation_counts(events: list[dict]) -> dict:
     cr = [e for e in events if e.get("event") == "create"]
     return {"created": sum(e.get("rc") == 0 for e in cr), "failed": sum(e.get("rc") != 0 for e in cr),
             "failed_names": [e.get("name") for e in cr if e.get("rc") != 0],
-            "watch_ticks": sum(e.get("event") == "tick" for e in events)}
+            "watch_ticks": sum(e.get("ticks", 0) for e in events if e.get("event") == "watch_stop"),
+            "watch_feed_errors": sum(e.get("feed_errors", 0) for e in events if e.get("event") == "watch_stop")}
 
 
 def _makespan(jobs: list[dict], speed: float) -> dict | None:
