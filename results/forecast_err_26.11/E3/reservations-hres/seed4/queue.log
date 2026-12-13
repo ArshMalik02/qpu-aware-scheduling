@@ -1,0 +1,212 @@
+{"wall": "2026-12-13T02:03:32Z", "feed_time": "2026-11-01T00:08:34Z", "qpus": {"c1": 1, "c2": 1}, "queue": []}
+{"wall": "2026-12-13T02:03:42Z", "feed_time": "2026-11-01T00:14:35Z", "qpus": {"c1": 1, "c2": 1}, "queue": []}
+{"wall": "2026-12-13T02:03:52Z", "feed_time": "2026-11-01T00:20:37Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5500|qpu-001|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:04:02Z", "feed_time": "2026-11-01T00:26:38Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5500|qpu-001|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:04:12Z", "feed_time": "2026-11-01T00:32:40Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5500|qpu-001|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:04:22Z", "feed_time": "2026-11-01T00:38:41Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|"]}
+{"wall": "2026-12-13T02:04:32Z", "feed_time": "2026-11-01T00:44:43Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|"]}
+{"wall": "2026-12-13T02:04:42Z", "feed_time": "2026-11-01T00:50:45Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|"]}
+{"wall": "2026-12-13T02:04:52Z", "feed_time": "2026-11-01T00:56:46Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|"]}
+{"wall": "2026-12-13T02:05:02Z", "feed_time": "2026-11-01T01:02:47Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|"]}
+{"wall": "2026-12-13T02:05:12Z", "feed_time": "2026-11-01T01:08:49Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|"]}
+{"wall": "2026-12-13T02:05:22Z", "feed_time": "2026-11-01T01:14:50Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|"]}
+{"wall": "2026-12-13T02:05:32Z", "feed_time": "2026-11-01T01:20:51Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5501|classical-002|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:05:42Z", "feed_time": "2026-11-01T01:26:53Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5502|hybrid-003|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5501|classical-002|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:05:52Z", "feed_time": "2026-11-01T01:32:54Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|HRESDisabled|N/A|", "5502|hybrid-003|PENDING|HRESDisabled|N/A|", "5503|qpu-004|RUNNING|None|N/A|c2", "5501|classical-002|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:06:02Z", "feed_time": "2026-11-01T01:38:56Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|HRESDisabled|N/A|", "5502|hybrid-003|PENDING|HRESDisabled|N/A|", "5501|classical-002|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:06:12Z", "feed_time": "2026-11-01T01:44:57Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|HRESDisabled|N/A|", "5502|hybrid-003|PENDING|HRESDisabled|N/A|", "5501|classical-002|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:06:22Z", "feed_time": "2026-11-01T01:50:58Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|HRESDisabled|N/A|", "5502|hybrid-003|PENDING|HRESDisabled|N/A|", "5501|classical-002|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:06:32Z", "feed_time": "2026-11-01T01:57:00Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|HRESDisabled|N/A|", "5502|hybrid-003|PENDING|HRESDisabled|N/A|", "5501|classical-002|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:06:42Z", "feed_time": "2026-11-01T02:03:01Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|HRESDisabled|N/A|", "5502|hybrid-003|PENDING|HRESDisabled|N/A|", "5501|classical-002|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:06:52Z", "feed_time": "2026-11-01T02:09:03Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|HRESDisabled|N/A|", "5502|hybrid-003|PENDING|HRESDisabled|N/A|", "5501|classical-002|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:07:02Z", "feed_time": "2026-11-01T02:15:04Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|HRESDisabled|N/A|", "5502|hybrid-003|PENDING|HRESDisabled|N/A|"]}
+{"wall": "2026-12-13T02:07:12Z", "feed_time": "2026-11-01T02:21:05Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|HRESDisabled|N/A|", "5502|hybrid-003|PENDING|HRESDisabled|N/A|"]}
+{"wall": "2026-12-13T02:07:23Z", "feed_time": "2026-11-01T02:27:07Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|HRESDisabled|N/A|", "5502|hybrid-003|PENDING|HRESDisabled|N/A|"]}
+{"wall": "2026-12-13T02:07:33Z", "feed_time": "2026-11-01T02:33:08Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|HRESDisabled|N/A|", "5502|hybrid-003|PENDING|HRESDisabled|N/A|"]}
+{"wall": "2026-12-13T02:07:43Z", "feed_time": "2026-11-01T02:39:09Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|HRESDisabled|N/A|", "5502|hybrid-003|PENDING|HRESDisabled|N/A|", "5504|classical-005|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:07:53Z", "feed_time": "2026-11-01T02:45:11Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|HRESDisabled|N/A|", "5502|hybrid-003|PENDING|HRESDisabled|N/A|", "5504|classical-005|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:08:03Z", "feed_time": "2026-11-01T02:51:12Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|HRESDisabled|N/A|", "5502|hybrid-003|PENDING|HRESDisabled|N/A|", "5504|classical-005|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:08:13Z", "feed_time": "2026-11-01T02:57:14Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|HRESDisabled|N/A|", "5502|hybrid-003|PENDING|HRESDisabled|N/A|", "5504|classical-005|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:08:23Z", "feed_time": "2026-11-01T03:03:15Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|HRESDisabled|N/A|", "5502|hybrid-003|PENDING|HRESDisabled|N/A|", "5504|classical-005|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:08:33Z", "feed_time": "2026-11-01T03:09:16Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5499|qpu-000|PENDING|HRESDisabled|N/A|", "5502|hybrid-003|PENDING|HRESDisabled|N/A|", "5504|classical-005|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:08:43Z", "feed_time": "2026-11-01T03:15:17Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5502|hybrid-003|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5505|qpu-006|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5499|qpu-000|RUNNING|None|N/A|c1", "5504|classical-005|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:08:53Z", "feed_time": "2026-11-01T03:21:19Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5502|hybrid-003|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5505|qpu-006|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5499|qpu-000|RUNNING|None|N/A|c1", "5504|classical-005|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:09:03Z", "feed_time": "2026-11-01T03:27:20Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5505|qpu-006|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5502|hybrid-003|RUNNING|None|N/A|c1", "5504|classical-005|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:09:13Z", "feed_time": "2026-11-01T03:33:22Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5505|qpu-006|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5502|hybrid-003|RUNNING|None|N/A|c1", "5504|classical-005|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:09:23Z", "feed_time": "2026-11-01T03:39:23Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5505|qpu-006|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5506|classical-007|RUNNING|None|N/A|c1", "5502|hybrid-003|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:09:33Z", "feed_time": "2026-11-01T03:45:25Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5505|qpu-006|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5506|classical-007|RUNNING|None|N/A|c1", "5502|hybrid-003|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:09:43Z", "feed_time": "2026-11-01T03:51:26Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5505|qpu-006|RUNNING|None|N/A|c1", "5506|classical-007|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:09:53Z", "feed_time": "2026-11-01T03:57:27Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5506|classical-007|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:10:03Z", "feed_time": "2026-11-01T04:03:29Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5506|classical-007|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:10:13Z", "feed_time": "2026-11-01T04:09:30Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5506|classical-007|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:10:23Z", "feed_time": "2026-11-01T04:15:32Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5506|classical-007|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:10:33Z", "feed_time": "2026-11-01T04:21:33Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5506|classical-007|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:10:43Z", "feed_time": "2026-11-01T04:27:34Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5507|qpu-008|PENDING|HRESDisabled|N/A|", "5506|classical-007|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:10:53Z", "feed_time": "2026-11-01T04:33:36Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5507|qpu-008|PENDING|HRESDisabled|N/A|", "5506|classical-007|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:11:03Z", "feed_time": "2026-11-01T04:39:37Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5507|qpu-008|PENDING|HRESDisabled|N/A|", "5506|classical-007|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:11:13Z", "feed_time": "2026-11-01T04:45:38Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5507|qpu-008|PENDING|HRESDisabled|N/A|", "5506|classical-007|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:11:23Z", "feed_time": "2026-11-01T04:51:40Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5507|qpu-008|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:11:33Z", "feed_time": "2026-11-01T04:57:41Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5508|hybrid-009|RUNNING|None|N/A|c1", "5507|qpu-008|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:11:44Z", "feed_time": "2026-11-01T05:03:43Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5508|hybrid-009|RUNNING|None|N/A|c1", "5507|qpu-008|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:11:54Z", "feed_time": "2026-11-01T05:09:44Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5509|qpu-010|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5507|qpu-008|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:12:04Z", "feed_time": "2026-11-01T05:15:45Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5509|qpu-010|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:12:14Z", "feed_time": "2026-11-01T05:21:47Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5509|qpu-010|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:12:24Z", "feed_time": "2026-11-01T05:27:48Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5509|qpu-010|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:12:34Z", "feed_time": "2026-11-01T05:33:50Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5509|qpu-010|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:12:44Z", "feed_time": "2026-11-01T05:39:51Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5509|qpu-010|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:12:54Z", "feed_time": "2026-11-01T05:45:53Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5509|qpu-010|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:13:04Z", "feed_time": "2026-11-01T05:51:54Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5509|qpu-010|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:13:14Z", "feed_time": "2026-11-01T05:57:56Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5510|hybrid-011|RUNNING|None|N/A|c1", "5509|qpu-010|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:13:24Z", "feed_time": "2026-11-01T06:03:57Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5510|hybrid-011|RUNNING|None|N/A|c1", "5509|qpu-010|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:13:34Z", "feed_time": "2026-11-01T06:09:58Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5510|hybrid-011|RUNNING|None|N/A|c1", "5509|qpu-010|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:13:44Z", "feed_time": "2026-11-01T06:16:00Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5510|hybrid-011|RUNNING|None|N/A|c1", "5509|qpu-010|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:13:54Z", "feed_time": "2026-11-01T06:22:01Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5509|qpu-010|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:14:04Z", "feed_time": "2026-11-01T06:28:03Z", "qpus": {"c1": 1, "c2": 1}, "queue": []}
+{"wall": "2026-12-13T02:14:14Z", "feed_time": "2026-11-01T06:34:04Z", "qpus": {"c1": 1, "c2": 1}, "queue": []}
+{"wall": "2026-12-13T02:14:24Z", "feed_time": "2026-11-01T06:40:05Z", "qpus": {"c1": 1, "c2": 1}, "queue": []}
+{"wall": "2026-12-13T02:14:34Z", "feed_time": "2026-11-01T06:46:06Z", "qpus": {"c1": 1, "c2": 1}, "queue": []}
+{"wall": "2026-12-13T02:14:44Z", "feed_time": "2026-11-01T06:52:08Z", "qpus": {"c1": 1, "c2": 1}, "queue": []}
+{"wall": "2026-12-13T02:14:54Z", "feed_time": "2026-11-01T06:58:09Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5511|hybrid-012|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:15:04Z", "feed_time": "2026-11-01T07:04:11Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5511|hybrid-012|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:15:14Z", "feed_time": "2026-11-01T07:10:12Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5511|hybrid-012|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:15:24Z", "feed_time": "2026-11-01T07:16:13Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5511|hybrid-012|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:15:34Z", "feed_time": "2026-11-01T07:22:15Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5511|hybrid-012|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:15:44Z", "feed_time": "2026-11-01T07:28:16Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5511|hybrid-012|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:15:54Z", "feed_time": "2026-11-01T07:34:17Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5511|hybrid-012|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:16:05Z", "feed_time": "2026-11-01T07:40:19Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5512|hybrid-013|CONFIGURING|None|N/A|c1", "5511|hybrid-012|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:16:15Z", "feed_time": "2026-11-01T07:46:20Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5512|hybrid-013|RUNNING|None|N/A|c1", "5511|hybrid-012|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:16:25Z", "feed_time": "2026-11-01T07:52:22Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5512|hybrid-013|RUNNING|None|N/A|c1", "5511|hybrid-012|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:16:35Z", "feed_time": "2026-11-01T07:58:23Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5512|hybrid-013|RUNNING|None|N/A|c1", "5511|hybrid-012|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:16:45Z", "feed_time": "2026-11-01T08:04:24Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5513|hybrid-014|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5512|hybrid-013|RUNNING|None|N/A|c1", "5511|hybrid-012|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:16:55Z", "feed_time": "2026-11-01T08:10:26Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5513|hybrid-014|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5511|hybrid-012|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:17:05Z", "feed_time": "2026-11-01T08:16:27Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5513|hybrid-014|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5515|classical-016|RUNNING|None|N/A|c2", "5511|hybrid-012|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:17:15Z", "feed_time": "2026-11-01T08:22:28Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5513|hybrid-014|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5515|classical-016|RUNNING|None|N/A|c2", "5511|hybrid-012|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:17:25Z", "feed_time": "2026-11-01T08:28:29Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5513|hybrid-014|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5511|hybrid-012|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:17:35Z", "feed_time": "2026-11-01T08:34:31Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5513|hybrid-014|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5516|hybrid-017|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5511|hybrid-012|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:17:45Z", "feed_time": "2026-11-01T08:40:32Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5513|hybrid-014|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5516|hybrid-017|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5511|hybrid-012|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:17:55Z", "feed_time": "2026-11-01T08:46:34Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5513|hybrid-014|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5516|hybrid-017|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5511|hybrid-012|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:18:05Z", "feed_time": "2026-11-01T08:52:35Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5516|hybrid-017|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5513|hybrid-014|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:18:15Z", "feed_time": "2026-11-01T08:58:36Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5516|hybrid-017|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5513|hybrid-014|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:18:25Z", "feed_time": "2026-11-01T09:04:38Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5516|hybrid-017|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|"]}
+{"wall": "2026-12-13T02:18:35Z", "feed_time": "2026-11-01T09:10:39Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5516|hybrid-017|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|"]}
+{"wall": "2026-12-13T02:18:45Z", "feed_time": "2026-11-01T09:16:40Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5516|hybrid-017|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|"]}
+{"wall": "2026-12-13T02:18:55Z", "feed_time": "2026-11-01T09:22:42Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5516|hybrid-017|PENDING|HRESDisabled|N/A|"]}
+{"wall": "2026-12-13T02:19:05Z", "feed_time": "2026-11-01T09:28:43Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5516|hybrid-017|PENDING|HRESDisabled|N/A|"]}
+{"wall": "2026-12-13T02:19:15Z", "feed_time": "2026-11-01T09:34:45Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5516|hybrid-017|PENDING|HRESDisabled|N/A|"]}
+{"wall": "2026-12-13T02:19:25Z", "feed_time": "2026-11-01T09:40:46Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5516|hybrid-017|PENDING|HRESDisabled|N/A|"]}
+{"wall": "2026-12-13T02:19:35Z", "feed_time": "2026-11-01T09:46:47Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5516|hybrid-017|PENDING|HRESDisabled|N/A|"]}
+{"wall": "2026-12-13T02:19:45Z", "feed_time": "2026-11-01T09:52:49Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5516|hybrid-017|PENDING|HRESDisabled|N/A|"]}
+{"wall": "2026-12-13T02:19:55Z", "feed_time": "2026-11-01T09:58:50Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5516|hybrid-017|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:20:05Z", "feed_time": "2026-11-01T10:04:51Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5516|hybrid-017|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:20:15Z", "feed_time": "2026-11-01T10:10:53Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5516|hybrid-017|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:20:25Z", "feed_time": "2026-11-01T10:16:54Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5516|hybrid-017|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:20:36Z", "feed_time": "2026-11-01T10:22:55Z", "qpus": {"c1": 1, "c2": 1}, "queue": []}
+{"wall": "2026-12-13T02:20:46Z", "feed_time": "2026-11-01T10:28:57Z", "qpus": {"c1": 1, "c2": 1}, "queue": []}
+{"wall": "2026-12-13T02:20:56Z", "feed_time": "2026-11-01T10:34:58Z", "qpus": {"c1": 1, "c2": 1}, "queue": []}
+{"wall": "2026-12-13T02:21:06Z", "feed_time": "2026-11-01T10:40:59Z", "qpus": {"c1": 1, "c2": 1}, "queue": []}
+{"wall": "2026-12-13T02:21:16Z", "feed_time": "2026-11-01T10:47:01Z", "qpus": {"c1": 1, "c2": 1}, "queue": []}
+{"wall": "2026-12-13T02:21:26Z", "feed_time": "2026-11-01T10:53:02Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5517|qpu-018|PENDING|HRESDisabled|N/A|"]}
+{"wall": "2026-12-13T02:21:36Z", "feed_time": "2026-11-01T10:59:04Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5517|qpu-018|PENDING|HRESDisabled|N/A|", "5518|classical-019|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:21:46Z", "feed_time": "2026-11-01T11:05:05Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5517|qpu-018|PENDING|HRESDisabled|N/A|", "5518|classical-019|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:21:56Z", "feed_time": "2026-11-01T11:11:06Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5517|qpu-018|PENDING|HRESDisabled|N/A|", "5519|classical-020|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:22:06Z", "feed_time": "2026-11-01T11:17:08Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5517|qpu-018|PENDING|HRESDisabled|N/A|", "5519|classical-020|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:22:16Z", "feed_time": "2026-11-01T11:23:09Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5517|qpu-018|PENDING|HRESDisabled|N/A|"]}
+{"wall": "2026-12-13T02:22:26Z", "feed_time": "2026-11-01T11:29:10Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5517|qpu-018|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5521|qpu-022|PENDING|None|N/A|", "5520|classical-021|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:22:36Z", "feed_time": "2026-11-01T11:35:12Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5517|qpu-018|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5521|qpu-022|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:22:46Z", "feed_time": "2026-11-01T11:41:13Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5517|qpu-018|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5521|qpu-022|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:22:56Z", "feed_time": "2026-11-01T11:47:14Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5517|qpu-018|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5521|qpu-022|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:23:06Z", "feed_time": "2026-11-01T11:53:16Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5517|qpu-018|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5522|qpu-023|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5521|qpu-022|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:23:16Z", "feed_time": "2026-11-01T11:59:17Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5517|qpu-018|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5523|hybrid-024|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5522|qpu-023|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5521|qpu-022|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:23:26Z", "feed_time": "2026-11-01T12:05:18Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5523|hybrid-024|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5517|qpu-018|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5522|qpu-023|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5521|qpu-022|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:23:36Z", "feed_time": "2026-11-01T12:11:20Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5517|qpu-018|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5522|qpu-023|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5523|hybrid-024|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:23:46Z", "feed_time": "2026-11-01T12:17:21Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5517|qpu-018|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5522|qpu-023|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|"]}
+{"wall": "2026-12-13T02:23:56Z", "feed_time": "2026-11-01T12:23:23Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5522|qpu-023|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5517|qpu-018|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:24:06Z", "feed_time": "2026-11-01T12:29:24Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5522|qpu-023|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5524|classical-025|RUNNING|None|N/A|c2", "5517|qpu-018|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:24:16Z", "feed_time": "2026-11-01T12:35:25Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5522|qpu-023|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5524|classical-025|RUNNING|None|N/A|c2", "5517|qpu-018|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:24:26Z", "feed_time": "2026-11-01T12:41:27Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5522|qpu-023|RUNNING|None|N/A|c2", "5524|classical-025|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:24:36Z", "feed_time": "2026-11-01T12:47:28Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5522|qpu-023|RUNNING|None|N/A|c2", "5524|classical-025|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:24:46Z", "feed_time": "2026-11-01T12:53:29Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5524|classical-025|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:24:57Z", "feed_time": "2026-11-01T12:59:31Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5524|classical-025|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:25:07Z", "feed_time": "2026-11-01T13:05:32Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5526|classical-027|RUNNING|None|N/A|c2", "5524|classical-025|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:25:17Z", "feed_time": "2026-11-01T13:11:33Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5526|classical-027|RUNNING|None|N/A|c2", "5524|classical-025|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:25:27Z", "feed_time": "2026-11-01T13:17:35Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5526|classical-027|RUNNING|None|N/A|c2", "5524|classical-025|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:25:37Z", "feed_time": "2026-11-01T13:23:36Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5527|classical-028|RUNNING|None|N/A|c2", "5526|classical-027|RUNNING|None|N/A|c2", "5524|classical-025|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:25:47Z", "feed_time": "2026-11-01T13:29:37Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5527|classical-028|RUNNING|None|N/A|c2", "5526|classical-027|RUNNING|None|N/A|c2", "5524|classical-025|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:25:57Z", "feed_time": "2026-11-01T13:35:39Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5527|classical-028|RUNNING|None|N/A|c2", "5526|classical-027|RUNNING|None|N/A|c2", "5524|classical-025|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:26:07Z", "feed_time": "2026-11-01T13:41:40Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5527|classical-028|RUNNING|None|N/A|c2", "5526|classical-027|RUNNING|None|N/A|c2", "5524|classical-025|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:26:17Z", "feed_time": "2026-11-01T13:47:42Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5527|classical-028|RUNNING|None|N/A|c2", "5526|classical-027|RUNNING|None|N/A|c2", "5524|classical-025|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:26:27Z", "feed_time": "2026-11-01T13:53:43Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5527|classical-028|RUNNING|None|N/A|c2", "5526|classical-027|RUNNING|None|N/A|c2", "5524|classical-025|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:26:37Z", "feed_time": "2026-11-01T13:59:45Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5528|qpu-029|RUNNING|None|N/A|c2", "5524|classical-025|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:26:47Z", "feed_time": "2026-11-01T14:05:46Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5528|qpu-029|RUNNING|None|N/A|c2", "5524|classical-025|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:26:57Z", "feed_time": "2026-11-01T14:11:48Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5524|classical-025|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:27:07Z", "feed_time": "2026-11-01T14:17:49Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5529|qpu-030|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:27:17Z", "feed_time": "2026-11-01T14:23:50Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5529|qpu-030|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:27:27Z", "feed_time": "2026-11-01T14:29:52Z", "qpus": {"c1": 1, "c2": 1}, "queue": []}
+{"wall": "2026-12-13T02:27:37Z", "feed_time": "2026-11-01T14:35:53Z", "qpus": {"c1": 1, "c2": 1}, "queue": []}
+{"wall": "2026-12-13T02:27:47Z", "feed_time": "2026-11-01T14:41:54Z", "qpus": {"c1": 1, "c2": 1}, "queue": []}
+{"wall": "2026-12-13T02:27:57Z", "feed_time": "2026-11-01T14:47:56Z", "qpus": {"c1": 1, "c2": 1}, "queue": []}
+{"wall": "2026-12-13T02:28:07Z", "feed_time": "2026-11-01T14:53:57Z", "qpus": {"c1": 1, "c2": 1}, "queue": []}
+{"wall": "2026-12-13T02:28:17Z", "feed_time": "2026-11-01T14:59:58Z", "qpus": {"c1": 1, "c2": 1}, "queue": []}
+{"wall": "2026-12-13T02:28:27Z", "feed_time": "2026-11-01T15:06:00Z", "qpus": {"c1": 1, "c2": 1}, "queue": []}
+{"wall": "2026-12-13T02:28:37Z", "feed_time": "2026-11-01T15:12:01Z", "qpus": {"c1": 1, "c2": 1}, "queue": []}
+{"wall": "2026-12-13T02:28:47Z", "feed_time": "2026-11-01T15:18:02Z", "qpus": {"c1": 1, "c2": 1}, "queue": []}
+{"wall": "2026-12-13T02:28:57Z", "feed_time": "2026-11-01T15:24:04Z", "qpus": {"c1": 1, "c2": 1}, "queue": []}
+{"wall": "2026-12-13T02:29:07Z", "feed_time": "2026-11-01T15:30:05Z", "qpus": {"c1": 1, "c2": 1}, "queue": []}
+{"wall": "2026-12-13T02:29:18Z", "feed_time": "2026-11-01T15:36:06Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5531|qpu-032|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|"]}
+{"wall": "2026-12-13T02:29:28Z", "feed_time": "2026-11-01T15:42:08Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5531|qpu-032|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|"]}
+{"wall": "2026-12-13T02:29:38Z", "feed_time": "2026-11-01T15:48:09Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5531|qpu-032|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|"]}
+{"wall": "2026-12-13T02:29:48Z", "feed_time": "2026-11-01T15:54:11Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5531|qpu-032|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|"]}
+{"wall": "2026-12-13T02:29:58Z", "feed_time": "2026-11-01T16:00:12Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5531|qpu-032|PENDING|HRESDisabled|N/A|"]}
+{"wall": "2026-12-13T02:30:08Z", "feed_time": "2026-11-01T16:06:14Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5531|qpu-032|PENDING|HRESDisabled|N/A|"]}
+{"wall": "2026-12-13T02:30:18Z", "feed_time": "2026-11-01T16:12:15Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5531|qpu-032|PENDING|HRESDisabled|N/A|"]}
+{"wall": "2026-12-13T02:30:28Z", "feed_time": "2026-11-01T16:18:17Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5531|qpu-032|PENDING|HRESDisabled|N/A|"]}
+{"wall": "2026-12-13T02:30:38Z", "feed_time": "2026-11-01T16:24:18Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5531|qpu-032|PENDING|HRESDisabled|N/A|"]}
+{"wall": "2026-12-13T02:30:48Z", "feed_time": "2026-11-01T16:30:19Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5531|qpu-032|PENDING|HRESDisabled|N/A|"]}
+{"wall": "2026-12-13T02:30:58Z", "feed_time": "2026-11-01T16:36:21Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5531|qpu-032|PENDING|HRESDisabled|N/A|"]}
+{"wall": "2026-12-13T02:31:08Z", "feed_time": "2026-11-01T16:42:22Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5531|qpu-032|PENDING|HRESDisabled|N/A|"]}
+{"wall": "2026-12-13T02:31:18Z", "feed_time": "2026-11-01T16:48:23Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5531|qpu-032|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|"]}
+{"wall": "2026-12-13T02:31:28Z", "feed_time": "2026-11-01T16:54:25Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5531|qpu-032|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|"]}
+{"wall": "2026-12-13T02:31:38Z", "feed_time": "2026-11-01T17:00:26Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5531|qpu-032|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|"]}
+{"wall": "2026-12-13T02:31:48Z", "feed_time": "2026-11-01T17:06:27Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5531|qpu-032|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|"]}
+{"wall": "2026-12-13T02:31:58Z", "feed_time": "2026-11-01T17:12:29Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5531|qpu-032|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|"]}
+{"wall": "2026-12-13T02:32:08Z", "feed_time": "2026-11-01T17:18:30Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5531|qpu-032|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|"]}
+{"wall": "2026-12-13T02:32:18Z", "feed_time": "2026-11-01T17:24:31Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5534|qpu-035|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5533|hybrid-034|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5531|qpu-032|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:32:28Z", "feed_time": "2026-11-01T17:30:33Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5533|hybrid-034|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5534|qpu-035|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5531|qpu-032|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:32:38Z", "feed_time": "2026-11-01T17:36:34Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5533|hybrid-034|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5534|qpu-035|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5531|qpu-032|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:32:48Z", "feed_time": "2026-11-01T17:42:36Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5533|hybrid-034|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5534|qpu-035|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5531|qpu-032|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:32:58Z", "feed_time": "2026-11-01T17:48:37Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5533|hybrid-034|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5534|qpu-035|PENDING|HRESDisabled|N/A|", "5535|qpu-036|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5531|qpu-032|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:33:08Z", "feed_time": "2026-11-01T17:54:39Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5533|hybrid-034|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5534|qpu-035|PENDING|HRESDisabled|N/A|", "5535|qpu-036|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5531|qpu-032|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:33:18Z", "feed_time": "2026-11-01T18:00:40Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5533|hybrid-034|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5534|qpu-035|PENDING|HRESDisabled|N/A|", "5535|qpu-036|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5531|qpu-032|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:33:28Z", "feed_time": "2026-11-01T18:06:41Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5535|qpu-036|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5534|qpu-035|PENDING|HRESDisabled|N/A|", "5536|qpu-037|PENDING|HRESDisabled|N/A|", "5533|hybrid-034|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:33:39Z", "feed_time": "2026-11-01T18:12:43Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5535|qpu-036|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5534|qpu-035|PENDING|HRESDisabled|N/A|", "5537|hybrid-038|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5536|qpu-037|PENDING|HRESDisabled|N/A|", "5533|hybrid-034|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:33:49Z", "feed_time": "2026-11-01T18:18:45Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5534|qpu-035|PENDING|HRESDisabled|N/A|", "5537|hybrid-038|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5536|qpu-037|PENDING|HRESDisabled|N/A|", "5535|qpu-036|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:33:59Z", "feed_time": "2026-11-01T18:24:46Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5537|hybrid-038|PENDING|Resources|N/A|c1", "5534|qpu-035|PENDING|HRESDisabled|N/A|", "5536|qpu-037|PENDING|HRESDisabled|N/A|"]}
+{"wall": "2026-12-13T02:34:09Z", "feed_time": "2026-11-01T18:30:47Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5537|hybrid-038|PENDING|Resources|N/A|c1", "5534|qpu-035|PENDING|HRESDisabled|N/A|", "5536|qpu-037|PENDING|HRESDisabled|N/A|"]}
+{"wall": "2026-12-13T02:34:19Z", "feed_time": "2026-11-01T18:36:49Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|PENDING|ReqNodeNotAvail, May be reserved for other job|N/A|", "5534|qpu-035|RUNNING|None|N/A|c2", "5537|hybrid-038|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:34:29Z", "feed_time": "2026-11-01T18:42:50Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|PENDING|Resources|N/A|c2", "5537|hybrid-038|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:34:39Z", "feed_time": "2026-11-01T18:48:52Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|PENDING|Resources|N/A|c2", "5537|hybrid-038|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:34:49Z", "feed_time": "2026-11-01T18:54:53Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|PENDING|Resources|N/A|c2", "5537|hybrid-038|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:34:59Z", "feed_time": "2026-11-01T19:00:54Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|RUNNING|None|N/A|c2", "5537|hybrid-038|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:35:09Z", "feed_time": "2026-11-01T19:06:56Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|RUNNING|None|N/A|c2", "5537|hybrid-038|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:35:19Z", "feed_time": "2026-11-01T19:12:57Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|RUNNING|None|N/A|c2", "5537|hybrid-038|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:35:29Z", "feed_time": "2026-11-01T19:18:58Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|RUNNING|None|N/A|c2", "5537|hybrid-038|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:35:39Z", "feed_time": "2026-11-01T19:25:00Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|RUNNING|None|N/A|c2", "5537|hybrid-038|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:35:49Z", "feed_time": "2026-11-01T19:31:01Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|RUNNING|None|N/A|c2", "5537|hybrid-038|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:35:59Z", "feed_time": "2026-11-01T19:37:03Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|RUNNING|None|N/A|c2", "5537|hybrid-038|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:36:09Z", "feed_time": "2026-11-01T19:43:04Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|RUNNING|None|N/A|c2", "5537|hybrid-038|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:36:19Z", "feed_time": "2026-11-01T19:49:05Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|RUNNING|None|N/A|c2", "5537|hybrid-038|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:36:29Z", "feed_time": "2026-11-01T19:55:07Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|RUNNING|None|N/A|c2", "5537|hybrid-038|RUNNING|None|N/A|c1"]}
+{"wall": "2026-12-13T02:36:39Z", "feed_time": "2026-11-01T20:01:08Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:36:49Z", "feed_time": "2026-11-01T20:07:09Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:36:59Z", "feed_time": "2026-11-01T20:13:11Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:37:09Z", "feed_time": "2026-11-01T20:19:12Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:37:19Z", "feed_time": "2026-11-01T20:25:14Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:37:29Z", "feed_time": "2026-11-01T20:31:15Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:37:39Z", "feed_time": "2026-11-01T20:37:16Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:37:49Z", "feed_time": "2026-11-01T20:43:18Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:38:00Z", "feed_time": "2026-11-01T20:49:19Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:38:10Z", "feed_time": "2026-11-01T20:55:20Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:38:20Z", "feed_time": "2026-11-01T21:01:22Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:38:30Z", "feed_time": "2026-11-01T21:07:23Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:38:40Z", "feed_time": "2026-11-01T21:13:25Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|RUNNING|None|N/A|c2"]}
+{"wall": "2026-12-13T02:38:50Z", "feed_time": "2026-11-01T21:19:26Z", "qpus": {"c1": 1, "c2": 1}, "queue": ["5536|qpu-037|RUNNING|None|N/A|c2"]}
