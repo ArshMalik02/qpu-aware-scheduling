@@ -1,0 +1,12 @@
+[2026-12-13T18:59:32Z] reactive loop: feed=http://feed:8787 map={'qpu0': 'c1', 'qpu1': 'c2'} interval=10.0s (simulated)
+[2026-12-13T19:04:24Z] feed=2026-11-01T03:06:39Z c1/qpu0 QPU_OUT qpu:1->0 (paused: full recalibration in progress (simulated))
+[2026-12-13T19:07:04Z] feed=2026-11-01T04:43:04Z c1/qpu0 QPU_IN qpu:0->1 (online: calibrated (simulated))
+[2026-12-13T19:07:14Z] feed=2026-11-01T04:49:07Z c2/qpu1 QPU_OUT qpu:1->0 (paused: full recalibration in progress (simulated))
+[2026-12-13T19:10:05Z] feed=2026-11-01T06:31:34Z c2/qpu1 QPU_IN qpu:0->1 (online: calibrated (simulated))
+[2026-12-13T19:17:27Z] feed=2026-11-01T10:56:46Z c1/qpu0 QPU_OUT qpu:1->0 (paused: quick recalibration in progress (simulated))
+[2026-12-13T19:18:27Z] feed=2026-11-01T11:32:55Z c1/qpu0 QPU_IN qpu:0->1 (online: calibrated (simulated))
+[2026-12-13T19:19:38Z] feed=2026-11-01T12:15:07Z c2/qpu1 QPU_OUT qpu:1->0 (paused: quick recalibration in progress (simulated))
+[2026-12-13T19:20:48Z] feed=2026-11-01T12:57:18Z c2/qpu1 QPU_IN qpu:0->1 (online: calibrated (simulated))
+[2026-12-13T19:28:00Z] feed=2026-11-01T17:16:27Z c1/qpu0 QPU_OUT qpu:1->0 (paused: quick recalibration in progress (simulated))
+[2026-12-13T19:29:10Z] feed=2026-11-01T17:58:39Z c1/qpu0 QPU_IN qpu:0->1 (online: calibrated (simulated))
+[2026-12-13T19:29:46Z] reactive loop stopped; all QPUs restored
