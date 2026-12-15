@@ -1,0 +1,6 @@
+2026-12-14T08:53:16 recal_qpu0_01030121: 2026-12-14T08:56:34 -> 2026-12-14T08:59:21 (lead 197.3 s) rc=0 Reservation created: recal_qpu0_01030121
+2026-12-14T08:56:12 recal_qpu1_01044537: 2026-12-14T08:59:28 -> 2026-12-14T09:02:15 (lead 195.7 s) rc=0 Reservation created: recal_qpu1_01044537
+2026-12-14T09:06:19 recal_qpu0_01105145: 2026-12-14T09:09:38 -> 2026-12-14T09:10:45 (lead 199.0 s) rc=0 Reservation created: recal_qpu0_01105145
+2026-12-14T09:08:39 recal_qpu1_01121408: 2026-12-14T09:11:55 -> 2026-12-14T09:13:02 (lead 195.6 s) rc=0 Reservation created: recal_qpu1_01121408
+2026-12-14T09:17:00 recal_qpu0_01171456: 2026-12-14T09:20:17 -> 2026-12-14T09:21:24 (lead 196.1 s) rc=0 Reservation created: recal_qpu0_01171456
+2026-12-14T09:20:06 recal_qpu1_01190638: 2026-12-14T09:23:23 -> 2026-12-14T09:24:30 (lead 196.5 s) rc=0 Reservation created: recal_qpu1_01190638

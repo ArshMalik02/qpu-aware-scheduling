@@ -57,5 +57,70 @@ class PlanTests(unittest.TestCase):
         self.assertNotIn("ondemand", {x["kind"] for x in w})
 
 
+def body(*qpus, now="2026-11-01T04:00:00Z"):
+    """A feed /qpus response: (id, next_recal or None) per QPU."""
+    return {"qpus": [{"id": q, "updated_at": now, "next_recal": nr} for q, nr in qpus]}
+
+
+def nr(start, minutes=40, kind="quick"):
+    return {"start": start, "kind": kind, "duration_min": minutes}
+
+
+class WatchTests(unittest.TestCase):
+    """make_reservations.py watch (feed --announce-lead-min): reserve each announced next_recal once."""
+
+    def test_announced_recals_skips_null(self):
+        r = mr.announced_recals(body(("qpu0", None), ("qpu1", nr("2026-11-01T04:30:00Z", 100, "full"))))
+        self.assertEqual(r, [{"qpu": "qpu1", "kind": "full", "published_start": "2026-11-01T04:30:00Z",
+                              "true_start": "2026-11-01T04:30:00Z", "true_end": "2026-11-01T06:10:00Z"}])
+        self.assertEqual(mr.announced_recals(body(("qpu0", None), ("qpu1", None))), [])
+        self.assertEqual(mr.announced_recals(body(("qpu9", nr("2026-11-01T04:30:00Z")))), [])  # not a known QPU
+
+    def test_tick_reserves_once_at_the_published_window(self):
+        b = body(("qpu0", nr("2026-11-01T04:30:00Z")), ("qpu1", None))
+        w = mr.watch_tick(b, W0, 36, set())
+        self.assertEqual(len(w), 1)
+        self.assertEqual(w[0]["start_wall"], mr.wall_iso(W0 + 1800 / 36))   # 30 feed min ahead = 50 wall s
+        self.assertEqual(w[0]["end_wall"], mr.wall_iso(W0 + 1800 / 36 + 2400 / 36))
+        self.assertEqual(mr.watch_tick(b, W0 + 5, 36, {w[0]["name"]}), [])   # already reserved (or attempted)
+
+    def test_tick_ignores_started_recals(self):
+        # the recal started 1 feed min ago (still next_recal is never shown then, but be safe)
+        b = body(("qpu0", nr("2026-11-01T03:59:00Z")))
+        self.assertEqual(mr.watch_tick(b, W0, 36, set()), [])
+
+    def test_tick_nothing_announced(self):
+        self.assertEqual(mr.watch_tick(body(("qpu0", None), ("qpu1", None)), W0, 36, set()), [])
+
+    def test_feed_end_to_end(self):
+        """Against the real feed model: with L = 30, each announced recal is reserved exactly once,
+        between 30 feed min and one tick before its start."""
+        import sys
+        from datetime import timedelta
+        from pathlib import Path
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "feed"))
+        import calibration_feed as f
+        cfg = f.FeedConfig(seed=101, ondemand_per_day=1, announce_lead_min=30)
+        done, made = set(), []
+        t = cfg.epoch
+        while t < cfg.epoch + timedelta(hours=18):        # one 30-min run at 36x
+            b = {"qpus": [f.qpu_state(cfg, q, t) for q in f.qpu_ids(cfg)]}
+            wall = W0 + (t - cfg.epoch).total_seconds() / 36
+            for w in mr.watch_tick(b, wall, 36, done):
+                done.add(w["name"])
+                made.append((w, t))
+            t += timedelta(seconds=5 * 36)                 # a 5 wall s tick
+        log = f.forecast_log(cfg, cfg.epoch, cfg.epoch + timedelta(hours=19))
+        # every recal announced (true start - 30 min) before the end, and starting more than
+        # one tick after the epoch
+        want = [r for r in log if r["announced"] and f.parse_time(r["true_start"]) > cfg.epoch + timedelta(minutes=3)
+                and f.parse_time(r["announce_time"]) < cfg.epoch + timedelta(hours=18)]
+        self.assertEqual(sorted(w["published_start"] for w, _ in made), sorted(r["published_start"] for r in want))
+        for w, seen in made:
+            lead = (f.parse_time(w["published_start"]) - seen).total_seconds() / 60
+            self.assertTrue(27 <= lead <= 30, lead)      # first seen within one 3-feed-min tick of L
+        self.assertFalse(any(r["kind"] == "ondemand" for r in (w for w, _ in made)))
+
+
 if __name__ == "__main__":
     unittest.main()

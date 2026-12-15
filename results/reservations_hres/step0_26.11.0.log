@@ -1,0 +1,257 @@
+# Part A Step 0 on Slurm 26.11.0 (SIMULATED QPUs), 2026-12-12. Raw scontrol/sbatch/squeue output.
+# Feed: seed 2, speed 1 (cluster/.env.26.11): both QPUs online for the first ~4 feed h, so only the override below pauses a QPU.
+== Setup: the vendor plugin is ON (baked resources.yaml), no reservations
+[17:57:38Z] $ scontrol --version
+    slurm 26.11.0
+    (exit 0)
+[17:57:38Z] $ grep -E 'resource:|type: hres|maintenance_cycle' /etc/slurm/resources.yaml
+    - resource: qpu0
+        type: hres/lua
+        maintenance_cycle: 10
+    - resource: qpu1
+        type: hres/lua
+        maintenance_cycle: 10
+    (exit 0)
+[17:57:38Z] $ scontrol show license
+    LicenseName=qpu0
+        Total=1 Used=0 Free=1 Reserved=0 Remote=no
+        LayerName=qpu0_c1 Nodes=c1 Mode=1 DisableHRES=false DisableLayer=false ConfTotal=1 BaseUsage=0
+        Base=(null)
+    LicenseName=qpu1
+        Total=1 Used=0 Free=1 Reserved=0 Remote=no
+        LayerName=qpu1_c2 Nodes=c2 Mode=1 DisableHRES=false DisableLayer=false ConfTotal=1 BaseUsage=0
+        Base=(null)
+    (exit 0)
+[17:57:38Z] $ scontrol show reservation
+    No reservations in the system
+    (exit 0)
+[17:57:38Z] $ python3 -c "import json,urllib.request;b=json.load(urllib.request.urlopen('http://feed:8787/qpus'));[print(q['id'],q['status'],q['updated_at'],q['next_recal']) for q in b['qpus']]"
+    qpu0 online 2026-11-01T00:01:21Z {'start': '2026-11-01T03:59:43Z', 'kind': 'full', 'duration_min': 100}
+    qpu1 online 2026-11-01T00:01:21Z {'start': '2026-11-01T04:06:18Z', 'kind': 'full', 'duration_min': 100}
+    (exit 0)
+== A1. make_reservations.py create with the plugin ON: LICENSE_ONLY reservations on qpu0/qpu1?
+[17:57:39Z] $ python3 /data/policy/make_reservations.py create --seed 2 --speed 1 --horizon-min 300 --log /data/step0/reservations.log
+    recal_qpu0_01035943: 2026-12-12T21:56:01 -> 2026-12-12T23:36:01 (6000.0 s) Licenses=qpu0:1 rc=0 Reservation created: recal_qpu0_01035943
+    recal_qpu1_01040618: 2026-12-12T22:02:36 -> 2026-12-12T23:42:36 (6000.0 s) Licenses=qpu1:1 rc=0 Reservation created: recal_qpu1_01040618
+    (exit 0)
+[17:57:39Z] $ scontrol show reservation --oneliner
+    ReservationName=recal_qpu0_01035943 StartTime=2026-12-12T21:56:01 EndTime=2026-12-12T23:36:01 Duration=01:40:00 Nodes=(null) NodeCnt=0 CoreCnt=0 Features=(null) PartitionName=(null) Flags=ANY_NODES TRES=(null) AllowedPartitions=(null) QOS=(null) Users=root Groups=(null) Accounts=(null) Licenses=qpu0:1 State=INACTIVE BurstBuffer=(null) MaxStartDelay=(null)
+    ReservationName=recal_qpu1_01040618 StartTime=2026-12-12T22:02:36 EndTime=2026-12-12T23:42:36 Duration=01:40:00 Nodes=(null) NodeCnt=0 CoreCnt=0 Features=(null) PartitionName=(null) Flags=ANY_NODES TRES=(null) AllowedPartitions=(null) QOS=(null) Users=root Groups=(null) Accounts=(null) Licenses=qpu1:1 State=INACTIVE BurstBuffer=(null) MaxStartDelay=(null)
+    (exit 0)
+-- wait 35 s (3 plugin maintenance cycles of 10 s), then compare
+[17:58:22Z] $ scontrol show reservation --oneliner
+    ReservationName=recal_qpu0_01035943 StartTime=2026-12-12T21:56:01 EndTime=2026-12-12T23:36:01 Duration=01:40:00 Nodes=(null) NodeCnt=0 CoreCnt=0 Features=(null) PartitionName=(null) Flags=ANY_NODES TRES=(null) AllowedPartitions=(null) QOS=(null) Users=root Groups=(null) Accounts=(null) Licenses=qpu0:1 State=INACTIVE BurstBuffer=(null) MaxStartDelay=(null)
+    ReservationName=recal_qpu1_01040618 StartTime=2026-12-12T22:02:36 EndTime=2026-12-12T23:42:36 Duration=01:40:00 Nodes=(null) NodeCnt=0 CoreCnt=0 Features=(null) PartitionName=(null) Flags=ANY_NODES TRES=(null) AllowedPartitions=(null) QOS=(null) Users=root Groups=(null) Accounts=(null) Licenses=qpu1:1 State=INACTIVE BurstBuffer=(null) MaxStartDelay=(null)
+    (exit 0)
+[17:58:22Z] $ grep -h 'qrmi_hres\|hres' /var/log/slurm/slurmctld.log | tail -6
+    [2026-12-12T17:56:34.389] debug:  #/disable_hres/: parser=data_parser/v0.0.46 WARNING: Expected OpenAPI type=boolean (Slurm type=boolean) but got OpenAPI type=string (Slurm type=string): "false"
+    [2026-12-12T17:56:34.389] debug2: _parse_check_openapi->#/disable_hres/->on_warn type=DATA_PARSER_BOOL why=Expected OpenAPI type=boolean (Slurm type=boolean) but got OpenAPI type=string (Slurm type=string): "false"
+    [2026-12-12T17:56:34.389] debug:  [/etc/slurm/resources.yaml] source: #/disable_hres/, description: Expected OpenAPI type=boolean (Slurm type=boolean) but got OpenAPI type=string (Slurm type=string): "false"
+    [2026-12-12T17:56:34.389] debug:  [/etc/slurm/resources.yaml] source: #/disable_hres/, description: Expected OpenAPI type=boolean (Slurm type=boolean) but got OpenAPI type=string (Slurm type=string): "false"
+    [2026-12-12T17:56:34.425] lua: hres_qrmi: qpu1: QRMI resource qpu1 type=qpu-aware-feed release=deferred user_credentials=off user_keys= required=
+    [2026-12-12T17:56:34.454] lua: hres_qrmi: qpu0: QRMI resource qpu0 type=qpu-aware-feed release=deferred user_credentials=off user_keys= required=
+    (exit 0)
+-- scontrol reconfigure (run_baseline.sh does this when it installs resources.yaml), then compare
+[17:58:23Z] $ scontrol reconfigure
+    (exit 0)
+[17:58:38Z] $ scontrol show reservation --oneliner
+    ReservationName=recal_qpu0_01035943 StartTime=2026-12-12T21:56:01 EndTime=2026-12-12T23:36:01 Duration=01:40:00 Nodes=(null) NodeCnt=0 CoreCnt=0 Features=(null) PartitionName=(null) Flags=ANY_NODES TRES=(null) AllowedPartitions=(null) QOS=(null) Users=root Groups=(null) Accounts=(null) Licenses=qpu0:1 State=INACTIVE BurstBuffer=(null) MaxStartDelay=(null)
+    ReservationName=recal_qpu1_01040618 StartTime=2026-12-12T22:02:36 EndTime=2026-12-12T23:42:36 Duration=01:40:00 Nodes=(null) NodeCnt=0 CoreCnt=0 Features=(null) PartitionName=(null) Flags=ANY_NODES TRES=(null) AllowedPartitions=(null) QOS=(null) Users=root Groups=(null) Accounts=(null) Licenses=qpu1:1 State=INACTIVE BurstBuffer=(null) MaxStartDelay=(null)
+    (exit 0)
+[17:58:38Z] $ scontrol show license qpu0
+    LicenseName=qpu0
+        Total=1 Used=0 Free=1 Reserved=0 Remote=no
+        LayerName=qpu0_c1 Nodes=c1 Mode=1 DisableHRES=false DisableLayer=false ConfTotal=1 BaseUsage=0
+        Base=(null)
+    (exit 0)
+-- an ACTIVE reservation under the plugin: one more LICENSE_ONLY reservation on qpu1, starting in 20 s for 60 s (same scontrol command make_reservations.py runs)
+[17:58:38Z] $ scontrol create reservation ReservationName=recal_test_active StartTime=2026-12-12T17:58:58 EndTime=2026-12-12T17:59:58 Licenses=qpu1:1 Users=root Flags=LICENSE_ONLY
+    Reservation created: recal_test_active
+    (exit 0)
+[17:59:13Z] $ scontrol show reservation recal_test_active --oneliner
+    ReservationName=recal_test_active StartTime=2026-12-12T17:58:58 EndTime=2026-12-12T17:59:58 Duration=00:01:00 Nodes=(null) NodeCnt=0 CoreCnt=0 Features=(null) PartitionName=(null) Flags=ANY_NODES TRES=(null) AllowedPartitions=(null) QOS=(null) Users=root Groups=(null) Accounts=(null) Licenses=qpu1:1 State=ACTIVE BurstBuffer=(null) MaxStartDelay=(null)
+    (exit 0)
+[17:59:13Z] $ scontrol show license qpu1
+    LicenseName=qpu1
+        Total=1 Used=0 Free=1 Reserved=1 Remote=no
+        LayerName=qpu1_c2 Nodes=c2 Mode=1 DisableHRES=false DisableLayer=false ConfTotal=1 BaseUsage=0
+        Base=(null)
+    (exit 0)
+== A2. Plugin ON: (a) a license job whose limit would cross a reservation; (b) feed reports paused: running vs new license job
+-- (a) LICENSE_ONLY reservation on qpu0 from +90 s for 60 s; then a qpu0 job with --time=05:00 (crosses it) and one with --time=01:00 (ends before it)
+[17:59:32Z] $ scontrol create reservation ReservationName=recal_test_cross StartTime=2026-12-12T18:01:02 EndTime=2026-12-12T18:02:02 Licenses=qpu0:1 Users=root Flags=LICENSE_ONLY
+    Reservation created: recal_test_cross
+    (exit 0)
+[17:59:32Z] $ sbatch --parsable -J cross -c1 --mem=500M --licenses=qpu0:1 --time=05:00 -o /dev/null --wrap 'sleep 5'
+    4892
+    (exit 0)
+[17:59:32Z] $ sbatch --parsable -J fits -c1 --mem=500M --licenses=qpu0:1 --time=01:00 -o /dev/null --wrap 'sleep 5'
+    4893
+    (exit 0)
+[17:59:40Z] $ squeue -h -o '%i|%j|%T|%r|%W|%l|%N' 
+    4892|cross|PENDING|ReqNodeNotAvail, May be reserved for other job|qpu0:1|5:00|
+    (exit 0)
+[17:59:40Z] $ scontrol show job $(squeue -h -n cross -o %i) | grep -E 'JobState|Reason'
+       JobState=PENDING Reason=ReqNodeNotAvail,_May_be_reserved_for_other_job Dependency=(null)
+    (exit 0)
+-- wait until the reservation has ended (2026-12-12T18:02:02)
+[18:02:20Z] $ sacct -X -n -P -S today -n -o JobID,JobName,State,Submit,Start,End --name cross,fits
+    4892|cross|COMPLETED|2026-12-12T17:59:32|2026-12-12T18:02:02|2026-12-12T18:02:07
+    4893|fits|COMPLETED|2026-12-12T17:59:32|2026-12-12T17:59:32|2026-12-12T17:59:38
+    (exit 0)
+-- (b) running qpu0 job, then the feed reports qpu0 paused (override)
+[18:02:20Z] $ sbatch --parsable -J running-q0 -c1 --mem=500M --licenses=qpu0:1 --time=03:00 -o /dev/null --wrap 'sleep 60'
+    4894
+    (exit 0)
+[18:02:25Z] $ squeue -h -o '%i|%j|%T|%r|%W|%l|%N' 
+    4894|running-q0|RUNNING|None|qpu0:1|3:00|c1
+    (exit 0)
+[18:02:26Z] $ PUT /qpus/qpu0/override paused
+    {
+      "qpu": "qpu0",
+      "override": {
+        "status": "paused",
+        "status_reason": "step 0 test (simulated)"
+      },
+      "simulated": true
+    }
+    
+[18:02:51Z] $ scontrol show license qpu0
+    LicenseName=qpu0
+        Total=1 Used=1 Free=0 Reserved=0 Remote=no
+        LayerName=qpu0_c1 Nodes=c1 Mode=1 DisableHRES=false DisableLayer=true ConfTotal=1 BaseUsage=0
+        Base=(null)
+    (exit 0)
+[18:02:51Z] $ grep -h 'hres_qrmi: qpu0' /var/log/slurm/slurmctld.log | tail -3
+    [2026-12-12T17:56:34.454] lua: hres_qrmi: qpu0: QRMI resource qpu0 type=qpu-aware-feed release=deferred user_credentials=off user_keys= required=
+    [2026-12-12T17:58:23.635] lua: hres_qrmi: qpu0: QRMI resource qpu0 type=qpu-aware-feed release=deferred user_credentials=off user_keys= required=
+    [2026-12-12T18:02:30.269] lua: hres_qrmi: qpu0 layer qpu0_c1: paused (step 0 test (simulated)) -> disable_layer=true
+    (exit 0)
+[18:02:51Z] $ squeue -h -o '%i|%j|%T|%r|%W|%l|%N' 
+    4894|running-q0|RUNNING|None|qpu0:1|3:00|c1
+    (exit 0)
+-- wait for running-q0 to finish (60 s sleep), still paused
+[18:03:31Z] $ sacct -X -n -P -S today -o JobID,JobName,State,Start,End,Elapsed --name running-q0
+    4894|running-q0|COMPLETED|2026-12-12T18:02:20|2026-12-12T18:03:21|00:01:01
+    (exit 0)
+[18:03:31Z] $ sbatch --parsable -J new-q0 -c1 --mem=500M --licenses=qpu0:1 --time=01:00 -o /dev/null --wrap 'sleep 5'
+    4895
+    (exit 0)
+[18:03:39Z] $ squeue -h -o '%i|%j|%T|%r|%W|%l|%N' 
+    4895|new-q0|PENDING|HRESDisabled|qpu0:1|1:00|
+    (exit 0)
+[18:03:39Z] $ scontrol show job $(squeue -h -n new-q0 -o %i) | grep -E 'JobState|Reason'
+       JobState=PENDING Reason=HRESDisabled Dependency=(null)
+    (exit 0)
+[18:03:39Z] $ DELETE /qpus/qpu0/override
+    {
+      "qpu": "qpu0",
+      "override": null,
+      "simulated": true
+    }
+    
+[18:04:04Z] $ scontrol show license qpu0
+    LicenseName=qpu0
+        Total=1 Used=0 Free=1 Reserved=0 Remote=no
+        LayerName=qpu0_c1 Nodes=c1 Mode=1 DisableHRES=false DisableLayer=false ConfTotal=1 BaseUsage=0
+        Base=(null)
+    (exit 0)
+[18:04:05Z] $ sacct -X -n -P -S today -o JobID,JobName,State,Submit,Start,End --name new-q0
+    4895|new-q0|COMPLETED|2026-12-12T18:03:31|2026-12-12T18:03:51|2026-12-12T18:03:56
+    (exit 0)
+== A3. Plugin ON: can a LICENSE_ONLY reservation be created while a running job holds that license? (Part C's watch)
+[18:04:18Z] $ sbatch --parsable -J holder-q1 -c1 --mem=500M --licenses=qpu1:1 --time=03:00 -o /dev/null --wrap 'sleep 60'
+    4896
+    (exit 0)
+[18:04:23Z] $ squeue -h -o '%i|%j|%T|%r|%W|%l|%N' 
+    4896|holder-q1|RUNNING|None|qpu1:1|3:00|c2
+    (exit 0)
+[18:04:23Z] $ scontrol show license qpu1
+    LicenseName=qpu1
+        Total=1 Used=1 Free=0 Reserved=0 Remote=no
+        LayerName=qpu1_c2 Nodes=c2 Mode=1 DisableHRES=false DisableLayer=false ConfTotal=1 BaseUsage=0
+        Base=(null)
+    (exit 0)
+-- reservation on qpu1 starting in 10 s (while holder-q1 still runs) for 60 s
+[18:04:23Z] $ scontrol create reservation ReservationName=recal_test_held StartTime=2026-12-12T18:04:33 EndTime=2026-12-12T18:05:33 Licenses=qpu1:1 Users=root Flags=LICENSE_ONLY
+    Reservation created: recal_test_held
+    (exit 0)
+[18:04:23Z] $ scontrol show reservation recal_test_held --oneliner
+    ReservationName=recal_test_held StartTime=2026-12-12T18:04:33 EndTime=2026-12-12T18:05:33 Duration=00:01:00 Nodes=(null) NodeCnt=0 CoreCnt=0 Features=(null) PartitionName=(null) Flags=ANY_NODES TRES=(null) AllowedPartitions=(null) QOS=(null) Users=root Groups=(null) Accounts=(null) Licenses=qpu1:1 State=INACTIVE BurstBuffer=(null) MaxStartDelay=(null)
+    (exit 0)
+-- a second qpu1 job submitted now (should wait for both the holder and the reservation)
+[18:04:23Z] $ sbatch --parsable -J after-q1 -c1 --mem=500M --licenses=qpu1:1 --time=01:00 -o /dev/null --wrap 'sleep 5'
+    4897
+    (exit 0)
+[18:04:39Z] $ squeue -h -o '%i|%j|%T|%r|%W|%l|%N' 
+    4897|after-q1|PENDING|ReqNodeNotAvail, May be reserved for other job|qpu1:1|1:00|
+    4896|holder-q1|RUNNING|None|qpu1:1|3:00|c2
+    (exit 0)
+[18:04:39Z] $ scontrol show reservation recal_test_held --oneliner
+    ReservationName=recal_test_held StartTime=2026-12-12T18:04:33 EndTime=2026-12-12T18:05:33 Duration=00:01:00 Nodes=(null) NodeCnt=0 CoreCnt=0 Features=(null) PartitionName=(null) Flags=ANY_NODES TRES=(null) AllowedPartitions=(null) QOS=(null) Users=root Groups=(null) Accounts=(null) Licenses=qpu1:1 State=ACTIVE BurstBuffer=(null) MaxStartDelay=(null)
+    (exit 0)
+[18:04:39Z] $ scontrol show license qpu1
+    LicenseName=qpu1
+        Total=1 Used=1 Free=0 Reserved=1 Remote=no
+        LayerName=qpu1_c2 Nodes=c2 Mode=1 DisableHRES=false DisableLayer=false ConfTotal=1 BaseUsage=0
+        Base=(null)
+    (exit 0)
+[18:05:49Z] $ sacct -X -n -P -S today -o JobID,JobName,State,Submit,Start,End,Elapsed --name holder-q1,after-q1
+    4896|holder-q1|COMPLETED|2026-12-12T18:04:18|2026-12-12T18:04:18|2026-12-12T18:05:19|00:01:01
+    4897|after-q1|PENDING|2026-12-12T18:04:24|Unknown|Unknown|00:00:00
+    (exit 0)
+-- the same while the holder runs, but with the reservation starting immediately-ish (+5 s, make_reservations.py's min_lead_s)
+[18:05:49Z] $ sbatch --parsable -J holder2-q1 -c1 --mem=500M --licenses=qpu1:1 --time=03:00 -o /dev/null --wrap 'sleep 30'
+    4898
+    (exit 0)
+[18:05:53Z] $ scontrol create reservation ReservationName=recal_test_held2 StartTime=2026-12-12T18:05:58 EndTime=2026-12-12T18:06:38 Licenses=qpu1:1 Users=root Flags=LICENSE_ONLY
+    Reservation created: recal_test_held2
+    (exit 0)
+[18:06:33Z] $ sacct -X -n -P -S today -o JobID,JobName,State,Start,End,Elapsed --name holder2-q1
+    4898|holder2-q1|PENDING|Unknown|Unknown|00:00:00
+    (exit 0)
+== Cleanup
+[18:06:33Z] $ python3 /data/policy/make_reservations.py delete --log /data/step0/reservations.log
+    deleted 3 recal_* reservation(s)
+    (exit 0)
+[18:06:33Z] $ scontrol show reservation
+    No reservations in the system
+    (exit 0)
+[18:06:33Z] $ cat /data/step0/reservations.log
+    {"event": "plan", "feed_now": "2026-11-01T00:01:21Z", "wall_now": "2026-12-12T17:57:39", "seed": 2, "speed": 1.0, "horizon_min": 300.0, "forecast_err_min": 0.0, "ondemand_per_day": 0, "skipped_unannounced": 0, "reservations": 2, "simulated": true}
+    {"event": "create", "qpu": "qpu0", "license": "qpu0", "kind": "full", "published_start": "2026-11-01T03:59:43Z", "name": "recal_qpu0_01035943", "start_wall": "2026-12-12T21:56:01", "end_wall": "2026-12-12T23:36:01", "duration_wall_s": 6000.0, "cmd": "scontrol create reservation ReservationName=recal_qpu0_01035943 StartTime=2026-12-12T21:56:01 EndTime=2026-12-12T23:36:01 Licenses=qpu0:1 Users=root Flags=LICENSE_ONLY", "rc": 0, "output": "Reservation created: recal_qpu0_01035943", "simulated": true}
+    {"event": "create", "qpu": "qpu1", "license": "qpu1", "kind": "full", "published_start": "2026-11-01T04:06:18Z", "name": "recal_qpu1_01040618", "start_wall": "2026-12-12T22:02:36", "end_wall": "2026-12-12T23:42:36", "duration_wall_s": 6000.0, "cmd": "scontrol create reservation ReservationName=recal_qpu1_01040618 StartTime=2026-12-12T22:02:36 EndTime=2026-12-12T23:42:36 Licenses=qpu1:1 Users=root Flags=LICENSE_ONLY", "rc": 0, "output": "Reservation created: recal_qpu1_01040618", "simulated": true}
+    {"event": "show", "output": "ReservationName=recal_qpu0_01035943 StartTime=2026-12-12T21:56:01 EndTime=2026-12-12T23:36:01 Duration=01:40:00\n   Nodes=(null) NodeCnt=0 CoreCnt=0 Features=(null) PartitionName=(null) Flags=ANY_NODES\n   TRES=(null)\n   AllowedPartitions=(null) QOS=(null)\n   Users=root Groups=(null) Accounts=(null) Licenses=qpu0:1 State=INACTIVE BurstBuffer=(null)\n   MaxStartDelay=(null)\n\nReservationName=recal_qpu1_01040618 StartTime=2026-12-12T22:02:36 EndTime=2026-12-12T23:42:36 Duration=01:40:00\n   Nodes=(null) NodeCnt=0 CoreCnt=0 Features=(null) PartitionName=(null) Flags=ANY_NODES\n   TRES=(null)\n   AllowedPartitions=(null) QOS=(null)\n   Users=root Groups=(null) Accounts=(null) Licenses=qpu1:1 State=INACTIVE BurstBuffer=(null)\n   MaxStartDelay=(null)", "simulated": true}
+    {"event": "delete", "name": "recal_qpu0_01035943", "rc": 0, "output": "", "simulated": true}
+    {"event": "delete", "name": "recal_qpu1_01040618", "rc": 0, "output": "", "simulated": true}
+    {"event": "delete", "name": "recal_test_held2", "rc": 0, "output": "", "simulated": true}
+    (exit 0)
+-- after cleanup: what happened to after-q1 and holder2-q1 (holder2-q1 was still pending behind after-q1 when recal_test_held2 was created, so that sub-test didn't test a held license; repeated below)
+[18:07:06Z] $ sacct -X -n -P -S today -o JobID,JobName,State,Submit,Start,End,Elapsed --name after-q1,holder2-q1
+    4897|after-q1|COMPLETED|2026-12-12T18:04:24|2026-12-12T18:05:49|2026-12-12T18:05:55|00:00:06
+    4898|holder2-q1|COMPLETED|2026-12-12T18:05:49|2026-12-12T18:06:33|2026-12-12T18:07:04|00:00:31
+    (exit 0)
+[18:07:06Z] $ squeue -h -o '%i|%j|%T|%r|%W|%l|%N' 
+    (exit 0)
+-- repeat: holder RUNNING first, then a reservation starting in +5 s
+[18:07:06Z] $ sbatch --parsable -J holder3-q1 -c1 --mem=500M --licenses=qpu1:1 --time=03:00 -o /dev/null --wrap 'sleep 30'
+    4899
+    (exit 0)
+[18:07:07Z] $ squeue -h -o '%i|%j|%T|%r|%W|%l|%N' 
+    4899|holder3-q1|RUNNING|None|qpu1:1|3:00|c2
+    (exit 0)
+[18:07:07Z] $ scontrol create reservation ReservationName=recal_test_held3 StartTime=2026-12-12T18:07:12 EndTime=2026-12-12T18:07:52 Licenses=qpu1:1 Users=root Flags=LICENSE_ONLY
+    Reservation created: recal_test_held3
+    (exit 0)
+[18:07:17Z] $ scontrol show reservation recal_test_held3 --oneliner
+    ReservationName=recal_test_held3 StartTime=2026-12-12T18:07:12 EndTime=2026-12-12T18:07:52 Duration=00:00:40 Nodes=(null) NodeCnt=0 CoreCnt=0 Features=(null) PartitionName=(null) Flags=ANY_NODES TRES=(null) AllowedPartitions=(null) QOS=(null) Users=root Groups=(null) Accounts=(null) Licenses=qpu1:1 State=ACTIVE BurstBuffer=(null) MaxStartDelay=(null)
+    (exit 0)
+[18:07:17Z] $ squeue -h -o '%i|%j|%T|%r|%W|%l|%N' 
+    4899|holder3-q1|RUNNING|None|qpu1:1|3:00|c2
+    (exit 0)
+[18:07:47Z] $ sacct -X -n -P -S today -o JobID,JobName,State,Start,End,Elapsed --name holder3-q1
+    4899|holder3-q1|COMPLETED|2026-12-12T18:07:06|2026-12-12T18:07:37|00:00:31
+    (exit 0)
+[18:07:47Z] $ scontrol delete reservation=recal_test_held3; scontrol show reservation
+    No reservations in the system
+    (exit 0)

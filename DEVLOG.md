@@ -1,3 +1,122 @@
+## 2026-12-12: Step 2: reservations + live status, tighter time limits, announcement lead time (simulated)
+
+**Goal:** three follow-ups to PR #10, on the Slurm 26.11.0 cluster (`CLUSTER_ENV_FILE=.env.26.11`; 26.05.2 stays the default). Everything is **simulated**.
+- (A) The missing control from PR #10: **reservations + live status** (`reservations-hres`). PR #10's E1 compared reservations alone against predictive, which also reacts to the live `paused` status.
+- (B) **Tighter Slurm time limits.** Does a tighter limit shorten waits, and does it expose overlap from recals that came earlier than published?
+- (C) **Announcement lead time.** Replay the recal schedule with recals announced only L feed min ahead.
+
+Tables: `results/step2_table.md` (and `.csv`), built by `policy/step2_table.py`. PR #10's runs are read from their directories, not re-run (E0 predictive-pinned = `results/pinned_predictive/`). `results/week5_combined.md`, `results/sweep_table.md`, `results/forecast_err/table.md` and `results/pinned_forecast_table.md`/`.csv` are unchanged.
+
+**Settings:** as in PR #10. For seed N: workload seed N, feed seed 100+N, 36× (1 wall s = 0.6 feed min), 10 s poll, RUN_MIN 30, rate 1.5/min, DRAIN_MIN 15, seeds 1–5. Runs: `policy/run_step2.sh` (resumable; its run and manifest checks are in `policy/step2_checks.py`, tested).
+
+**Facts re-checked in the code before starting:**
+- `gen.py`: `limit_s = ceil(hold_s * 1.5) + 30`, and `slurm_limit_s` rounds it up to whole minutes.
+- Over the 217 jobs of `results/static/seed1-5`: median `slurm_limit_s` 120 s, median hold 38.1 s.
+- From those runs' `jobs.csv` (sacct start/end, 1 s resolution): elapsed − hold is −0.4 to 5.5 s, and elapsed/`slurm_limit_s` is 0.34 median, 0.59 max. So jobs use about a third of their limit.
+- `run_baseline.sh` hard-coded `[ "$POLICY" = reservations ]` in three places (the early-exit delete, the create, the post-run delete). The copy of `reservations.log` was already ungated (copied if present). All three are now a `RESERVE=1` flag.
+- Plugin reaction: in the 2026-12-03 check the plugin disabled a layer 11–14 s wall (about 7–8 feed min) after a recal started. In Step 0 A2(b) below it logged `disable_layer=true` 4 s after an override; both fit "within one 10 s maintenance cycle, plus the feed poll".
+
+**Step 0, Part A: do reservations and the plugin work together?** Yes to all three (`results/reservations_hres/step0_26.11.0.log`, raw output; feed seed 2 at speed 1):
+- **A1:** with the plugin on, `make_reservations.py create` created both LICENSE_ONLY reservations (rc 0). They were unchanged after 35 s (3 plugin cycles) and after `scontrol reconfigure`. A test reservation went ACTIVE under the plugin.
+- **A2(a):** a license job whose limit crossed the reservation (`--time=05:00`) pended `ReqNodeNotAvail, May be reserved for other job` and started exactly at the reservation's end. A job that fits (`--time=01:00`) ran at once.
+- **A2(b):** with qpu0 overridden to `paused`, the plugin set `DisableLayer=true` 4 s later. The running license job was unaffected (COMPLETED); a new one pended `HRESDisabled` and ran once the override was cleared.
+- **A3:** with a license job running, a reservation on that license starting 10 s later was created (rc 0). The running job completed; a later job pended `ReqNodeNotAvail` and started after the reservation ended. A repeat with the reservation 5 s ahead went the same way. (An earlier sub-test was invalid: its holder job was still pending when the reservation was made. The log marks it.)
+
+**Step 0, Part B: how does Slurm round short limits?** (`results/step2/timelimit/step0_26.11.0.log`)
+- `--time=00:12`, `00:45`, `00:59` and `01:00` are all stored as 1:00; `01:01` and `01:45` as 2:00.
+- Enforcement: `--time=00:12` with a 40 s sleep COMPLETED (TimeLimit 00:01:00); with a 75 s sleep it hit TIMEOUT at 1:01.
+- So the shortest effective limit is 60 s, and the tight rule's per-second limits still become whole minutes.
+
+**What was added, and why.**
+- **`reservations-hres` policy** (`run_baseline.sh`): the same per-job license requests and `make_reservations.py` reservations as reservations, with the vendor plugin ON (`resources.yaml`) and an observe-only loop. This is the control PR #10 was missing: reservations plus Slurm's own reaction to the live `paused` status. `run_config.json` records `qpu_request`, `hres_config` and `reserve`.
+- **Time-limit rule options** (`workload/gen.py`): `--limit-factor F` (default 1.5) and `--limit-pad-s P` (default 30), through `limit_for(hold_s, F, P)`; F ≥ 1 and P > 0 are enforced. The defaults reproduce every `results/static` manifest byte for byte (test). `LIMIT_FACTOR`/`LIMIT_PAD_S` in `run_baseline.sh`, recorded in `run_config.json` (non-default runs also write the rule text).
+- **New summary check `0b_no_job_timeout`**, and `recal_margin_published` in `summary.json`: for each QPU/hybrid job that ended before the next announced recal on its QPU, margin = published start − job end (feed min).
+- **`--announce-lead-min L`** in the feed (`FeedConfig.announce_lead_min`, default None; `ANNOUNCE_LEAD_MIN` through compose and `run_baseline.sh`): `next_recal` is visible only from true start − L, and null before that. On-demand recals are never announced. It needs an exact forecast (FORECAST_ERR_MIN=0). `forecast_log()` adds `announce_time` only when L is set; with L unset the feed's output is byte-identical (golden hashes). Every consumer of `next_recal` was checked for null: the HTTP feed, the HRES shim, `make_reservations.py`, `predictive.py` (tests for each).
+- **`make_reservations.py watch`**: polls the feed every 5 wall s and reserves each recal once it is announced, logging every create and failure (`summary.json` → `reservations`). `run_baseline.sh` starts it for reservations policies when L is set and stops it through `stop_loop`; `create` is unchanged for the L-unset case.
+- **Smaller:** the pure parsing of `predictive.py`'s `squeue -o "%i|%r|%b|%l|%W"` line is now `parse_pending_line()`, and the pinned filter is `restrict_to_pinned()`, both tested.
+
+**Parameters (all assumptions).**
+- **Time-limit rules:** current = `ceil(hold_s × 1.5) + 30`; TIGHT = `ceil(hold_s × 1.1) + 10`. Slurm rounds both up to whole minutes. MID (1.25, 15) was not run.
+- **Lead times:** L = 30 and L = 120 feed min, on the E2 base (exact announced schedule, one unannounced 40 min on-demand recal per QPU per simulated day). L = ∞ is PR #10's E2 runs.
+- **Cadence (unchanged):** the feed's model has a daily 100 min full recal and a 40 min quick recal about every 6 h. Over the 15 E2-base runs each run spans 18.2–21.6 simulated hours and has a median of 4 recals per QPU (1 of them on-demand). A QPU is paused by a recal for a median 17.7% of the time. This cadence is **denser than real full-recal cadence**, so overlap per run is not a prediction for real systems.
+- **What the literature says (context only, not used as parameters):** LRZ reports a full recalibration about twice a week on its 5-qubit system (Deng et al., ISC 2024). The 20-qubit system there ran daily calibration cycles over 250 days (arXiv 2508.21231). The center schedules calibration slots, and benchmarks that deviate can trigger on-demand recalibrations; no announcement lead time is published (Mansfield et al., arXiv 2509.12949, sec. 3.2). The lead times here are therefore assumptions, not measured values.
+
+**Runs (Slurm 26.11.0, simulated).** 75 new runs: Part A 20 (E0–E3 × reservations-hres × seeds 1–5), Part B 25 (TIGHT × E1 × reservations, reservations-hres, predictive, predictive-pinned, reactive), Part C 30 (L30/L120 × reservations, reservations-hres, predictive-pinned). 77 attempts: one run was interrupted by hand and re-run, and one was retried (see "What broke"). Runner started 2026-12-12 18:22 UTC and finished 2026-12-14 13:24 UTC (about 43 h serial). The tables hold 195 run cells; the rest are PR #10's run directories.
+- All jobs completed in every run, and no job hit TIMEOUT (check 0b), including all TIGHT runs.
+- Every manifest is byte-identical to `results/static/seed<N>/manifest.json` (Parts A and C). Every TIGHT manifest has the same `arrival_s`, `hold_s`, type, cpus and qpu per job as static, differs only in the limits, and is byte-identical across the five policies.
+- 74 of the 75 runs passed all of summarize.py's checks. **B E1 predictive TIGHT seed 2 failed check 3 on both attempts**; the second attempt is kept, marked `KEPT_FAILED_CHECK3` and ‡ in the table. PR #10's E1 predictive seed 2 (also ‡) fails the same way on the same seed: E1 seed 2's recal windows fall where classical jobs run on the other node, so it is structural to that seed, not a loop bug. The retried run's first attempt isn't kept. The check was not changed.
+
+**Results.** Medians over seeds 1–5, in feed minutes; per-seed values are in `results/step2_table.md`. Overlap = overlap with the feed's true recal windows. QPU and hybrid p95 are one job each (n ≤ 20).
+
+*Table 1 (Part A): reservations vs reservations + live status. Values: reservations / reservations-hres / predictive-pinned / predictive / reactive.*
+
+| Metric | E0 exact | E1 shifted ±60 | E2 on-demand | E3 both |
+|---|---|---|---|---|
+| Overlap | 0.2 / 0 / 0 / 0 / 68.2 | 42.1 / 0 / 0 / 0 / 68.7 | 28.9 / 19.8 / 10.7 / 17.3 / 68.1 | 62 / 19.2 / 12 / 19.4 / 68 |
+| … on-demand | 0 / 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 / 0 | 28.9 / 19.8 / 10.7 / 17.3 / 0 | 28.9 / 19.2 / 12 / 16.8 / 4.2 |
+| … earlier than published | – | 0 / 0 / 0 / 0 / 45.5 | – | 0 / 0 / 0 / 0 / 45.4 |
+| … later than published | – | 42.1 / 0 / 0 / 0 / 18.6 | – | 40 / 0 / 0 / 0 / 18.6 |
+| QPU-only wait median | 25.8 / 30.3 / 24.9 / 1.8 / 0 | 44.1 / 64.8 / 61.8 / 1.8 / 0 | 26.4 / 29.7 / 28.5 / 2.4 / 0.6 | 46.8 / 73.8 / 60.3 / 2.1 / 0 |
+| QPU-only wait p95 | 229.2 / 228 / 223.2 / 115.8 / 31.8 | 241.2 / 241.2 / 224.4 / 114.6 / 32.4 | 229.2 / 227.4 / 223.2 / 115.2 / 34.3 | 231.6 / 240.6 / 220.2 / 114 / 34.3 |
+| Hybrid wait p95 | 183.6 / 189.6 / 186.6 / 124.8 / 13.8 | 181.2 / 189.6 / 188.4 / 104.4 / 13.8 | 183 / 190.2 / 189 / 125.4 / 16.8 | 181.2 / 189.6 / 188.4 / 108.6 / 15 |
+| Classical wait p95 | 1.2 / 0.6 / 1.2 / 12 / 6 | 0.6 / 1.2 / 1.8 / 12 / 6 | 0.6 / 0.6 / 1.2 / 13.2 / 6 | 0.6 / 0.6 / 1.2 / 8.4 / 6 |
+| Completion p95 | 223.8 / 237.6 / 224.4 / 171.6 / 117 | 219 / 248.4 / 245.4 / 149.4 / 117 | 216.6 / 228.6 / 228 / 166.2 / 117 | 225 / 247.8 / 241.2 / 150.6 / 117 |
+
+*Table 2 (Part B): current vs TIGHT time limits under E1. Values: current → TIGHT.*
+
+| Metric | reservations | reservations-hres | predictive-pinned | predictive | reactive |
+|---|---|---|---|---|---|
+| Overlap | 42.1 → 42.3 | 0 → 0 | 0 → 0 | 0 → 0 | 68.7 → 68.2 |
+| … earlier than published, per seed | 0,0,0,0,0 → 1,0,19.9,16.2,0 | 0,0,0,0,0 → 0.9,0,19.4,0,0 | 0,0,0,0,0 → 0,0,19.8,0,0 | 0,0,5.8,1.9,0 → 0,0,27,1.9,0 | median 45.5 → 46.5 |
+| QPU-only wait median | 44.1 → 1.2 | 64.8 → 9.3 | 61.8 → 18 | 1.8 → 3 | 0 → 0.6 |
+| QPU-only wait p95 | 241.2 → 165.6 | 241.2 → 234 | 224.4 → 210 | 114.6 → 114 | 32.4 → 32.4 |
+| Hybrid wait p95 | 181.2 → 159 | 189.6 → 157.2 | 188.4 → 127.8 | 104.4 → 90 | 13.8 → 14.4 |
+| Completion p95 | 219 → 150.6 | 248.4 → 177.6 | 245.4 → 163.8 | 149.4 → 147 | 117 → 117 |
+| Margin to next published recal start: median of per-seed min | 47.3 → 31.7 | 46.7 → 31.8 | 55.5 → 55.4 | 55.6 → 41.3 | 1.5 → 0.6 |
+| Margin p5 | 66.2 → 45.1 | 66.1 → 45 | 66.5 → 59.5 | 57.1 → 52 | 2.5 → 1.6 |
+
+*Table 3 (Part C): announcement lead time on the E2 base. Values: L=30 / L=120 / L=∞.*
+
+| Metric | reservations | reservations-hres | predictive-pinned |
+|---|---|---|---|
+| Overlap | 40 / 30.6 / 28.9 | 40 / 19.7 / 19.8 | 40 / 10.8 / 10.7 |
+| … announced recals, per seed at L=30 | 0, 40, 105.4, 0, 40.7 | 0, 40, 105.2, 0, 40.8 | 0, 40, 104.2, 0, 40.1 |
+| … announced recals (median) | 40 / 0 / 0 | 40 / 0 / 0 | 40 / 0 / 0 |
+| … on-demand recals | 7.8 / 30.6 / 28.9 | 0 / 19.7 / 19.8 | 0 / 10.8 / 10.7 |
+| QPU-only wait median | 1.2 / 22.8 / 26.4 | 1.2 / 22.2 / 29.7 | 2.4 / 24 / 28.5 |
+| QPU-only wait p95 | 110.4 / 177 / 229.2 | 117 / 177 / 227.4 | 115.2 / 168.6 / 223.2 |
+| Hybrid wait p95 | 103.8 / 183 / 183 | 103.2 / 190.2 / 190.2 | 104.4 / 186.6 / 189 |
+| Completion p95 | 132 / 164.4 / 216.6 | 132 / 181.8 / 228.6 | 138 / 164.4 / 228 |
+| Announced recals known in advance | all (4–6 per run) at every L | all (4–6 per run) at every L | all (4–6 per run) at every L |
+| Failed reservation creates (all seeds) | 0 | 0 | – |
+
+**Observations** (five seeds, simulated; the time-limit rules, lead times and cadence are assumptions, and none of this is a claim about real QPUs):
+- **Part A: what the plugin buys.**
+  - **E1 (shifted recals):** reservations + live status removes all of reservations' overlap from recals that came later than published (42.1 → 0; 0 on every seed, against 13.2–61.4 for reservations). The reservation covers the published window; when the recal runs past it, the plugin's `HRESDisabled` stops new license jobs from starting. On E1 it matches predictive-pinned in overlap (0) and roughly in waits (QPU-only median 64.8 vs 61.8, completion p95 248.4 vs 245.4).
+  - **The cost:** QPU-only wait median rises from 44.1 to 64.8 on E1 (46.8 → 73.8 on E3). The p95 waits barely move.
+  - **E3:** overlap falls from 62 to 19.2, close to predictive (19.4) and predictive-pinned (12).
+  - **E2 (on-demand only):** overlap falls only from 28.9 to 19.8, and per seed it is unchanged except seed 1 (36.6 → 15.6). Splitting the on-demand overlap by job start shows why: summed over the 5 seeds, reservations had 5 jobs start *inside* an on-demand window (40.8 min of overlap). The plugin prevented 4 of those starts, all in seed 1. reservations-hres had 1 (seed 4), starting 3.1 feed min in, which is within the plugin's 11–14 s (6.6–8.4 feed min) lag; that job overlapped 7.8 feed min, the same as under reservations alone. Almost all of what remains (122.7 min summed) is jobs that were already running when the recal began, which no policy here can stop without preemption.
+  - **So the lag costs little here.** predictive-pinned also had one job start inside a window, in the same seed (seed 4, 4.2 feed min in, 7.2 min, within its 10 s poll). Its lower median (10.7 vs 19.8) comes from seeds 1 and 4, where different jobs happened to be running at the recal start, so it is a scheduling difference, not the plugin's lag. With n = 5 and two on-demand recals per run, this gap is within noise.
+- **Part B: tighter limits.**
+  - **(i) Waits shorten for the pinned policies:** QPU-only wait median 44.1 → 1.2 (reservations), 64.8 → 9.3 (reservations-hres), 61.8 → 18 (predictive-pinned). Completion p95 drops by 68–82 feed min. Per seed the drop shows on most seeds, not all: reservations' per-seed QPU-only medians go [65.4, 44.1, 127.2, 0, 32.7] → [1.2, 43.5, 25.8, 0, 1.2]. predictive and reactive barely change: they don't hold jobs back for a published recal, so the limit matters little to them.
+  - **(ii) Early-recal overlap is exposed, but only on some seeds.** At the current limits the pinned policies had 0 overlap from recals that came earlier than published. TIGHT shows 19–20 feed min in seed 3 for reservations, reservations-hres and predictive-pinned; for reservations-hres and predictive-pinned it is seed 3 only. reservations also has 16.2 in seed 4, and predictive goes 5.8 → 27 in seed 3. The medians (0–1) hide this.
+  - **The plugin's "later than published = 0" holds at the current limits, not under TIGHT.** Under TIGHT, reservations-hres seed 3 has 29.0 feed min of total overlap: 19.4 from an earlier recal plus 9.6 from a later one (hybrid-023 started 0.7 feed min after the late recal's true start, inside the plugin's lag).
+  - **The margin shows the mechanism.** A tighter limit lets a job run closer to the published start: the per-seed minimum margin drops from about 47 to 32 feed min for reservations and reservations-hres (to about 26 in seed 3); for predictive-pinned it is 55.5 → 55.4. With ±60 feed min of forecast error, a recal that comes earlier than published can then hit the job. No non-reactive job ended within 10 feed min of the published start under either rule.
+  - **Slurm's 60 s minimum limits how tight TIGHT is.** It binds for 9–21 of the 19–32 QPU/hybrid jobs per seed under TIGHT (4–16 under the current rule), so the effective TIGHT limit is max(60 s, rounded-up `ceil(hold × 1.1) + 10`).
+  - **So the gain has a price.** The shorter waits come with exposure to early recals that the current 1.5× + 30 s slack hid; with five seeds the size of that exposure is not well measured.
+- **Part C: announcement lead time.**
+  - **L = 120 is enough here.** No announced-recal overlap (reservations 0.4 on one seed), total overlap equal to L = ∞ in the median; seed 5 is ~26 feed min lower for all three policies, all from on-demand recals the lead time doesn't touch. Every announced recal was reserved before its start (0 failed creates in 20 watcher runs). Waits are shorter than at L = ∞ (QPU-only p95 about 170–177 vs 223–229). The shorter p95 comes from seeds 1–2 (about equal on 3–5), where the p95 job has a 144 feed-min limit that recals 120–144 min out no longer block.
+  - **L = ∞ is not a same-day control.** It is PR #10's runs, from another day, with reservations made up front by `create`, not `watch`. So the L = 120 vs L = ∞ differences have no same-day control.
+  - **L = 30 is not.** 40–105 feed min of announced-recal overlap in seeds 2, 3 and 5, the same for all three policies. Every one is a long hybrid job (hold 69–144 feed min; two at the 240 s hold cap) that started before its recal was announced: when the announcement comes 30 feed min ahead, the job is already running and will run into the recal. One exception, in seed 3: a job started 2 feed min after the announcement, inside the watcher's 5 s (3 feed min) poll and the loop's 10 s poll. Waits are much shorter (QPU-only median about 1–2).
+  - **Does reservations + live status close the gap to predictive-pinned?** At L = 120 and L = ∞, not fully: 19.7 vs 10.8, the same on-demand gap as in Part A, from seeds 1 and 4. At L = 30 they are equal, because the overlap is then dominated by jobs that started before the announcement, which neither policy can avoid.
+  - **The lead time matters relative to job length.** At L = 30 many hybrid jobs are longer than the lead, and announced recals hit them. At L = 120 only one run had any announced-recal overlap (0.4 feed min), although the longest hybrid jobs (about 150 feed min) are still longer than the lead: few long jobs started in the 120 min before a recal. Real job lengths and lead times would move this line.
+
+**What broke during the runs:**
+- **Runner stopped by hand once.** After the first run (A E1 reservations-hres seed 1) I stopped the runner to merge the lead-time code and test the watcher live. The interrupted seed 2 run had just started; `run_baseline.sh`'s trap cancelled its jobs and removed its reservations, and it was re-run from the start.
+- **Check 3 on predictive seed 2 again.** B E1 predictive TIGHT seed 2 failed check 3 (`3_classical_running_on_qpu_out_node`) on both attempts, like PR #10's E1 predictive seed 2. It fails the same way on the same seed in both PRs (E1 seed 2's recal windows fall where classical jobs run on the other node), so it is structural to that seed, not a loop bug. The retried run's first attempt isn't kept. The runner keeps a run when check 3 is the only failure on both attempts, marks it, and does not change the check.
+- **Smoke-test findings (not in the tables):** the first live test (reservations-hres, TIGHT, RUN_MIN 4) failed check 1 only because it ended before the first recal. The watcher test (L = 30, RUN_MIN 8) created both reservations about 45 wall s before their recals, and left no watcher process or reservation behind.
+- **Code fixes found while building:** `published_margins` compared offset-naive and offset-aware times when called from the table script (fixed, test added). A feed test assumed whole-second recal starts (true starts have sub-second parts; the test now checks ±1 s around the logged announce time). The watcher's end-to-end test counted a recal announced before the run's end but starting after it (now filtered on `announce_time`). In `run_step2.sh`, an unknown scenario name slipped past `params()` (fixed).
+
 ## 2026-12-09: Pinned predictive and forecast error on Slurm 26.11.0 (simulated)
 
 **Goal:** two questions, on the Slurm 26.11.0 cluster (`CLUSTER_ENV_FILE=.env.26.11`; 26.05.2 stays the default). Everything is **simulated**.
