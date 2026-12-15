@@ -1,0 +1,23 @@
+# Feed-only drift calibration (simulated; R = 0.07/feed h, S = 0.5, T = 0.5 are assumptions)
+# 100 simulated days and the first 20 feed h of a run, feed seeds 101-105, 2 QPUs
+seed qpu  drift/day  paused  paused(announced only)  drift_in_run  paused_in_run  ratio_at_epoch
+101 qpu0  1.29  0.161  0.125  2  0.217  1.458
+101 qpu1  1.25  0.160  0.125  2  0.217  1.270
+102 qpu0  1.17  0.158  0.125  0  0.150  1.263
+102 qpu1  0.84  0.165  0.142  0  0.150  1.004
+103 qpu0  0.88  0.165  0.141  0  0.159  1.316
+103 qpu1  1.11  0.156  0.125  0  0.150  1.231
+104 qpu0  0.84  0.176  0.153  1  0.183  1.073
+104 qpu1  0.86  0.169  0.145  0  0.157  1.154
+105 qpu0  1.12  0.159  0.128  1  0.185  1.564
+105 qpu1  0.96  0.179  0.153  1  0.183  1.026
+seed 101: drift recals in the first 20 feed h (both QPUs): 4
+seed 102: drift recals in the first 20 feed h (both QPUs): 0
+seed 103: drift recals in the first 20 feed h (both QPUs): 0
+seed 104: drift recals in the first 20 feed h (both QPUs): 1
+seed 105: drift recals in the first 20 feed h (both QPUs): 2
+mean drift recals per QPU-day: 1.032 (per QPU 0.84-1.29)
+median paused fraction over 100 days: 0.163 (announced recals only: 0.135)
+median paused fraction over the first 20 feed h: 0.171
+drift recals in the first 20 feed h, all 10 QPU-runs: 7
+ratio at the epoch: median 1.247, max 1.564

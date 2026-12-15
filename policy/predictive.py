@@ -75,15 +75,33 @@ def parse_slurm_limit(s: str) -> float | None:
 HELD_REASONS = ("JobHeldUser", "JobHeldAdmin")
 
 
+def drift_fits(drift: dict | None, limit_feed_s: float, poll_feed_s: float, r0: float | None) -> bool:
+    """The drift rule (pure): projected error ratio at the job's end stays below the trigger.
+
+        error_ratio + R0 * (limit + poll interval, in feed hours) < trigger_ratio
+
+    drift is the feed's "drift" field ({"error_ratio", "trigger_ratio"}). R0 is the typical
+    drift rate the scheduler is assumed to know (an ASSUMPTION; the feed's true per-segment
+    rate is random, so the projection is imperfect on purpose). With the gate off (r0 None)
+    or no drift field (the feed hides it), every job fits: the rule is exactly the old one.
+    """
+    if r0 is None or not drift:
+        return True
+    return drift["error_ratio"] + r0 * (limit_feed_s + poll_feed_s) / 3600 < drift["trigger_ratio"]
+
+
 def fits(status: str | None, now_feed: datetime, limit_feed_s: float, poll_feed_s: float,
-         next_recal_start: datetime | None, healthy: bool | None = True) -> bool:
+         next_recal_start: datetime | None, healthy: bool | None = True,
+         drift: dict | None = None, r0: float | None = None) -> bool:
     """The admission rule (pure): QPU online and healthy, and the job ends before the next recal.
 
     healthy=False doesn't fit, matching reactive.py's layer-disable rule
     (status != "online" or healthy == false). A next_recal.start already in the past
-    never fits.
+    never fits. With the drift gate on (r0 set), drift_fits() must hold too.
     """
     if status != "online" or healthy is False:
+        return False
+    if not drift_fits(drift, limit_feed_s, poll_feed_s, r0):
         return False
     if next_recal_start is None:
         return True
@@ -91,8 +109,9 @@ def fits(status: str | None, now_feed: datetime, limit_feed_s: float, poll_feed_
 
 
 def fitting_nodes(states: dict[str, dict], mapping: dict[str, str], now_feed: dict[str, datetime],
-                  limit_wall_s: float, speed: float, interval_s: float) -> list[str]:
-    """Nodes whose QPU fits a job with this wall-clock limit (pure)."""
+                  limit_wall_s: float, speed: float, interval_s: float,
+                  drift_r0: float | None = None) -> list[str]:
+    """Nodes whose QPU fits a job with this wall-clock limit (pure). drift_r0 set = drift gate on."""
     out = []
     for qpu, node in mapping.items():
         st = states.get(qpu)
@@ -100,7 +119,7 @@ def fitting_nodes(states: dict[str, dict], mapping: dict[str, str], now_feed: di
             continue
         nr = (st.get("next_recal") or {}).get("start")
         if fits(st.get("status"), now_feed[qpu], limit_wall_s * speed, interval_s * speed,
-                parse_feed_time(nr), st.get("healthy")):
+                parse_feed_time(nr), st.get("healthy"), st.get("drift"), drift_r0):
             out.append(node)
     return sorted(out)
 
@@ -173,6 +192,8 @@ class PredictiveLoop(Loop):
         self.gate_every = a.gate_interval
         self._last_gate = 0.0
         self.jobs: dict[str, dict] = {}  # job id -> {"held": bool, "exc": tuple, "gated": bool}
+        # Drift gate (predictive-pinned-drift): None = off, the rule is exactly the old one.
+        self.drift_r0 = a.drift_rate_nominal if getattr(a, "drift_gate", False) else None
 
     def now_feed(self) -> dict[str, datetime]:
         out, mono = {}, time.monotonic()
@@ -189,13 +210,17 @@ class PredictiveLoop(Loop):
             nr = parse_feed_time((st.get("next_recal") or {}).get("start"))
             ttr = round((nr - now[qpu]).total_seconds() / 60, 1) if nr and qpu in now else None
             per_qpu[qpu] = {"node": node, "status": st.get("status"), "to_next_recal_feed_min": ttr}
+            if self.drift_r0 is not None:   # drift gate: the reading it decided on (None if hidden)
+                per_qpu[qpu]["error_ratio"] = (st.get("drift") or {}).get("error_ratio")
         feed_t = min(now.values()).isoformat().replace("+00:00", "Z") if now else None
         rec = {"wall": wall(), "feed_time": feed_t, "event": event, "job": jid, "limit_wall_s": limit_s,
                "limit_feed_min": round(limit_s * self.speed / 60, 1),
                "fitting_nodes": nodes, "qpus": per_qpu, "simulated": True}
         self.tlog.write(json.dumps(rec) + "\n")
         print(f"[{rec['wall']}] gate {event:12s} job {jid} limit {rec['limit_feed_min']} feed-min "
-              f"fits={nodes or '-'} " + " ".join(f"{q}:{v['to_next_recal_feed_min']}" for q, v in per_qpu.items()),
+              f"fits={nodes or '-'} " + " ".join(f"{q}:{v['to_next_recal_feed_min']}"
+                                                 + (f" err={v['error_ratio']}" if "error_ratio" in v else "")
+                                                 for q, v in per_qpu.items()),
               flush=True)
 
     def gate(self) -> None:
@@ -213,8 +238,8 @@ class PredictiveLoop(Loop):
             seen.add(jid)
             if limit_s is None:
                 continue
-            ok = restrict_to_pinned(fitting_nodes(states, self.mapping, now, limit_s, self.speed, self.interval),
-                                    p["pinned"])
+            ok = restrict_to_pinned(fitting_nodes(states, self.mapping, now, limit_s, self.speed, self.interval,
+                                                  self.drift_r0), p["pinned"])
             j = self.jobs.setdefault(jid, {"exc": None, "gated": False})
             action, exc = decide(held, ok, list(self.mapping.values()), j["exc"])
             if action == "release":
@@ -256,7 +281,16 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--feed-speed", type=float, required=True, help="feed seconds per wall second")
     p.add_argument("--duration-s", type=float, default=0)
     p.add_argument("--out-dir", default="/data/results/predictive")
+    p.add_argument("--drift-gate", action="store_true",
+                   help="also require error_ratio + R0 * (limit + poll, feed h) < trigger_ratio when the feed "
+                        "publishes a drift reading (predictive-pinned-drift)")
+    p.add_argument("--drift-rate-nominal", type=float, default=None, metavar="R0",
+                   help="drift rate per feed hour the gate projects with (an assumption; needs --drift-gate)")
     a = p.parse_args(argv)
+    if a.drift_gate and (a.drift_rate_nominal is None or a.drift_rate_nominal < 0):
+        p.error("--drift-gate needs --drift-rate-nominal R0 >= 0")
+    if a.drift_rate_nominal is not None and not a.drift_gate:
+        p.error("--drift-rate-nominal needs --drift-gate")
     a.observe_only = False
     PredictiveLoop(a).run()
 

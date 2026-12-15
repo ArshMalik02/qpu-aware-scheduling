@@ -113,6 +113,9 @@ services:
     command: ["--seed", "${FEED_SEED:-42}", "--speed", "${FEED_SPEED:-36}",
               "--forecast-err-min", "${FORECAST_ERR_MIN:-0}", "--ondemand-per-day", "${ONDEMAND_PER_DAY:-0}",
               "--announce-lead-min", "${ANNOUNCE_LEAD_MIN:-none}",
+              "--drift-rate-per-h", "${DRIFT_RATE_PER_H:-none}", "--drift-sigma", "${DRIFT_SIGMA:-0.5}",
+              "--drift-threshold", "${DRIFT_THRESHOLD:-0.5}", "--drift-publish", "${DRIFT_PUBLISH:-1}",
+              "--drift-announce", "${DRIFT_ANNOUNCE:-0}",
               "--host", "0.0.0.0", "--port", "8787"]
     volumes:
       - ../feed:/feed:ro

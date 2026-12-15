@@ -117,6 +117,28 @@ def scontrol(*args: str) -> tuple[int, str]:
     return r.returncode, (r.stdout + r.stderr).strip()
 
 
+def feed_config(f, a: argparse.Namespace):
+    """The FeedConfig the running feed serves, from create's flags (drift only if set)."""
+    kw = {}
+    if getattr(a, "drift_rate_per_h", None) is not None:
+        kw = dict(drift_rate_per_h=a.drift_rate_per_h, drift_sigma=a.drift_sigma,
+                  drift_threshold=a.drift_threshold, drift_announce=bool(a.drift_announce))
+    return f.FeedConfig(seed=a.seed, speed=a.speed, forecast_err_min=a.forecast_err_min,
+                        ondemand_per_day=a.ondemand_per_day, **kw)
+
+
+def drift_fields(a: argparse.Namespace) -> dict:
+    """Drift settings for the plan record; empty with drift off, so the log is as before."""
+    if getattr(a, "drift_rate_per_h", None) is None:
+        return {}
+    return {"drift_rate_per_h": a.drift_rate_per_h, "drift_sigma": a.drift_sigma,
+            "drift_threshold": a.drift_threshold, "drift_announce": a.drift_announce}
+
+
+def _opt_float(v: str) -> float | None:
+    return None if v.strip().lower() in ("", "none", "null") else float(v)
+
+
 def create(a: argparse.Namespace) -> int:
     sys.path.insert(0, a.feed_dir)
     import calibration_feed as f
@@ -124,8 +146,7 @@ def create(a: argparse.Namespace) -> int:
         now_wall = time.time()
         body = json.load(r)
     feed_now = datetime.fromisoformat(body["qpus"][0]["updated_at"].replace("Z", "+00:00"))
-    cfg = f.FeedConfig(seed=a.seed, speed=a.speed, forecast_err_min=a.forecast_err_min,
-                       ondemand_per_day=a.ondemand_per_day)
+    cfg = feed_config(f, a)
     horizon = timedelta(minutes=a.horizon_min * a.speed)
     recals = f.forecast_log(cfg, feed_now - timedelta(hours=3), feed_now + horizon, mark_announced=True)
     windows = plan(recals, feed_now, now_wall, a.speed)
@@ -134,6 +155,7 @@ def create(a: argparse.Namespace) -> int:
         log.write(json.dumps({"event": "plan", "feed_now": f._iso(feed_now), "wall_now": wall_iso(now_wall),
                               "seed": a.seed, "speed": a.speed, "horizon_min": a.horizon_min,
                               "forecast_err_min": a.forecast_err_min, "ondemand_per_day": a.ondemand_per_day,
+                              **drift_fields(a),
                               "skipped_unannounced": sum(r.get("announced") is False for r in recals),
                               "reservations": len(windows), "simulated": True}) + "\n")
         for w in windows:
@@ -223,6 +245,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--forecast-err-min", type=float, default=0.0)
     ap.add_argument("--ondemand-per-day", type=int, default=0,
                     help="the feed's on-demand recals (never published, so never reserved)")
+    ap.add_argument("--drift-rate-per-h", type=_opt_float, default=None,
+                    help="the feed's drift model (default none = off); drift recals are reserved only "
+                         "with --drift-announce 1, since unannounced ones are never published")
+    ap.add_argument("--drift-sigma", type=float, default=0.5)
+    ap.add_argument("--drift-threshold", type=float, default=0.5)
+    ap.add_argument("--drift-announce", type=int, choices=(0, 1), default=0)
     ap.add_argument("--horizon-min", type=float, default=50.0, help="wall minutes ahead to cover")
     ap.add_argument("--interval", type=float, default=5.0, help="watch: wall seconds between feed reads")
     ap.add_argument("--min-lead-s", type=float, default=5.0,

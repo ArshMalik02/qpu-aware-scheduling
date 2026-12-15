@@ -183,5 +183,69 @@ class ReservationCountTests(unittest.TestCase):
                          {"created": 1, "failed": 0, "failed_names": [], "watch_ticks": 0, "watch_feed_errors": 0})
 
 
+class DriftTests(unittest.TestCase):
+    """Feed drift model (simulated): the "drift" direction and drift_quality."""
+
+    TRANS = [
+        {"wall": "2026-11-18T10:00:00Z", "feed_time": "2026-11-01T09:00:10Z", "node": "c1", "action": "QPU_OUT"},
+        {"wall": "2026-11-18T10:05:00Z", "feed_time": "2026-11-01T07:00:05Z", "node": "c2", "action": "QPU_OUT"},
+    ]
+    FC = [
+        {"qpu": "qpu0", "kind": "drift", "true_start": "2026-11-01T09:00:00Z", "true_end": "2026-11-01T09:40:00Z",
+         "published_start": None, "offset_s": None, "offset_min": None, "announced": False},
+        {"qpu": "qpu1", "kind": "drift", "true_start": "2026-11-01T07:00:00Z", "true_end": "2026-11-01T07:40:00Z",
+         "published_start": "2026-11-01T07:00:00Z", "offset_s": 0, "offset_min": 0.0, "announced": True},
+    ]
+
+    def split(self, drift):
+        jobs = [job("1", "qpu", "c1", "2026-11-18T09:59:30", "2026-11-18T10:00:30"),
+                job("2", "hybrid", "c2", "2026-11-18T10:04:00", "2026-11-18T10:06:00")]
+        ov = s.recal_overlap(jobs, self.TRANS, speed=36, run_end=END)
+        return s.forecast_split(ov, self.TRANS, self.FC, {"qpu0": "c1", "qpu1": "c2"}, 36,
+                                feed_end=datetime(2026, 11, 1, 18, 0), drift=drift)
+
+    def test_drift_direction_appended_last(self):
+        r = self.split(True)
+        self.assertEqual(list(r["overlap_by_direction"]),
+                         ["earlier_than_published", "later_than_published", "exact", "ondemand", "unmatched", "drift"])
+        self.assertEqual(r["overlap_by_direction"]["drift"]["jobs"], 1)        # unannounced drift recal
+        self.assertEqual(r["overlap_by_direction"]["exact"]["jobs"], 1)        # announced drift recal
+        self.assertEqual(r["recals_by_direction"],
+                         {"earlier_than_published": 0, "later_than_published": 0, "exact": 1, "ondemand": 0,
+                          "drift": 1})
+
+    def test_drift_off_is_as_before(self):
+        r = self.split(False)
+        self.assertNotIn("drift", r["overlap_by_direction"])
+        self.assertEqual(list(r["recals_by_direction"]),
+                         ["earlier_than_published", "later_than_published", "exact", "ondemand"])
+        self.assertEqual(r["overlap_by_direction"]["ondemand"]["jobs"], 1)
+
+    def test_drift_quality(self):
+        from datetime import timedelta, timezone
+        t0 = datetime(2026, 11, 1, tzinfo=timezone.utc)
+        # ratio grows 0.1 per feed minute from 1.0 at t0 on qpu0; qpu1 is flat at 1.3
+        ratio = lambda q, t: 1.0 + 0.1 * (t - t0).total_seconds() / 60 if q == "qpu0" else 1.3
+        jobs = [("qpu0", t0, t0 + timedelta(minutes=3)),            # samples 1.0, 1.1, 1.2 -> mean 1.1
+                ("qpu0", t0 + timedelta(minutes=5), t0 + timedelta(minutes=5, seconds=20)),  # 1.5, one sample
+                ("qpu1", t0, t0 + timedelta(minutes=10))]
+        q = s.drift_quality(jobs, ratio, 0.5)
+        self.assertEqual(q["q"], 1.25)
+        self.assertEqual(q["n_jobs"], 3)
+        self.assertEqual(q["start_ratio"], {"median": 1.3, "p95": 1.5, "max": 1.5})
+        self.assertEqual(q["run_mean_ratio"]["median"], 1.3)
+        self.assertAlmostEqual(q["run_mean_ratio"]["mean"], (1.1 + 1.5 + 1.3) / 3, places=4)
+        self.assertEqual((q["started_above_q"], q["frac_started_above_q"]), (2, 0.6667))
+        self.assertEqual(s.drift_quality([], ratio, 0.5), {"n_jobs": 0, "q": 1.25, "simulated": True})
+
+    def test_feed_config_for(self):
+        self.assertIsNone(s.feed_config_for({"feed_seed": 101, "feed_speed": 36}))
+        self.assertIsNone(s.feed_config_for({"feed_seed": 101, "feed_speed": 36, "drift_rate_per_h": None}))
+        c = s.feed_config_for({"feed_seed": 101, "feed_speed": 36, "forecast_err_min": 0, "ondemand_per_day": 0,
+                               "announce_lead_min": None, "drift_rate_per_h": 0.07, "drift_sigma": 0.5,
+                               "drift_threshold": 0.5, "drift_publish": 0, "drift_announce": 1})
+        self.assertEqual((c.seed, c.drift_rate_per_h, c.drift_publish, c.drift_announce), (101, 0.07, False, True))
+
+
 if __name__ == "__main__":
     unittest.main()

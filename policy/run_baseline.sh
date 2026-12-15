@@ -24,6 +24,14 @@
 #                 visible as next_recal only from true start - L, else next_recal is null. Needs
 #                 FORECAST_ERR_MIN=0. With RESERVE=1, make_reservations.py watch (every 5 wall s)
 #                 reserves each recal once it is announced, instead of create up front.
+#   DRIFT_RATE_PER_H  feed drift model (default unset = off; an assumption): each QPU's simulated
+#                 error ratio grows from 1.0 after every recal at R*exp(S*z) per feed hour, and a
+#                 drift recal (quick_recal_min, paused) starts when it reaches 1 + T. Needs
+#                 FORECAST_ERR_MIN=0, ONDEMAND_PER_DAY=0 and ANNOUNCE_LEAD_MIN unset.
+#   DRIFT_SIGMA (S, default 0.5), DRIFT_THRESHOLD (T, default 0.5)
+#   DRIFT_PUBLISH  1 (default): the feed publishes "drift": {error_ratio, trigger_ratio}; 0: hidden
+#   DRIFT_ANNOUNCE 0 (default): drift recals never show as next_recal; 1: they do
+#   DRIFT_RATE_NOMINAL  R0 for predictive-pinned-drift's gate (default DRIFT_RATE_PER_H, else 0.07)
 #   LIMIT_FACTOR, LIMIT_PAD_S  time-limit rule (an assumption): limit_s = ceil(hold_s * F) + P,
 #                 default F = 1.5, P = 30 (gen.py --limit-factor/--limit-pad-s; the defaults give
 #                 the same manifest as before; Slurm rounds limits up to whole minutes)
@@ -47,6 +55,9 @@
 #                 held, HRES licenses without the plugin (resources.noplugin.yaml). The GRES
 #                 still lets the loop take a QPU out and the gate release only onto the job's
 #                 own QPU's node; the license only pins.
+#   predictive-pinned-drift  predictive-pinned + predictive.py --drift-gate --drift-rate-nominal R0:
+#                 a QPU fits only if also error_ratio + R0 * (limit + poll, feed h) < trigger_ratio
+#                 (only when the feed publishes "drift"; otherwise exactly predictive-pinned)
 #
 # Unattended-safe: a non-empty queue before the run is cancelled (and waited out) instead
 # of failing; on any early exit the trap cancels this run's jobs, waits for the queue to
@@ -74,6 +85,13 @@ RESERVE=0       # 1: license-only reservations from the published recal schedule
 PINNING="none: either QPU (GRES)"
 LIMIT_FACTOR=${LIMIT_FACTOR:-1.5}
 LIMIT_PAD_S=${LIMIT_PAD_S:-30}
+export DRIFT_RATE_PER_H=${DRIFT_RATE_PER_H:-}
+export DRIFT_SIGMA=${DRIFT_SIGMA:-0.5}
+export DRIFT_THRESHOLD=${DRIFT_THRESHOLD:-0.5}
+export DRIFT_PUBLISH=${DRIFT_PUBLISH:-1}
+export DRIFT_ANNOUNCE=${DRIFT_ANNOUNCE:-0}
+DRIFT_RATE_NOMINAL=${DRIFT_RATE_NOMINAL:-${DRIFT_RATE_PER_H:-0.07}}
+DRIFT_GATE=false
 
 case "$POLICY" in
     static)     LOOP="python3 /data/policy/reactive.py --observe-only --interval $INTERVAL_S"; HOLD="" ;;
@@ -89,11 +107,23 @@ case "$POLICY" in
     predictive-pinned) LOOP="python3 /data/policy/predictive.py --interval $INTERVAL_S --feed-speed $FEED_SPEED"
                 HOLD="--hold-qpu"; QPU_REQ=gres+license; HRES_MODE=noplugin
                 PINNING="--gres=qpu:1 --licenses=qpu<k>:1, round-robin (gen.py license_for), resources.noplugin.yaml; gate releases only onto the license's node" ;;
-    *) echo "unknown POLICY=$POLICY (static|reactive|predictive|predictive-pinned|hres|reservations|reservations-hres)" >&2; exit 2 ;;
+    predictive-pinned-drift) LOOP="python3 /data/policy/predictive.py --interval $INTERVAL_S --feed-speed $FEED_SPEED --drift-gate --drift-rate-nominal $DRIFT_RATE_NOMINAL"
+                HOLD="--hold-qpu"; QPU_REQ=gres+license; HRES_MODE=noplugin; DRIFT_GATE=true
+                PINNING="--gres=qpu:1 --licenses=qpu<k>:1, round-robin (gen.py license_for), resources.noplugin.yaml; gate releases only onto the license's node" ;;
+    *) echo "unknown POLICY=$POLICY (static|reactive|predictive|predictive-pinned|predictive-pinned-drift|hres|reservations|reservations-hres)" >&2; exit 2 ;;
 esac
 
 if [ -n "$ANNOUNCE_LEAD_MIN" ] && [ "$FORECAST_ERR_MIN" != 0 ]; then
     echo "ANNOUNCE_LEAD_MIN needs FORECAST_ERR_MIN=0 (got $FORECAST_ERR_MIN)" >&2; exit 2
+fi
+if [ -n "$DRIFT_RATE_PER_H" ] && { [ "$FORECAST_ERR_MIN" != 0 ] || [ "$ONDEMAND_PER_DAY" != 0 ] || [ -n "$ANNOUNCE_LEAD_MIN" ]; }; then
+    echo "DRIFT_RATE_PER_H needs FORECAST_ERR_MIN=0, ONDEMAND_PER_DAY=0 and ANNOUNCE_LEAD_MIN unset" >&2; exit 2
+fi
+# Drift fields for the forecast.log FeedConfig and make_reservations create (empty = off).
+DRIFT_PY=""; DRIFT_RES=""
+if [ -n "$DRIFT_RATE_PER_H" ]; then
+    DRIFT_PY=", drift_rate_per_h=$DRIFT_RATE_PER_H, drift_sigma=$DRIFT_SIGMA, drift_threshold=$DRIFT_THRESHOLD, drift_publish=bool($DRIFT_PUBLISH), drift_announce=bool($DRIFT_ANNOUNCE)"
+    DRIFT_RES="--drift-rate-per-h $DRIFT_RATE_PER_H --drift-sigma $DRIFT_SIGMA --drift-threshold $DRIFT_THRESHOLD --drift-announce $DRIFT_ANNOUNCE"
 fi
 
 ctl() { docker exec slurmctld "$@"; }
@@ -127,7 +157,7 @@ on_exit() {
 trap on_exit EXIT
 trap 'exit 130' INT TERM HUP  # so a killed run still goes through on_exit
 
-echo "==> [$POLICY seed $SEED] cluster + feed sidecar (feed seed $FEED_SEED, speed ${FEED_SPEED}x, forecast error ±${FORECAST_ERR_MIN} min, on-demand recals/QPU/day ${ONDEMAND_PER_DAY}, announce lead ${ANNOUNCE_LEAD_MIN:-unset} min, time limit ceil(hold*${LIMIT_FACTOR})+${LIMIT_PAD_S} s; simulated)"
+echo "==> [$POLICY seed $SEED] cluster + feed sidecar (feed seed $FEED_SEED, speed ${FEED_SPEED}x, forecast error ±${FORECAST_ERR_MIN} min, on-demand recals/QPU/day ${ONDEMAND_PER_DAY}, announce lead ${ANNOUNCE_LEAD_MIN:-unset} min, drift ${DRIFT_RATE_PER_H:-off}${DRIFT_RATE_PER_H:+/h S=$DRIFT_SIGMA T=$DRIFT_THRESHOLD publish=$DRIFT_PUBLISH announce=$DRIFT_ANNOUNCE}, time limit ceil(hold*${LIMIT_FACTOR})+${LIMIT_PAD_S} s; simulated)"
 compose up -d >/dev/null && compose up -d --force-recreate feed >/dev/null
 for _ in $(seq 1 30); do
     ctl python3 -c "import urllib.request; urllib.request.urlopen('http://feed:8787/healthz')" 2>/dev/null && break
@@ -200,8 +230,8 @@ fi
 start_utc=$(ctl date -u +%Y-%m-%dT%H:%M:%S)
 
 # Run config: summarize.py reads policy and feed_speed from here.
-printf '{"policy": "%s", "seed": %s, "feed_seed": %s, "feed_speed": %s, "forecast_err_min": %s, "run_min": %s, "rate_per_min": %s, "poll_interval_s": %s, "map": "qpu0=c1,qpu1=c2", "slurm_version": "%s", "qpu_request": "%s", "hres_config": "%s", "reserve": %s, "pinning": "%s", "ondemand_per_day": %s, "limit_factor": %s, "limit_pad_s": %s, "announce_lead_min": %s, "drain_min": %s, "start_utc": "%s", "simulated": true}\n' \
-    "$POLICY" "$SEED" "$FEED_SEED" "$FEED_SPEED" "$FORECAST_ERR_MIN" "$RUN_MIN" "$RATE_PER_MIN" "$INTERVAL_S" "$SLURM_VERSION_RUN" "$QPU_REQ" "${HRES_MODE:-none}" "$([ "$RESERVE" = 1 ] && echo true || echo false)" "$PINNING" "$ONDEMAND_PER_DAY" "$LIMIT_FACTOR" "$LIMIT_PAD_S" "${ANNOUNCE_LEAD_MIN:-null}" "$DRAIN_MIN" "$start_utc" \
+printf '{"policy": "%s", "seed": %s, "feed_seed": %s, "feed_speed": %s, "forecast_err_min": %s, "run_min": %s, "rate_per_min": %s, "poll_interval_s": %s, "map": "qpu0=c1,qpu1=c2", "slurm_version": "%s", "qpu_request": "%s", "hres_config": "%s", "reserve": %s, "pinning": "%s", "ondemand_per_day": %s, "limit_factor": %s, "limit_pad_s": %s, "announce_lead_min": %s, "drain_min": %s, "drift_rate_per_h": %s, "drift_sigma": %s, "drift_threshold": %s, "drift_publish": %s, "drift_announce": %s, "drift_gate": %s, "drift_rate_nominal": %s, "start_utc": "%s", "simulated": true}\n' \
+    "$POLICY" "$SEED" "$FEED_SEED" "$FEED_SPEED" "$FORECAST_ERR_MIN" "$RUN_MIN" "$RATE_PER_MIN" "$INTERVAL_S" "$SLURM_VERSION_RUN" "$QPU_REQ" "${HRES_MODE:-none}" "$([ "$RESERVE" = 1 ] && echo true || echo false)" "$PINNING" "$ONDEMAND_PER_DAY" "$LIMIT_FACTOR" "$LIMIT_PAD_S" "${ANNOUNCE_LEAD_MIN:-null}" "$DRAIN_MIN" "${DRIFT_RATE_PER_H:-null}" "$DRIFT_SIGMA" "$DRIFT_THRESHOLD" "$DRIFT_PUBLISH" "$DRIFT_ANNOUNCE" "$DRIFT_GATE" "$([ "$DRIFT_GATE" = true ] && echo "$DRIFT_RATE_NOMINAL" || echo null)" "$start_utc" \
     | docker exec -i slurmctld tee "$RUN/run_config.json" >/dev/null
 
 if [ "$RESERVE" = 1 ] && [ -n "$ANNOUNCE_LEAD_MIN" ]; then
@@ -210,7 +240,7 @@ if [ "$RESERVE" = 1 ] && [ -n "$ANNOUNCE_LEAD_MIN" ]; then
 elif [ "$RESERVE" = 1 ]; then
     echo "==> License-only reservations from the feed's published recal schedule"
     ctl python3 /data/policy/make_reservations.py create --seed "$FEED_SEED" --speed "$FEED_SPEED" \
-        --forecast-err-min "$FORECAST_ERR_MIN" --ondemand-per-day "$ONDEMAND_PER_DAY" --horizon-min $((RUN_MIN + DRAIN_MIN + 5)) \
+        --forecast-err-min "$FORECAST_ERR_MIN" --ondemand-per-day "$ONDEMAND_PER_DAY" --horizon-min $((RUN_MIN + DRAIN_MIN + 5)) $DRIFT_RES \
         --log "$RUN/reservations.log" | sed 's/^/    /'
 fi
 
@@ -253,7 +283,7 @@ import calibration_feed as f
 q = [json.loads(l) for l in open(sys.argv[1] + '/queue.log') if l.strip()]
 end = max(f.parse_time(x['feed_time']) for x in q if x.get('feed_time')) + timedelta(hours=4)
 cfg = f.FeedConfig(seed=$FEED_SEED, speed=$FEED_SPEED, forecast_err_min=$FORECAST_ERR_MIN,
-                   ondemand_per_day=$ONDEMAND_PER_DAY, announce_lead_min=${ANNOUNCE_LEAD_MIN:-None})
+                   ondemand_per_day=$ONDEMAND_PER_DAY, announce_lead_min=${ANNOUNCE_LEAD_MIN:-None}$DRIFT_PY)
 for r in f.forecast_log(cfg, cfg.epoch, end, mark_announced=True):
     print(json.dumps(r))
 PY"
