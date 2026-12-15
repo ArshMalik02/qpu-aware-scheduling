@@ -1,3 +1,130 @@
+## 2026-12-15: Step 3: calibration drift and a drift-aware gate (simulated)
+
+**Goal:** add calibration drift to the simulated feed, let one policy read it, and measure on the Slurm 26.11.0 cluster (`CLUSTER_ENV_FILE=.env.26.11`; 26.05.2 stays the default) what changes when the drift is hidden, published as a noisy reading, or announced like the schedule. Everything is **simulated**, and every drift parameter is an **assumption**.
+
+Tables: `results/step3_table.md` (and `.csv`), built by `policy/step3_table.py`. The two E0 columns are earlier runs read from their directories, **not re-run**: E0 predictive-pinned = `results/pinned_predictive/seed<N>`, E0 reservations-hres = `results/forecast_err_26.11/E0/reservations-hres/seed<N>`. They are from earlier days. No existing results table, run directory or `policy/step2_checks.py` was changed.
+
+**Settings:** as in PR #10/#11. For seed N: workload seed N, feed seed 100+N, 36× (1 wall s = 0.6 feed min), 10 s poll, RUN_MIN 30, rate 1.5/min, DRAIN_MIN 15, seeds 1–5, default time limits (`ceil(hold × 1.5) + 30` s). Runs: `policy/run_step3.sh` (resumable; run and manifest checks in `policy/step3_checks.py`, which imports `step2_checks.py`).
+
+**Facts re-checked in the code before starting:**
+- `FeedConfig` is a frozen dataclass, and feed state is a pure function of (seed, QPU, simulated time).
+- On main, no policy read `metrics` or `drift_score` from the feed; the policies read only `status`, `healthy` and `next_recal`.
+- The vendored `qrmi.lua` forwards a fixed set of keys (`status`, `status_reason`, `healthy`, `busy`, `capacity`, `updated_at`), so the plugin cannot see a new field. It was not edited.
+- `summarize.py` named policies in two places (the pinned node; checks 2–3), and `recals_by_direction` used `keys[:4]` with `unmatched` last. Both now include the new policy and direction without changing old output.
+- `run_baseline.sh` builds `forecast.log` from an inline `FeedConfig(...)`, and `make_reservations.py create` builds its own; both now pass the drift options, so drift recals appear in `forecast.log`.
+- Recal durations: quick 40 min, full 100 min (`quick_recal_min`, `full_recal_min`); a drift recal uses `quick_recal_min`.
+
+**What was added:**
+- **Feed drift model** (`feed/calibration_feed.py`; off by default). Options: `--drift-rate-per-h R` (none = off), `--drift-sigma S`, `--drift-threshold T`, `--drift-publish {0,1}`, `--drift-announce {0,1}`. These pass through compose and `run_baseline.sh` (`DRIFT_*`).
+  - Per segment (from the end of a recal to the next announced start), the ratio grows at a rate R·exp(S·z), with z seeded per segment.
+  - A 40 min drift recal (kind `drift`, status `paused`) starts when the noise-free ratio reaches 1 + T. That happens only if the recal fits before the next announced recal and misses maintenance; otherwise the announced recal resets the ratio first.
+  - The ratio resets at every recal end.
+  - With publish on, `qpu_state` carries `"drift": {"error_ratio": <reading>, "trigger_ratio": 1 + T}`. The reading has about 2% relative noise from a new RNG stream.
+  - With announce off, drift recals are unannounced (never in `next_recal`, `announced: false` in `forecast_log`).
+  - `error_ratio(cfg, qpu, t)` is the noise-free ground truth used by the quality metrics.
+  - Drift needs FORECAST_ERR_MIN = 0, no on-demand recals and no announce lead (ValueError otherwise).
+- **Drift-aware gate** (`policy/predictive.py`): `--drift-gate --drift-rate-nominal R0`.
+  - A QPU fits a job only if today's rule holds and `error_ratio + R0 × (limit + poll, feed h) < trigger_ratio`.
+  - With the gate off, or with no `drift` key in the state, the rule is exactly today's.
+  - Gate events log each QPU's `error_ratio`.
+  - New policy `predictive-pinned-drift` = predictive-pinned + this gate.
+  - The longest job's limit (420 s wall = 4.2 feed h) plus the poll (0.1 feed h) still fits at ratio 1.0, with a margin of 1.5 − 1.0 − 0.07 × 4.3 = 0.199 (test), so no job can be held forever by the drift rule alone.
+- **`summarize.py`:** a `drift` direction in the overlap split, appended last and present only when drift is on. Also `drift_quality` (only when drift is on): ground-truth ratio at job start (median, p95), the mean ratio over each job's run (sampled each feed minute), and the fraction of QPU/hybrid jobs started above Q = 1 + T/2.
+- **Scripts:** `policy/step3_checks.py`, `policy/run_step3.sh`, `policy/step3_table.py` and `policy/step3_feed_calibration.py`, each with tests. `make test`: 51 feed + 14 workload + 105 policy tests, all pass.
+
+**Step 0:**
+- **0a, golden:** with drift off, the feed's output is unchanged. The test hashes `qpu_state` every 7 min over 2 days and `forecast_log` with and without `mark_announced`, for seeds 42 and 101–105 × six forecast-error / on-demand / lead combinations. It matches the hashes taken before the change.
+  - With drift on and publish off, there is no `drift` key.
+  - Property tests: drift recals never overlap announced recals, maintenance or each other, and fit their segment. The ratio resets at every recal end. Results are deterministic and independent of query order, and segments are correct across day boundaries.
+- **0b, feed-only calibration** (`results/step3/step0_feed_calibration.txt`; R = 0.07, S = 0.5, T = 0.5; 100 simulated days, feed seeds 101–105):
+  - 1.032 drift recals per QPU-day on average (0.84–1.29 per QPU).
+  - Paused fraction, median: 0.163 over 100 days (0.135 from announced recals only) and 0.171 over the first 20 feed h. E2 in PR #11 was 17.7%.
+  - Drift recals in a run's first 20 feed h, both QPUs: seed 101: 4, 102: 0, 103: 0, 104: 1, 105: 2.
+  - The run starts mid-segment. The ratio at the feed epoch is median 1.247 and max 1.564 (feed seed 105, qpu0, above 1 + T because that crossing did not fit before the next announced recal).
+  - R was checked once against these feed-only counts and left at 0.07. It was never tuned from run outcomes.
+- **0c, cluster smoke** (`results/step3/step0_26.11.0.log`; RUN_MIN 4, seed 1, 26.11.0; not in the tables):
+  - (i) predictive-pinned-drift passed all checks. The first gate hold (job 8223) logged `qpu0 err=1.5212`, `qpu1 err=1.2886`, and holds were released after qpu0's drift recal ended.
+  - (ii) reservations-hres with drift on and publish 0, as in A3: checks 0, 0b and 1 passed. 4 reservations were created (rc 0, 0 failed), and in 18 queue polls a job pended `HRESDisabled`. The plugin paused new license jobs during drift recals.
+  - (iii) reservations-hres with drift on and publish 1, so the feed state carries the extra `drift` key while the plugin polls it. This was added after the 20 runs, because (ii) had not tested the plugin with the key present. The feed served `"drift": {"error_ratio": 1.4517, "trigger_ratio": 1.5}` during the run. Checks 0, 0b and 1 passed, all 6 jobs completed, 4 reservations were created (rc 0), and in 17 queue polls a job pended `HRESDisabled`. So in this run the plugin worked with the extra key present, as expected from `qrmi.lua` reading fixed keys.
+- **0d:** `make test` passes. `summarize.py` from main and from this branch gave byte-identical `summary.json` and `jobs.csv` on copies of five existing run directories (one each from `pinned_predictive`, `forecast_err_26.11` E0 and E2, `step2/lead`, `step2/timelimit`).
+
+**Parameters (all assumptions):**
+- R = 0.07 per feed hour (median drift rate), S = 0.5 (per-segment log-normal spread), T = 0.5 (drift recal at ratio 1.5), Q = 1.25 (the quality line).
+- R0 = 0.07 (the rate the gate projects with; the true per-segment rate is random, so the projection is imperfect on purpose).
+- About 2% relative reading noise; a 40 min drift recal.
+- Drift grows with time since the last recal, not with load.
+- Neither paper below gives a drift rate, so R is our choice.
+
+**Runs (Slurm 26.11.0, simulated):** 20 new runs:
+- A1-pp-hidden (predictive-pinned, publish 0) and A2-pp-drift (predictive-pinned-drift, publish 1), interleaved by seed.
+- Then A3-rh-hidden (reservations-hres, publish 0).
+- Then B1-pp-announced (predictive-pinned, drift recals announced, publish 0).
+
+All arms share drift base D: FORECAST_ERR_MIN 0, no on-demand recals, lead unset, R/S/T as above.
+
+Attempts and timing:
+- 22 attempt starts. 20 passed every summary check on their first attempt (no retries, no `KEPT_FAILED_CHECK3`).
+- The other two were both A1 seed 5. Two machine restarts stopped the runner mid-run (attempts started 05:31:48 and 07:30:03 UTC); no run directory was copied.
+- After each restart, Docker and the cluster were brought back up. The second restart left 2 pending jobs from the interrupted run in the queue; they were cancelled. The runner was then relaunched, and it skipped the passed runs. Both restarts are logged in the runner log.
+- Runner started 2026-12-15 00:56:24 UTC and finished 16:27:37 UTC (about 15.5 h, of which about 4 h were lost to the restarts).
+
+Every manifest is byte-identical to `results/static/seed<N>/manifest.json`, and all jobs completed in every run.
+
+**Results.** Medians over seeds 1–5 in feed minutes; per-seed values are in `results/step3_table.md`. The headline numbers below were recomputed from the raw logs (`sacct.txt`, `submitted.log`, `queue.log`, `forecast.log`, `transitions.log`) by a separate script that doesn't use `summary.json`, and they agree with the table. Overlap is against the feed's true windows. Ratios are ground truth, not the reading. p95 over n ≤ 20 jobs is one job.
+
+| Metric (median of 5) | E0 pp | A1 pp-hidden | A2 pp-drift | B1 pp-announced | E0 rh | A3 rh-hidden |
+|---|---|---|---|---|---|---|
+| Overlap from drift recals, per seed | – | 28.9, 0, 0, 0, 8.4 | 0, 0, 0, 0, 0 | 0, 0, 0, 0, 0 | – | 33.3, 0, 0, 0, 10.2 |
+| Total overlap | 0 | 0.1 | 0 | 0 | 0 | 0 |
+| QPU-only wait median | 24.9 | 30 | 51.9 | 56.1 | 30.3 | 29.4 |
+| QPU-only wait p95 | 223.2 | 223.8 | 223.8 | 231 | 228 | 227.4 |
+| Hybrid wait p95 | 186.6 | 186.6 | 186.6 | 216 | 189.6 | 190.2 |
+| Completion p95 | 224.4 | 224.4 | 224.4 | 226.8 | 237.6 | 228.6 |
+| Ratio at start, median | – | 1.12 | 1.10 | 1.08 | – | 1.11 |
+| Mean ratio over a job's run | – | 1.17 | 1.15 | 1.13 | – | 1.15 |
+| Fraction started above Q | – | 0.21 | 0.21 | 0.19 | – | 0.19 |
+| Paused fraction | 0.14 | 0.16 | 0.16 | 0.16 | 0.14 | 0.16 |
+| Drift recals in the run, per seed | – | 4, 0, 0, 1, 2 | 4, 0, 0, 1, 2 | 4, 0, 0, 1, 2 (announced) | – | 4, 0, 0, 1, 2 |
+
+**Observations** (five seeds, simulated; the drift model and every parameter are assumptions, and the error ratio is a modelled quantity, not a fidelity):
+- **Drift recals reach only some seeds.** Drift recals started inside the run window on seeds 1, 4 and 5 only (4, 1 and 2 across both QPUs). On seeds 2 and 3 none did, and the drift rule held no job there. On those two seeds A2 differs from A1 by −12.0 and 0.0 feed min of summed QPU+hybrid wait, which gives a rough sense of run-to-run spread.
+- **A1 → A2, overlap (rests on 2 seeds):** drift-recal overlap goes 28.9 → 0 on seed 1 and 8.4 → 0 on seed 5. On seed 4 it is 0 in both: the one drift recal hit no running job in A1.
+- **A1 → A2, quality (3 seeds with drift recals):**
+  - Seed 5: jobs started above Q go 6 → 4 of 21 (median start ratio 1.130 → 1.053; mean ratio over a job's run 1.189 → 1.146).
+  - Seed 1: unchanged at 10 of 32 (start median 1.177 → 1.174; mean over run 1.217 → 1.204).
+  - Seed 4: unchanged at 5 of 27.
+  - So in these runs the gate mostly kept jobs out of drift recals. Whether it also kept jobs off a drifted QPU differed by seed: a job short enough to fit before the projected trigger still starts at a high ratio.
+- **A1 → A2, wait cost:** summed extra QPU+hybrid wait was 77.4 (seed 1), 147.6 (seed 4) and 128.4 (seed 5) feed min.
+  - Per seed, the QPU-only wait median changes only on seed 5 (30.0 → 51.9). The median-of-5 row moves from 30 to 51.9 only because seed 5 is the middle seed. The p95 waits do not move.
+  - On seed 4 the cost bought no overlap. Job qpu-030 started in A1 at a true ratio of 1.47 and finished 3 feed min before qpu0's drift recal. In A2 the gate held it (reading 1.42; projected 1.51 > 1.5), and it started 136 feed min later at 1.005, after the drift recal and the next quick recal. The seed's count above Q did not change (5 of 27).
+  - Is that a trade worth making? It depends on what a high-ratio job costs, which this model does not say.
+- **B1 (drift recals announced) as the bracket:**
+  - Drift-recal overlap is 0 on every seed. Fewer jobs start above Q than in A1 on seeds 1, 2 and 4 (6 vs 10 of 32, 3 vs 4 of 19, 4 vs 5 of 27); seed 3 is unchanged, and seed 5 is the same as A2 (4 of 21).
+  - The cost is larger: summed extra wait vs A1 is 359.4 (seed 1) and 901.2 (seed 5); seeds 2 and 3 wait less (−48.6, −12.6) and seed 4 waits 153.0 more.
+  - Hybrid wait p95 on seeds 1 and 5 is 367.8 and 358.2 (vs 186.6 and 210 in A1), one job each. Example: job 8933 in seed 1 has a 180 feed min limit and was held from 14:13 to 19:09. The announced drift recal ended at 17:58, only 28 min before the next quick recal, so the job waited through both.
+  - Announcing a random process this early is perfect foresight, so B1 bounds the information side, not a realistic feed.
+- **A3 (reservations-hres, drift hidden):** drift-recal overlap is 33.3 (seed 1) and 10.2 (seed 5), close to A1's 28.9 and 8.4. The plugin sees the drift recal only once the status is `paused`, which stops new license jobs but not jobs already running. This rests on 2 seeds. With the vendored plugin unedited, reservations-hres cannot read the published reading (one arm, as planned).
+- **One p95 value is a timing artifact.** A2 seed 2's start-ratio p95 (1.63, above the trigger) is hybrid job 8389.
+  - Its sacct start (1 s = ±36 feed s) maps to 3 feed s before the end of qpu0's full recal (06:05:47). The ratio keeps growing during a recal and resets only at its end.
+  - The gate released the job at 06:05:56 with a reading of 1.0234, so the job started after the reset.
+
+**Known limits:**
+- 5 seeds and 2 simulated QPUs. Each 30-min run spans about 18–21 simulated hours, and only 3 of 5 seeds see any drift recal in the run, so the A1 vs A2 overlap result rests on 2 seeds.
+- The drift process is an assumption: time-driven, not load-driven, and with no rate from the literature.
+- The gate projects with R0, the median rate. The true per-segment rate is random (S = 0.5), so the gate is not a calibrated predictor.
+- The ratio can exceed 1 + T when a crossing doesn't fit before the next announced recal.
+- The quality metric is a modelled ratio, not a fidelity, and the fraction above Q is coarse (21–32 jobs per seed).
+- Feed-time mapping uses 1 s sacct resolution (±36 feed s).
+- The E0 references are from earlier days, and B1's announcement is perfect foresight.
+
+**Literature (context only, not used as parameters; both papers opened):**
+- Mansfield et al., arXiv 2509.12949, sec. 3.2, describe an automated routine recalibration whose timing the HPC center controls (quick about 40 min, full about 100 min). They note that deviating benchmark results can be a sign that a recalibration is needed. They give no drift rate and do not say benchmarks trigger recalibrations automatically.
+- Deng et al., arXiv 2508.21231, analyse about 250 days of daily calibration data from a 20-qubit system. They mention drift on shorter timescales (minutes to hours) and give no degradation rate.
+
+**What broke during the runs:**
+- **Two machine restarts** interrupted A1 seed 5 twice. Nothing partial was committed. The second restart left 2 pending jobs from the interrupted run in the Slurm queue, and they were cancelled before relaunching. No check failed in any run.
+- **Code fixes found while building:** the predictive CLI test needed `--feed-speed`. An early byte-compare of `summarize.py` used a committed `summary.json` that an older `summarize.py` had written; comparing main's and this branch's `summarize.py` on the same copies is the correct check, and it showed no difference.
+
 ## 2026-12-12: Step 2: reservations + live status, tighter time limits, announcement lead time (simulated)
 
 **Goal:** three follow-ups to PR #10, on the Slurm 26.11.0 cluster (`CLUSTER_ENV_FILE=.env.26.11`; 26.05.2 stays the default). Everything is **simulated**.
