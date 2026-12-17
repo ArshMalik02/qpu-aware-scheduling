@@ -1,0 +1,175 @@
+# Step 3b step 0d: cluster smoke on Slurm 26.11.0 (simulated). NOT in the tables.
+# Settings: A2-pp-drift (POLICY=predictive-pinned-drift, DRIFT_PUBLISH=1, DRIFT_ANNOUNCE=0, DRIFT_RATE_NOMINAL=0.07),
+# seed 6, FEED_SEED 106, FEED_SPEED 36, RUN_MIN 4, RATE_PER_MIN 1.5, DRAIN_MIN 15, 10 s poll,
+# DRIFT_RATE_PER_H 0.07, DRIFT_SIGMA 0.5, DRIFT_THRESHOLD 0.5 (all drift parameters are assumptions),
+# FORECAST_ERR_MIN 0, ONDEMAND_PER_DAY 0, LIMIT_FACTOR 1.5, LIMIT_PAD_S 30, CLUSTER_ENV_FILE=.env.26.11.
+#
+# Checks (run after the smoke):
+#   slurm_version 26.11.0; summarize.py checks: 0_all_jobs_completed ok, 0b_no_job_timeout ok, 1_qpu_taken_out_and_restored ok, 2_qpu_job_pending_while_qpu_out ok, 3_classical_running_on_qpu_out_node ok
+#   manifest: RUN_MIN 4 makes run_baseline.sh call gen.py with --duration-min 4, so the manifest (5 jobs,
+#   duration_min 4.0) cannot be byte-identical to results/static/seed6/manifest.json (48 jobs, duration_min 30.0).
+#   It IS byte-identical to `python3 workload/gen.py --seed 6 --duration-min 4 --rate-per-min 1.5` output,
+#   and its 5 jobs equal the first 5 jobs of results/static/seed6/manifest.json: True; only header difference: duration_min 4.0 vs 30.0.
+#   gate log: 5 gate events, 5 with an error_ratio for every QPU:
+#     02:13:36 gate_hold job 9119 limit 72.0 feed min: qpu0 paused ratio 1.5407 next recal 131.4; qpu1 online ratio 1.0401 next recal 185.8
+#     02:14:30 gate_release job 9119 limit 72.0 feed min: qpu0 online ratio 1.0697 next recal 99.2; qpu1 online ratio 1.0908 next recal 153.6
+#     02:15:00 gate_release job 9121 limit 108.0 feed min: qpu0 online ratio 1.0254 next recal 81.0; qpu1 online ratio 1.1266 next recal 135.4
+#     02:15:53 gate_hold job 9122 limit 108.0 feed min: qpu0 online ratio 1.0397 next recal 49.5; qpu1 online ratio 1.2008 next recal 103.8
+#     02:20:03 gate_release job 9122 limit 108.0 feed min: qpu0 online ratio 0.9775 next recal 344.8; qpu1 paused ratio 1.4692 next recal 424.9
+#
+# Full runner output (scratch paths replaced by <scratch>):
+##### step 3b 0d: A2-pp-drift settings, seed 6, RUN_MIN 4 2026-12-17T02:11:42Z
+==> [predictive-pinned-drift seed 6] cluster + feed sidecar (feed seed 106, speed 36x, forecast error ±0 min, on-demand recals/QPU/day 0, announce lead unset min, drift 0.07/h S=0.5 T=0.5 publish=1 announce=0, time limit ceil(hold*1.5)+30 s; simulated)
+ Container slurmrestd Running 
+ Container slurmctld Running 
+ Container mysql Running 
+ Container slurmdbd Running 
+ Container qpu2611-cpu-worker-1 Running 
+ Container qpu2611-cpu-worker-2 Running 
+ Container qpu-feed Recreate 
+ Container qpu-feed Recreated 
+ Container qpu-feed Starting 
+ Container mysql Waiting 
+ Container mysql Healthy 
+ Container slurmdbd Waiting 
+ Container slurmdbd Healthy 
+ Container slurmctld Waiting 
+ Container slurmctld Healthy 
+ Container qpu-feed Started 
+ Container qpu-feed Recreate 
+ Container qpu-feed Recreated 
+ Container qpu-feed Starting 
+ Container qpu-feed Started 
+==> Preflight: c1 and c2 must be up, queue empty
+    NODELIST GRES STATE
+    c1 qpu:1 idle
+    c2 qpu:1 idle
+==> Staging jobs/, policy/, workload/ into slurmctld:/data
+==> HRES config for predictive-pinned-drift: resources.noplugin.yaml (Slurm 26.11.0)
+    LicenseName=qpu0
+        Total=1 Used=0 Free=1 Reserved=0 Remote=no
+        LayerName=qpu0_c1 Nodes=c1 Mode=1 DisableHRES=false DisableLayer=false ConfTotal=1 BaseUsage=0
+        Base=(null)
+    LicenseName=qpu1
+        Total=1 Used=0 Free=1 Reserved=0 Remote=no
+        LayerName=qpu1_c2 Nodes=c2 Mode=1 DisableHRES=false DisableLayer=false ConfTotal=1 BaseUsage=0
+        Base=(null)
+==> Starting the predictive-pinned-drift loop (poll 10 s, qpu0->c1, qpu1->c2)
+==> Submitting the seeded workload (seed 6, 4 min, 1.5/min)
+manifest: 5 jobs {'qpu': 2, 'hybrid': 1, 'classical': 2} (seed 6, simulated)
+submitted classical idx=  0 job=9118
+submitted qpu       idx=  1 job=9119
+submitted classical idx=  2 job=9120
+submitted qpu       idx=  3 job=9121
+submitted hybrid    idx=  4 job=9122
+==> Waiting for the queue to drain (max 15 min)
+==> Stopping the loop (restores every QPU)
+NODELIST GRES STATE
+c1 qpu:1 idle
+c2 qpu:1 idle
+==> Summary (times UTC; simulated)
+{
+  "jobs_by_type": {
+    "qpu": 2,
+    "hybrid": 1,
+    "classical": 2
+  },
+  "states": {
+    "COMPLETED": 5
+  },
+  "transitions": {
+    "QPU_OUT": 4,
+    "QPU_IN": 4
+  },
+  "qpu_wait": {
+    "qpu": {
+      "n": 2,
+      "wall_s": {
+        "mean": 29.0,
+        "median": 29.0,
+        "p95": 55.0,
+        "max": 55.0
+      },
+      "feed_min": {
+        "mean": 17.4,
+        "median": 17.4,
+        "p95": 33.0,
+        "max": 33.0
+      }
+    },
+    "hybrid": {
+      "n": 1,
+      "wall_s": {
+        "mean": 251.0,
+        "median": 251.0,
+        "p95": 251.0,
+        "max": 251.0
+      },
+      "feed_min": {
+        "mean": 150.6,
+        "median": 150.6,
+        "p95": 150.6,
+        "max": 150.6
+      }
+    }
+  },
+  "classical_queue_wait": {
+    "n": 2,
+    "wall_s": {
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    },
+    "feed_min": {
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    }
+  },
+  "completion_all": {
+    "n": 5,
+    "wall_s": {
+      "mean": 118.3,
+      "median": 78.0,
+      "p95": 326.0,
+      "max": 326.0
+    },
+    "feed_min": {
+      "mean": 71.0,
+      "median": 46.8,
+      "p95": 195.6,
+      "max": 195.6
+    }
+  },
+  "makespan": {
+    "wall_s": 475.0,
+    "feed_min": 285.0
+  },
+  "rejected_at_submit_all_qpus_out": [],
+  "recal_overlap": {
+    "count": 0,
+    "jobs": [],
+    "total_overlap_wall_s": 0,
+    "total_overlap_feed_min": 0.0
+  },
+  "rechecks_badconstraints": [],
+  "gate": {
+    "jobs_kept_held": 2,
+    "releases": 3,
+    "reholds": 0,
+    "excludes_updated": 0
+  }
+}
+    policy: predictive-pinned-drift
+    0_all_jobs_completed: ok
+    0b_no_job_timeout: ok
+    1_qpu_taken_out_and_restored: ok
+    2_qpu_job_pending_while_qpu_out: ok
+    3_classical_running_on_qpu_out_node: ok
+PASS
+==> Copying results to <scratch>/s3b/smoke/a2-seed6/
+    copied to <scratch>/s3b/smoke/a2-seed6/
+rc=0
+##### done 2026-12-17T02:21:30Z

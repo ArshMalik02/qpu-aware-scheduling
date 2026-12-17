@@ -1,0 +1,63 @@
+# Feed-only drift calibration, step 3b (simulated; R = 0.07/feed h, S = 0.5, T = 0.5 are assumptions, the same as step 3)
+# 100 simulated days and the first 20 feed h of a run, feed seeds 101-110, 2 QPUs
+seed qpu  drift/day  paused  paused(announced only)  drift_in_run  paused_in_run  ratio_at_epoch
+101 qpu0  1.29  0.161  0.125  2  0.217  1.458
+101 qpu1  1.25  0.160  0.125  2  0.217  1.270
+102 qpu0  1.17  0.158  0.125  0  0.150  1.263
+102 qpu1  0.84  0.165  0.142  0  0.150  1.004
+103 qpu0  0.88  0.165  0.141  0  0.159  1.316
+103 qpu1  1.11  0.156  0.125  0  0.150  1.231
+104 qpu0  0.84  0.176  0.153  1  0.183  1.073
+104 qpu1  0.86  0.169  0.145  0  0.157  1.154
+105 qpu0  1.12  0.159  0.128  1  0.185  1.564
+105 qpu1  0.96  0.179  0.153  1  0.183  1.026
+106 qpu0  1.10  0.164  0.133  2  0.217  1.437
+106 qpu1  1.28  0.161  0.125  0  0.179  1.508
+107 qpu0  0.71  0.172  0.153  1  0.183  1.032
+107 qpu1  0.80  0.175  0.153  2  0.217  1.003
+108 qpu0  1.29  0.161  0.125  0  0.158  1.555
+108 qpu1  1.29  0.161  0.125  1  0.183  1.088
+109 qpu0  1.20  0.158  0.125  3  0.246  1.306
+109 qpu1  0.89  0.177  0.153  1  0.183  1.073
+110 qpu0  0.97  0.180  0.153  0  0.150  1.053
+110 qpu1  0.77  0.174  0.153  0  0.150  1.087
+# drift recals starting in [-1, 24) feed h from the epoch, (start, end) in feed h:
+101 qpu0  (0.42, 1.09), (17.32, 17.98)
+101 qpu1  (3.44, 4.11), (16.96, 17.63)
+102 qpu0  none
+102 qpu1  none
+103 qpu0  none
+103 qpu1  none
+104 qpu0  (14.53, 15.20)
+104 qpu1  none
+105 qpu0  (-0.63, 0.04), (14.94, 15.61)
+105 qpu1  (15.48, 16.15), (21.98, 22.64)
+106 qpu0  (0.74, 1.40), (9.86, 10.53)
+106 qpu1  (-0.09, 0.58)
+107 qpu0  (6.59, 7.26)
+107 qpu1  (7.19, 7.86), (15.96, 16.63)
+108 qpu0  (-0.50, 0.17)
+108 qpu1  (10.01, 10.67)
+109 qpu0  (3.22, 3.89), (9.85, 10.52), (18.52, 19.19)
+109 qpu1  (14.78, 15.45)
+110 qpu0  (21.22, 21.89)
+110 qpu1  none
+seed 101: drift recals in the first 20 feed h (both QPUs): 4
+seed 102: drift recals in the first 20 feed h (both QPUs): 0
+seed 103: drift recals in the first 20 feed h (both QPUs): 0
+seed 104: drift recals in the first 20 feed h (both QPUs): 1
+seed 105: drift recals in the first 20 feed h (both QPUs): 2
+seed 106: drift recals in the first 20 feed h (both QPUs): 2
+seed 107: drift recals in the first 20 feed h (both QPUs): 3
+seed 108: drift recals in the first 20 feed h (both QPUs): 1
+seed 109: drift recals in the first 20 feed h (both QPUs): 4
+seed 110: drift recals in the first 20 feed h (both QPUs): 0
+seeds with a drift recal in the first 20 feed h: 7 of 10; 17 in total
+mean drift recals per QPU-day: 1.031 (per QPU 0.71-1.29)
+median paused fraction over 100 days: 0.165 (announced recals only: 0.137)
+median paused fraction over the first 20 feed h: 0.183
+ratio at the epoch: median 1.192, max 1.564
+# step 0c: gate margin for the longest job (Slurm limit 420 s wall = 4.2 feed h, plus the 0.1 feed h poll), R0 = 0.07 (assumption)
+noise-free at ratio 1.0: 1.0 + 0.07 x 4.3 = 1.301 < 1.5: fits = True, margin 0.199
+with the reading noise (sd 0.02): 8995 published readings 1 feed s after every recal end, feed seeds 101-110, 100 days, both QPUs (true ratio at most 1.000126); highest reading 1.0731: fits = True, margin 0.126
+the drift rule would hold this job only for a reading of 1.199 or more (about 10.0 noise sd above a true 1.0)

@@ -1,0 +1,91 @@
+[2026-12-17T04:26:35Z] reactive loop: feed=http://feed:8787 map={'qpu0': 'c1', 'qpu1': 'c2'} interval=10.0s (simulated)
+[2026-12-17T04:26:53Z] gate gate_hold    job 9272 limit 72.0 feed-min fits=- qpu0:57.8 err=1.0341 qpu1:127.8 err=0.9671
+[2026-12-17T04:26:56Z] gate gate_release job 9273 limit 72.0 feed-min fits=['c2'] qpu0:55.9 err=1.0202 qpu1:126.0 err=1.0314
+[2026-12-17T04:26:58Z] gate gate_release job 9274 limit 36.0 feed-min fits=['c1'] qpu0:54.7 err=1.0202 qpu1:124.8 err=1.0314
+[2026-12-17T04:27:21Z] gate gate_release job 9275 limit 36.0 feed-min fits=['c2'] qpu0:40.7 err=1.0249 qpu1:110.8 err=0.9846
+[2026-12-17T04:28:27Z] gate gate_hold    job 9278 limit 180.0 feed-min fits=- qpu0:1.2 err=1.0552 qpu1:71.3 err=1.1027
+[2026-12-17T04:28:36Z] feed=2026-11-01T01:21:18Z c1/qpu0 QPU_OUT qpu:1->0 (paused: full recalibration in progress (simulated))
+[2026-12-17T04:28:36Z] gate gate_release job 9280 limit 36.0 feed-min fits=['c2'] qpu0:470.6 err=1.0405 qpu1:65.8 err=1.0871
+[2026-12-17T04:29:43Z] gate gate_hold    job 9281 limit 72.0 feed-min fits=- qpu0:430.4 err=1.0368 qpu1:25.6 err=1.0815
+[2026-12-17T04:30:24Z] gate gate_hold    job 9282 limit 72.0 feed-min fits=- qpu0:406.1 err=1.0677 qpu1:1.3 err=1.1693
+[2026-12-17T04:30:27Z] gate gate_hold    job 9283 limit 36.0 feed-min fits=- qpu0:404.3 err=1.0677 qpu1:-0.5 err=1.1693
+[2026-12-17T04:30:28Z] feed=2026-11-01T02:28:15Z c2/qpu1 QPU_OUT qpu:1->0 (paused: full recalibration in progress (simulated))
+[2026-12-17T04:31:12Z] gate gate_hold    job 9284 limit 72.0 feed-min fits=- qpu0:376.9 err=1.1503 qpu1:441.7 err=1.1868
+[2026-12-17T04:31:18Z] feed=2026-11-01T02:58:37Z c1/qpu0 QPU_IN qpu:0->1 (online: calibrated (simulated))
+[2026-12-17T04:31:18Z] gate gate_release job 9283 limit 36.0 feed-min fits=['c1'] qpu0:373.3 err=1.0 qpu1:438.1 err=1.1728
+[2026-12-17T04:31:18Z] gate gate_release job 9281 limit 72.0 feed-min fits=['c1'] qpu0:373.3 err=1.0 qpu1:438.1 err=1.1728
+[2026-12-17T04:31:18Z] gate gate_release job 9278 limit 180.0 feed-min fits=['c1'] qpu0:373.3 err=1.0 qpu1:438.1 err=1.1728
+[2026-12-17T04:31:18Z] gate gate_release job 9272 limit 72.0 feed-min fits=['c1'] qpu0:373.3 err=1.0 qpu1:438.1 err=1.1728
+[2026-12-17T04:31:48Z] gate gate_release job 9285 limit 72.0 feed-min fits=['c1'] qpu0:355.7 err=1.0615 qpu1:420.4 err=1.172
+[2026-12-17T04:33:20Z] feed=2026-11-01T04:11:36Z c2/qpu1 QPU_IN qpu:0->1 (online: calibrated (simulated))
+[2026-12-17T04:33:20Z] gate gate_release job 9284 limit 72.0 feed-min fits=['c2'] qpu0:300.3 err=1.1682 qpu1:365.1 err=0.9994
+[2026-12-17T04:33:20Z] gate gate_release job 9282 limit 72.0 feed-min fits=['c2'] qpu0:300.3 err=1.1682 qpu1:365.1 err=0.9994
+[2026-12-17T04:33:25Z] gate gate_release job 9287 limit 216.0 feed-min fits=['c2'] qpu0:297.3 err=1.1682 qpu1:362.1 err=0.9994
+[2026-12-17T04:34:18Z] gate gate_release job 9288 limit 180.0 feed-min fits=['c1'] qpu0:265.7 err=1.2446 qpu1:330.4 err=1.0694
+[2026-12-17T04:34:23Z] gate gate_release job 9289 limit 144.0 feed-min fits=['c2'] qpu0:262.6 err=1.2583 qpu1:327.4 err=1.0928
+[2026-12-17T04:34:29Z] gate gate_release job 9290 limit 36.0 feed-min fits=['c1'] qpu0:259.0 err=1.2583 qpu1:323.7 err=1.0928
+[2026-12-17T04:34:51Z] gate gate_rehold  job 9288 limit 180.0 feed-min fits=- qpu0:245.6 err=1.2875 qpu1:310.3 err=1.1478
+[2026-12-17T04:36:33Z] gate gate_rehold  job 9289 limit 144.0 feed-min fits=- qpu0:184.7 err=1.4035 qpu1:249.5 err=1.328
+[2026-12-17T04:36:37Z] gate gate_release job 9292 limit 72.0 feed-min fits=['c2'] qpu0:182.3 err=1.4035 qpu1:247.1 err=1.328
+[2026-12-17T04:37:03Z] gate gate_release job 9289 limit 144.0 feed-min fits=['c2'] qpu0:166.5 err=1.5145 qpu1:231.3 err=1.2937
+[2026-12-17T04:37:12Z] gate gate_hold    job 9293 limit 72.0 feed-min fits=- qpu0:161.0 err=1.5145 qpu1:225.8 err=1.2937
+[2026-12-17T04:37:13Z] gate gate_rehold  job 9292 limit 72.0 feed-min fits=- qpu0:160.4 err=1.501 qpu1:225.2 err=1.4375
+[2026-12-17T04:37:13Z] gate gate_rehold  job 9289 limit 144.0 feed-min fits=- qpu0:160.4 err=1.501 qpu1:225.2 err=1.4375
+[2026-12-17T04:37:23Z] feed=2026-11-01T06:37:37Z c1/qpu0 QPU_OUT qpu:1->0 (paused: drift recalibration in progress (simulated))
+[2026-12-17T04:37:23Z] gate gate_release job 9292 limit 72.0 feed-min fits=['c2'] qpu0:154.3 err=1.4605 qpu1:219.1 err=1.3845
+[2026-12-17T04:37:34Z] gate gate_rehold  job 9292 limit 72.0 feed-min fits=- qpu0:148.2 err=1.5047 qpu1:213.0 err=1.4201
+[2026-12-17T04:38:24Z] feed=2026-11-01T07:14:05Z c2/qpu1 QPU_OUT qpu:1->0 (paused: drift recalibration in progress (simulated))
+[2026-12-17T04:38:34Z] feed=2026-11-01T07:20:09Z c1/qpu0 QPU_IN qpu:0->1 (online: calibrated (simulated))
+[2026-12-17T04:38:34Z] gate gate_release job 9293 limit 72.0 feed-min fits=['c1'] qpu0:111.8 err=0.9843 qpu1:176.5 err=1.5314
+[2026-12-17T04:39:10Z] gate gate_hold    job 9295 limit 72.0 feed-min fits=- qpu0:90.5 err=1.0037 qpu1:155.3 err=1.5335
+[2026-12-17T04:39:35Z] feed=2026-11-01T07:56:39Z c2/qpu1 QPU_IN qpu:0->1 (online: calibrated (simulated))
+[2026-12-17T04:39:35Z] gate gate_release job 9295 limit 72.0 feed-min fits=['c2'] qpu0:75.3 err=1.0333 qpu1:140.1 err=0.9807
+[2026-12-17T04:39:35Z] gate gate_release job 9292 limit 72.0 feed-min fits=['c2'] qpu0:75.3 err=1.0333 qpu1:140.1 err=0.9807
+[2026-12-17T04:40:04Z] gate gate_hold    job 9297 limit 72.0 feed-min fits=- qpu0:57.6 err=1.0574 qpu1:122.4 err=0.9968
+[2026-12-17T04:40:06Z] gate gate_release job 9298 limit 36.0 feed-min fits=['c2'] qpu0:57.0 err=1.0727 qpu1:121.8 err=1.0333
+[2026-12-17T04:40:11Z] gate gate_hold    job 9299 limit 108.0 feed-min fits=- qpu0:54.0 err=1.0727 qpu1:118.8 err=1.0333
+[2026-12-17T04:40:16Z] gate gate_release job 9300 limit 72.0 feed-min fits=['c2'] qpu0:50.9 err=1.0975 qpu1:115.7 err=1.046
+[2026-12-17T04:41:19Z] gate gate_rehold  job 9300 limit 72.0 feed-min fits=- qpu0:12.6 err=1.0888 qpu1:77.4 err=1.0947
+[2026-12-17T04:41:38Z] gate gate_hold    job 9301 limit 72.0 feed-min fits=- qpu0:1.7 err=1.1435 qpu1:66.4 err=1.1046
+[2026-12-17T04:41:47Z] feed=2026-11-01T09:15:43Z c1/qpu0 QPU_OUT qpu:1->0 (paused: quick recalibration in progress (simulated))
+[2026-12-17T04:42:48Z] feed=2026-11-01T09:52:12Z c1/qpu0 QPU_IN qpu:0->1 (online: calibrated (simulated))
+[2026-12-17T04:42:48Z] gate gate_release job 9301 limit 72.0 feed-min fits=['c1'] qpu0:341.8 err=0.9739 qpu1:24.5 err=1.1763
+[2026-12-17T04:42:48Z] gate gate_release job 9299 limit 108.0 feed-min fits=['c1'] qpu0:341.8 err=0.9739 qpu1:24.5 err=1.1763
+[2026-12-17T04:42:48Z] gate gate_release job 9297 limit 72.0 feed-min fits=['c1'] qpu0:341.8 err=0.9739 qpu1:24.5 err=1.1763
+[2026-12-17T04:42:48Z] gate gate_release job 9288 limit 180.0 feed-min fits=['c1'] qpu0:341.8 err=0.9739 qpu1:24.5 err=1.1763
+[2026-12-17T04:43:29Z] gate gate_hold    job 9303 limit 72.0 feed-min fits=- qpu0:316.9 err=1.0147 qpu1:-0.5 err=1.1628
+[2026-12-17T04:43:38Z] feed=2026-11-01T10:22:40Z c2/qpu1 QPU_OUT qpu:1->0 (paused: quick recalibration in progress (simulated))
+[2026-12-17T04:43:54Z] gate gate_release job 9305 limit 36.0 feed-min fits=['c1'] qpu0:302.3 err=1.0389 qpu1:384.7 err=1.2592
+[2026-12-17T04:44:05Z] gate gate_hold    job 9306 limit 108.0 feed-min fits=- qpu0:295.6 err=1.0322 qpu1:378.0 err=1.2159
+[2026-12-17T04:44:17Z] gate gate_release job 9307 limit 72.0 feed-min fits=['c1'] qpu0:288.3 err=1.0349 qpu1:370.7 err=1.2615
+[2026-12-17T04:44:35Z] gate gate_hold    job 9308 limit 252.0 feed-min fits=- qpu0:277.3 err=1.075 qpu1:359.7 err=1.2545
+[2026-12-17T04:44:39Z] feed=2026-11-01T10:59:11Z c2/qpu1 QPU_IN qpu:0->1 (online: calibrated (simulated))
+[2026-12-17T04:44:39Z] gate gate_release job 9308 limit 252.0 feed-min fits=['c2'] qpu0:274.9 err=1.1137 qpu1:357.3 err=0.9913
+[2026-12-17T04:44:39Z] gate gate_release job 9306 limit 108.0 feed-min fits=['c2'] qpu0:274.9 err=1.1137 qpu1:357.3 err=0.9913
+[2026-12-17T04:44:39Z] gate gate_release job 9303 limit 72.0 feed-min fits=['c2'] qpu0:274.9 err=1.1137 qpu1:357.3 err=0.9913
+[2026-12-17T04:44:39Z] gate gate_release job 9300 limit 72.0 feed-min fits=['c2'] qpu0:274.9 err=1.1137 qpu1:357.3 err=0.9913
+[2026-12-17T04:44:39Z] gate gate_release job 9289 limit 144.0 feed-min fits=['c2'] qpu0:274.9 err=1.1137 qpu1:357.3 err=0.9913
+[2026-12-17T04:45:22Z] gate gate_release job 9309 limit 108.0 feed-min fits=['c1'] qpu0:249.3 err=1.0799 qpu1:331.7 err=0.9981
+[2026-12-17T04:46:08Z] gate gate_release job 9310 limit 144.0 feed-min fits=['c2'] qpu0:221.9 err=1.1394 qpu1:304.3 err=1.1072
+[2026-12-17T04:47:26Z] gate gate_rehold  job 9308 limit 252.0 feed-min fits=- qpu0:175.0 err=1.1557 qpu1:257.4 err=1.1643
+[2026-12-17T04:47:28Z] gate gate_release job 9312 limit 36.0 feed-min fits=['c1'] qpu0:173.8 err=1.1557 qpu1:256.2 err=1.1643
+[2026-12-17T04:48:08Z] gate gate_release job 9313 limit 36.0 feed-min fits=['c2'] qpu0:149.5 err=1.1919 qpu1:231.9 err=1.2209
+[2026-12-17T04:48:17Z] gate gate_release job 9314 limit 36.0 feed-min fits=['c1'] qpu0:144.0 err=1.1554 qpu1:226.4 err=1.196
+[2026-12-17T04:48:19Z] gate gate_release job 9315 limit 36.0 feed-min fits=['c2'] qpu0:142.8 err=1.1554 qpu1:225.2 err=1.196
+[2026-12-17T04:48:24Z] gate gate_release job 9316 limit 36.0 feed-min fits=['c1'] qpu0:140.3 err=1.1685 qpu1:222.7 err=1.2526
+[2026-12-17T04:49:59Z] gate gate_release job 9318 limit 72.0 feed-min fits=['c2'] qpu0:83.1 err=1.2885 qpu1:165.5 err=1.3287
+[2026-12-17T04:50:28Z] gate gate_release job 9320 limit 36.0 feed-min fits=['c1'] qpu0:65.5 err=1.2805 qpu1:147.9 err=1.3484
+[2026-12-17T04:50:33Z] gate gate_release job 9321 limit 36.0 feed-min fits=['c2'] qpu0:62.4 err=1.2805 qpu1:144.8 err=1.3484
+[2026-12-17T04:51:43Z] gate gate_hold    job 9322 limit 36.0 feed-min fits=- qpu0:20.5 err=1.3272 qpu1:102.9 err=1.4518
+[2026-12-17T04:52:26Z] feed=2026-11-01T15:39:07Z c1/qpu0 QPU_OUT qpu:1->0 (paused: quick recalibration in progress (simulated))
+[2026-12-17T04:53:06Z] feed=2026-11-01T16:03:27Z c2/qpu1 QPU_OUT qpu:1->0 (paused: drift recalibration in progress (simulated))
+[2026-12-17T04:53:27Z] feed=2026-11-01T16:15:36Z c1/qpu0 QPU_IN qpu:0->1 (online: calibrated (simulated))
+[2026-12-17T04:53:27Z] gate gate_release job 9322 limit 36.0 feed-min fits=['c1'] qpu0:372.4 err=1.0158 qpu1:40.8 err=1.5425
+[2026-12-17T04:53:44Z] gate gate_hold    job 9323 limit 36.0 feed-min fits=- qpu0:362.1 err=1.0329 qpu1:30.5 err=1.5207
+[2026-12-17T04:54:07Z] feed=2026-11-01T16:39:56Z c2/qpu1 QPU_IN qpu:0->1 (online: calibrated (simulated))
+[2026-12-17T04:54:15Z] gate gate_release job 9324 limit 72.0 feed-min fits=['c1'] qpu0:343.3 err=1.0117 qpu1:11.7 err=0.9969
+[2026-12-17T04:54:38Z] feed=2026-11-01T16:58:10Z c2/qpu1 QPU_OUT qpu:1->0 (paused: quick recalibration in progress (simulated))
+[2026-12-17T04:55:49Z] feed=2026-11-01T17:40:43Z c2/qpu1 QPU_IN qpu:0->1 (online: calibrated (simulated))
+[2026-12-17T04:55:49Z] gate gate_release job 9323 limit 36.0 feed-min fits=['c2'] qpu0:287.3 err=1.0305 qpu1:352.7 err=1.0504
+[2026-12-17T04:55:49Z] gate gate_release job 9308 limit 252.0 feed-min fits=['c2'] qpu0:287.3 err=1.0305 qpu1:352.7 err=1.0504
+[2026-12-17T05:00:08Z] reactive loop stopped; all QPUs restored

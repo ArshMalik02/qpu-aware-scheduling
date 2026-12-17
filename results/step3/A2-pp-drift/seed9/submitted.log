@@ -1,0 +1,37 @@
+{"idx": 0, "type": "qpu", "job_id": "9440", "arrival_s": 24.87, "submitted_after_s": 24.88, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu0"}
+{"idx": 1, "type": "qpu", "job_id": "9441", "arrival_s": 105.44, "submitted_after_s": 105.45, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu1"}
+{"idx": 2, "type": "qpu", "job_id": "9442", "arrival_s": 196.86, "submitted_after_s": 196.87, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu0"}
+{"idx": 3, "type": "qpu", "job_id": "9443", "arrival_s": 235.22, "submitted_after_s": 235.23, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu1"}
+{"idx": 4, "type": "hybrid", "job_id": "9444", "arrival_s": 283.84, "submitted_after_s": 283.85, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu0"}
+{"idx": 5, "type": "qpu", "job_id": "9445", "arrival_s": 290.68, "submitted_after_s": 290.69, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu1"}
+{"idx": 6, "type": "classical", "job_id": "9446", "arrival_s": 318.91, "submitted_after_s": 318.92, "submit_delay_s": 0.01, "rejected_attempts": 0}
+{"idx": 7, "type": "qpu", "job_id": "9447", "arrival_s": 378.44, "submitted_after_s": 378.45, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu0"}
+{"idx": 8, "type": "qpu", "job_id": "9448", "arrival_s": 382.73, "submitted_after_s": 382.74, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu1"}
+{"idx": 9, "type": "hybrid", "job_id": "9449", "arrival_s": 434.47, "submitted_after_s": 434.48, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu0"}
+{"idx": 10, "type": "qpu", "job_id": "9450", "arrival_s": 446.88, "submitted_after_s": 446.89, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu1"}
+{"idx": 11, "type": "qpu", "job_id": "9451", "arrival_s": 513.2, "submitted_after_s": 513.21, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu0"}
+{"idx": 12, "type": "qpu", "job_id": "9452", "arrival_s": 597.81, "submitted_after_s": 597.82, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu1"}
+{"idx": 13, "type": "qpu", "job_id": "9453", "arrival_s": 624.87, "submitted_after_s": 624.88, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu0"}
+{"idx": 14, "type": "qpu", "job_id": "9454", "arrival_s": 719.63, "submitted_after_s": 719.64, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu1"}
+{"idx": 15, "type": "hybrid", "job_id": "9455", "arrival_s": 724.8, "submitted_after_s": 724.81, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu0"}
+{"idx": 16, "type": "qpu", "job_id": "9456", "arrival_s": 733.88, "submitted_after_s": 733.89, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu1"}
+{"idx": 17, "type": "qpu", "job_id": "9457", "arrival_s": 764.92, "submitted_after_s": 764.93, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu0"}
+{"idx": 18, "type": "classical", "job_id": "9458", "arrival_s": 792.38, "submitted_after_s": 792.39, "submit_delay_s": 0.01, "rejected_attempts": 0}
+{"idx": 19, "type": "classical", "job_id": "9459", "arrival_s": 812.69, "submitted_after_s": 812.7, "submit_delay_s": 0.01, "rejected_attempts": 0}
+{"idx": 20, "type": "qpu", "job_id": "9460", "arrival_s": 847.37, "submitted_after_s": 847.38, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu1"}
+{"idx": 21, "type": "qpu", "job_id": "9461", "arrival_s": 974.49, "submitted_after_s": 974.5, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu0"}
+{"idx": 22, "type": "qpu", "job_id": "9462", "arrival_s": 1011.78, "submitted_after_s": 1011.79, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu1"}
+{"idx": 23, "type": "classical", "job_id": "9463", "arrival_s": 1222.8, "submitted_after_s": 1222.81, "submit_delay_s": 0.01, "rejected_attempts": 0}
+{"idx": 24, "type": "classical", "job_id": "9464", "arrival_s": 1271.69, "submitted_after_s": 1271.7, "submit_delay_s": 0.01, "rejected_attempts": 0}
+{"idx": 25, "type": "qpu", "job_id": "9465", "arrival_s": 1309.47, "submitted_after_s": 1309.48, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu0"}
+{"idx": 26, "type": "hybrid", "job_id": "9466", "arrival_s": 1354.32, "submitted_after_s": 1354.33, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu1"}
+{"idx": 27, "type": "qpu", "job_id": "9467", "arrival_s": 1357.95, "submitted_after_s": 1357.96, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu0"}
+{"idx": 28, "type": "hybrid", "job_id": "9468", "arrival_s": 1393.05, "submitted_after_s": 1393.06, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu1"}
+{"idx": 29, "type": "hybrid", "job_id": "9469", "arrival_s": 1564.0, "submitted_after_s": 1564.01, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu0"}
+{"idx": 30, "type": "qpu", "job_id": "9470", "arrival_s": 1628.25, "submitted_after_s": 1628.26, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu1"}
+{"idx": 31, "type": "hybrid", "job_id": "9471", "arrival_s": 1637.86, "submitted_after_s": 1637.87, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu0"}
+{"idx": 32, "type": "classical", "job_id": "9472", "arrival_s": 1641.58, "submitted_after_s": 1641.59, "submit_delay_s": 0.01, "rejected_attempts": 0}
+{"idx": 33, "type": "qpu", "job_id": "9473", "arrival_s": 1702.89, "submitted_after_s": 1702.9, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu1"}
+{"idx": 34, "type": "hybrid", "job_id": "9474", "arrival_s": 1768.81, "submitted_after_s": 1768.82, "submit_delay_s": 0.01, "rejected_attempts": 0, "qpu_license": "qpu0"}
+{"idx": 35, "type": "classical", "job_id": "9475", "arrival_s": 1780.22, "submitted_after_s": 1780.23, "submit_delay_s": 0.01, "rejected_attempts": 0}
+{"idx": 36, "type": "classical", "job_id": "9476", "arrival_s": 1790.73, "submitted_after_s": 1790.74, "submit_delay_s": 0.01, "rejected_attempts": 0}

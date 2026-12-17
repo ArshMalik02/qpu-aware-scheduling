@@ -1,0 +1,456 @@
+{
+  "simulated": true,
+  "run_config": {
+    "policy": "predictive-pinned",
+    "seed": 7,
+    "feed_seed": 107,
+    "feed_speed": 36,
+    "forecast_err_min": 0,
+    "run_min": 30,
+    "rate_per_min": 1.5,
+    "poll_interval_s": 10,
+    "map": "qpu0=c1,qpu1=c2",
+    "slurm_version": "26.11.0",
+    "qpu_request": "gres+license",
+    "hres_config": "noplugin",
+    "reserve": false,
+    "pinning": "--gres=qpu:1 --licenses=qpu<k>:1, round-robin (gen.py license_for), resources.noplugin.yaml; gate releases only onto the license's node",
+    "ondemand_per_day": 0,
+    "limit_factor": 1.5,
+    "limit_pad_s": 30,
+    "announce_lead_min": null,
+    "drain_min": 15,
+    "drift_rate_per_h": 0.07,
+    "drift_sigma": 0.5,
+    "drift_threshold": 0.5,
+    "drift_publish": 0,
+    "drift_announce": 0,
+    "drift_gate": false,
+    "drift_rate_nominal": null,
+    "start_utc": "2026-12-17T03:54:30",
+    "simulated": true
+  },
+  "units": "wall_s = wall-clock seconds; feed_min = wall_s * feed_speed / 60 (simulated feed minutes)",
+  "jobs_by_type": {
+    "qpu": 27,
+    "hybrid": 14,
+    "classical": 12
+  },
+  "states": {
+    "COMPLETED": 53
+  },
+  "qpu_wait": {
+    "qpu": {
+      "n": 27,
+      "wall_s": {
+        "mean": 148.2,
+        "median": 127.0,
+        "p95": 314.0,
+        "max": 580.0
+      },
+      "feed_min": {
+        "mean": 88.9,
+        "median": 76.2,
+        "p95": 188.4,
+        "max": 348.0
+      }
+    },
+    "hybrid": {
+      "n": 14,
+      "wall_s": {
+        "mean": 122.1,
+        "median": 117.0,
+        "p95": 295.0,
+        "max": 295.0
+      },
+      "feed_min": {
+        "mean": 73.2,
+        "median": 70.2,
+        "p95": 177.0,
+        "max": 177.0
+      }
+    }
+  },
+  "classical_queue_wait": {
+    "n": 12,
+    "wall_s": {
+      "mean": 0.5,
+      "median": 0.0,
+      "p95": 2.0,
+      "max": 2.0
+    },
+    "feed_min": {
+      "mean": 0.3,
+      "median": 0.0,
+      "p95": 1.2,
+      "max": 1.2
+    }
+  },
+  "completion": {
+    "qpu": {
+      "n": 27,
+      "wall_s": {
+        "mean": 188.0,
+        "median": 167.0,
+        "p95": 390.0,
+        "max": 685.0
+      },
+      "feed_min": {
+        "mean": 112.8,
+        "median": 100.2,
+        "p95": 234.0,
+        "max": 411.0
+      }
+    },
+    "hybrid": {
+      "n": 14,
+      "wall_s": {
+        "mean": 190.0,
+        "median": 197.5,
+        "p95": 377.0,
+        "max": 377.0
+      },
+      "feed_min": {
+        "mean": 114.0,
+        "median": 118.5,
+        "p95": 226.2,
+        "max": 226.2
+      }
+    },
+    "classical": {
+      "n": 12,
+      "wall_s": {
+        "mean": 89.2,
+        "median": 74.5,
+        "p95": 241.0,
+        "max": 241.0
+      },
+      "feed_min": {
+        "mean": 53.5,
+        "median": 44.7,
+        "p95": 144.6,
+        "max": 144.6
+      }
+    }
+  },
+  "completion_all": {
+    "n": 53,
+    "wall_s": {
+      "mean": 166.2,
+      "median": 155.0,
+      "p95": 377.0,
+      "max": 685.0
+    },
+    "feed_min": {
+      "mean": 99.7,
+      "median": 93.0,
+      "p95": 226.2,
+      "max": 411.0
+    }
+  },
+  "makespan": {
+    "wall_s": 1856.0,
+    "feed_min": 1113.6
+  },
+  "jobs_total": 53,
+  "jobs_completed": 53,
+  "submit_rejections": 0,
+  "gate": {
+    "jobs_kept_held": 20,
+    "releases": 46,
+    "reholds": 5,
+    "excludes_updated": 0
+  },
+  "rejected_at_submit_all_qpus_out": [],
+  "recal_overlap": {
+    "count": 2,
+    "jobs": [
+      {
+        "job_id": "9235",
+        "name": "qpu-016",
+        "type": "qpu",
+        "node": "c1",
+        "qpu_out_at": [
+          "2026-12-17T04:05:18Z"
+        ],
+        "overlap_parts_wall_s": [
+          70.0
+        ],
+        "started_inside_window": false,
+        "overlap_wall_s": 70.0,
+        "overlap_feed_min": 42.0
+      },
+      {
+        "job_id": "9236",
+        "name": "hybrid-017",
+        "type": "hybrid",
+        "node": "c2",
+        "qpu_out_at": [
+          "2026-12-17T04:06:18Z"
+        ],
+        "overlap_parts_wall_s": [
+          71.0
+        ],
+        "started_inside_window": false,
+        "overlap_wall_s": 71.0,
+        "overlap_feed_min": 42.6
+      }
+    ],
+    "total_overlap_wall_s": 141.0,
+    "total_overlap_feed_min": 84.6
+  },
+  "rechecks_badconstraints": [],
+  "transitions": {
+    "QPU_OUT": 9,
+    "QPU_IN": 9
+  },
+  "polls": 186,
+  "polls_with_qpu_out": 71,
+  "qpu_job_pending_while_qpu_out": {
+    "count": 162,
+    "first": [
+      {
+        "wall": "2026-12-17T03:56:31Z",
+        "feed_time": "2026-11-01T01:21:11Z",
+        "qpus_out_on": [
+          "c1"
+        ],
+        "job": "9225",
+        "name": "qpu-006",
+        "reason": "JobHeldUser"
+      },
+      {
+        "wall": "2026-12-17T03:56:31Z",
+        "feed_time": "2026-11-01T01:21:11Z",
+        "qpus_out_on": [
+          "c1"
+        ],
+        "job": "9219",
+        "name": "qpu-000",
+        "reason": "JobHeldUser"
+      },
+      {
+        "wall": "2026-12-17T03:56:41Z",
+        "feed_time": "2026-11-01T01:27:15Z",
+        "qpus_out_on": [
+          "c1"
+        ],
+        "job": "9225",
+        "name": "qpu-006",
+        "reason": "JobHeldUser"
+      }
+    ]
+  },
+  "classical_running_on_qpu_out_node": {
+    "count": 30,
+    "first": [
+      {
+        "wall": "2026-12-17T03:56:31Z",
+        "feed_time": "2026-11-01T01:21:11Z",
+        "node": "c1",
+        "job": "9226",
+        "name": "classical-007"
+      },
+      {
+        "wall": "2026-12-17T03:56:31Z",
+        "feed_time": "2026-11-01T01:21:11Z",
+        "node": "c1",
+        "job": "9224",
+        "name": "classical-005"
+      },
+      {
+        "wall": "2026-12-17T03:56:41Z",
+        "feed_time": "2026-11-01T01:27:15Z",
+        "node": "c1",
+        "job": "9226",
+        "name": "classical-007"
+      }
+    ]
+  },
+  "checks": {
+    "0_all_jobs_completed": true,
+    "0b_no_job_timeout": true,
+    "1_qpu_taken_out_and_restored": true,
+    "2_qpu_job_pending_while_qpu_out": true,
+    "3_classical_running_on_qpu_out_node": true
+  },
+  "forecast_err_min": 0,
+  "forecast": {
+    "recals_in_run": [
+      {
+        "qpu": "qpu0",
+        "node": "c1",
+        "kind": "full",
+        "true_start": "2026-11-01T01:17:03Z",
+        "published_start": "2026-11-01T01:17:03Z",
+        "offset_min": 0.0,
+        "direction": "exact",
+        "overlap_jobs": 0,
+        "overlap_wall_s": 0.0,
+        "overlap_feed_min": 0.0
+      },
+      {
+        "qpu": "qpu1",
+        "node": "c2",
+        "kind": "full",
+        "true_start": "2026-11-01T02:27:07Z",
+        "published_start": "2026-11-01T02:27:07Z",
+        "offset_min": 0.0,
+        "direction": "exact",
+        "overlap_jobs": 0,
+        "overlap_wall_s": 0.0,
+        "overlap_feed_min": 0.0
+      },
+      {
+        "qpu": "qpu0",
+        "node": "c1",
+        "kind": "drift",
+        "true_start": "2026-11-01T06:35:24Z",
+        "published_start": null,
+        "offset_min": null,
+        "direction": "drift",
+        "overlap_jobs": 1,
+        "overlap_wall_s": 70.0,
+        "overlap_feed_min": 42.0
+      },
+      {
+        "qpu": "qpu1",
+        "node": "c2",
+        "kind": "drift",
+        "true_start": "2026-11-01T07:11:31Z",
+        "published_start": null,
+        "offset_min": null,
+        "direction": "drift",
+        "overlap_jobs": 1,
+        "overlap_wall_s": 71.0,
+        "overlap_feed_min": 42.6
+      },
+      {
+        "qpu": "qpu0",
+        "node": "c1",
+        "kind": "quick",
+        "true_start": "2026-11-01T09:11:56Z",
+        "published_start": "2026-11-01T09:11:56Z",
+        "offset_min": 0.0,
+        "direction": "exact",
+        "overlap_jobs": 0,
+        "overlap_wall_s": 0.0,
+        "overlap_feed_min": 0.0
+      },
+      {
+        "qpu": "qpu1",
+        "node": "c2",
+        "kind": "quick",
+        "true_start": "2026-11-01T10:16:43Z",
+        "published_start": "2026-11-01T10:16:43Z",
+        "offset_min": 0.0,
+        "direction": "exact",
+        "overlap_jobs": 0,
+        "overlap_wall_s": 0.0,
+        "overlap_feed_min": 0.0
+      },
+      {
+        "qpu": "qpu0",
+        "node": "c1",
+        "kind": "quick",
+        "true_start": "2026-11-01T15:34:04Z",
+        "published_start": "2026-11-01T15:34:04Z",
+        "offset_min": 0.0,
+        "direction": "exact",
+        "overlap_jobs": 0,
+        "overlap_wall_s": 0.0,
+        "overlap_feed_min": 0.0
+      },
+      {
+        "qpu": "qpu1",
+        "node": "c2",
+        "kind": "drift",
+        "true_start": "2026-11-01T15:57:47Z",
+        "published_start": null,
+        "offset_min": null,
+        "direction": "drift",
+        "overlap_jobs": 0,
+        "overlap_wall_s": 0.0,
+        "overlap_feed_min": 0.0
+      },
+      {
+        "qpu": "qpu1",
+        "node": "c2",
+        "kind": "quick",
+        "true_start": "2026-11-01T16:56:27Z",
+        "published_start": "2026-11-01T16:56:27Z",
+        "offset_min": 0.0,
+        "direction": "exact",
+        "overlap_jobs": 0,
+        "overlap_wall_s": 0.0,
+        "overlap_feed_min": 0.0
+      }
+    ],
+    "overlap_by_direction": {
+      "earlier_than_published": {
+        "jobs": 0,
+        "wall_s": 0.0,
+        "feed_min": 0.0
+      },
+      "later_than_published": {
+        "jobs": 0,
+        "wall_s": 0.0,
+        "feed_min": 0.0
+      },
+      "exact": {
+        "jobs": 0,
+        "wall_s": 0.0,
+        "feed_min": 0.0
+      },
+      "ondemand": {
+        "jobs": 0,
+        "wall_s": 0.0,
+        "feed_min": 0.0
+      },
+      "unmatched": {
+        "jobs": 0,
+        "wall_s": 0.0,
+        "feed_min": 0.0
+      },
+      "drift": {
+        "jobs": 2,
+        "wall_s": 141.0,
+        "feed_min": 84.6
+      }
+    },
+    "recals_by_direction": {
+      "earlier_than_published": 0,
+      "later_than_published": 0,
+      "exact": 6,
+      "ondemand": 0,
+      "drift": 3
+    }
+  },
+  "recal_margin_published": {
+    "n": 39,
+    "median": 168.02,
+    "p5": 50.8,
+    "min": 45.08,
+    "max": 372.0,
+    "n_negative": 0,
+    "unit": "feed_min"
+  },
+  "drift_quality": {
+    "n_jobs": 41,
+    "q": 1.25,
+    "start_ratio": {
+      "median": 1.0842,
+      "p95": 1.4108,
+      "max": 1.4424
+    },
+    "run_mean_ratio": {
+      "mean": 1.1623,
+      "median": 1.0988,
+      "p95": 1.3996
+    },
+    "started_above_q": 10,
+    "frac_started_above_q": 0.2439,
+    "source": "feed error_ratio() ground truth at feed times mapped by wall_to_feed()",
+    "simulated": true
+  }
+}
