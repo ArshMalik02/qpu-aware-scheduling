@@ -527,5 +527,145 @@ class NullNextRecalConsumerTests(unittest.TestCase):
         self.assertEqual(f._opt_float("30"), 30.0)
 
 
+class DriftTests(unittest.TestCase):
+    """--drift-rate-per-h R: calibration drift and drift-triggered recals (ASSUMPTIONS; default off)."""
+
+    # sha256 of the feed's output before drift existed (seeds 42, 101-105 x (forecast error,
+    # on-demand, lead) in {(0,0,-), (60,0,-), (0,1,-), (60,1,-), (0,0,30), (0,1,120)}, 2 days:
+    # qpu_state every 7 min, forecast_log with and without mark_announced).
+    GOLDEN = ("272f4776f69bc64a2b597baf7291dac2b0843e84fd5aacebd8d832fea0fa87dc",
+              "d70a8465dc7ff74d4f98464167df333680727e26f9992ab994113981101257e4")
+    DAYS = 100
+
+    @staticmethod
+    def cfg(seed=101, **kw):
+        return f.FeedConfig(seed=seed, **{"drift_rate_per_h": 0.07, **kw})
+
+    def test_off_is_byte_identical_to_before(self):
+        import hashlib
+        self.assertIsNone(f.FeedConfig().drift_rate_per_h)
+        h1, h2 = hashlib.sha256(), hashlib.sha256()
+        for seed in (42, 101, 102, 103, 104, 105):
+            for n, od, lead in ((0, 0, None), (60, 0, None), (0, 1, None), (60, 1, None), (0, 0, 30), (0, 1, 120)):
+                cfg = f.FeedConfig(seed=seed, forecast_err_min=n, ondemand_per_day=od, announce_lead_min=lead)
+                t = cfg.epoch
+                while t < cfg.epoch + timedelta(days=2):
+                    for q in f.qpu_ids(cfg):
+                        h1.update(json.dumps(f.qpu_state(cfg, q, t), sort_keys=True).encode())
+                    t += timedelta(minutes=7)
+                for mark in (False, True):
+                    h2.update(json.dumps(f.forecast_log(cfg, cfg.epoch, cfg.epoch + timedelta(days=2),
+                                                        mark_announced=mark), sort_keys=True).encode())
+        self.assertEqual((h1.hexdigest(), h2.hexdigest()), self.GOLDEN)
+        cfg = f.FeedConfig(seed=101)
+        self.assertIsNone(f.error_ratio(cfg, "qpu0", cfg.epoch))
+        self.assertEqual(f.drift_windows(cfg, "qpu0", cfg.epoch, cfg.epoch + timedelta(days=3)), [])
+
+    def test_needs_no_ondemand_forecast_error_or_lead(self):
+        for kw in ({"ondemand_per_day": 1}, {"forecast_err_min": 60}, {"announce_lead_min": 30},
+                   {"drift_rate_per_h": 0}, {"drift_sigma": -0.1}, {"drift_threshold": 0}):
+            with self.assertRaises(ValueError, msg=kw):
+                self.cfg(**kw)
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            f.main(["--drift-rate-per-h", "0.07", "--ondemand-per-day", "1", "--dump-forecast",
+                    "2026-11-01T00:00:00Z", "2026-11-02T00:00:00Z"])
+
+    def test_publish_flag_controls_the_drift_key(self):
+        on, off = self.cfg(), self.cfg(drift_publish=False)
+        t = on.epoch + timedelta(hours=7, minutes=13)
+        st = f.qpu_state(on, "qpu0", t)
+        self.assertEqual(st["drift"]["trigger_ratio"], 1.5)
+        self.assertAlmostEqual(st["drift"]["error_ratio"], f.error_ratio(on, "qpu0", t), delta=0.15)
+        self.assertNotIn("drift", f.qpu_state(off, "qpu0", t))
+        # Hiding the reading changes nothing else.
+        self.assertEqual({k: v for k, v in st.items() if k != "drift"}, f.qpu_state(off, "qpu0", t))
+
+    def test_drift_recals_never_overlap_and_fit_their_segment(self):
+        for seed in (101, 102, 103, 104, 105):
+            cfg = self.cfg(seed)
+            for q in f.qpu_ids(cfg):
+                t0, t1 = cfg.epoch, cfg.epoch + timedelta(days=self.DAYS)
+                dw = f.drift_windows(cfg, q, t0, t1)
+                self.assertGreater(len(dw), 0)
+                other = [w for d in range(-1, self.DAYS + 1) for w in f._day_windows(cfg, q, d)]
+                allw = sorted(dw + other, key=lambda w: w.start)
+                for a, b in zip(allw, allw[1:]):
+                    if "drift" in (a.kind, b.kind):
+                        self.assertLessEqual(a.end, b.start, (seed, q, a, b))
+                for w in dw:
+                    self.assertEqual(w.kind, "drift")
+                    self.assertEqual(w.end - w.start, timedelta(minutes=cfg.quick_recal_min))
+                    self.assertEqual(w.start.microsecond, 0)
+                    # It starts when the noise-free ratio reaches 1 + T (start is rounded up to a second).
+                    self.assertAlmostEqual(f.error_ratio(cfg, q, w.start), 1 + cfg.drift_threshold, delta=1e-3)
+
+    def test_ratio_resets_at_every_recal_end(self):
+        cfg = self.cfg(102)
+        t0 = cfg.epoch
+        ends = [w.end for w in f.drift_windows(cfg, "qpu1", t0, t0 + timedelta(days=10))]
+        ends += [w.end for d in range(10) for w in f._day_windows(cfg, "qpu1", d) if w.kind != "maintenance"]
+        for e in ends:
+            self.assertEqual(f.error_ratio(cfg, "qpu1", e), 1.0)
+            self.assertGreater(f.error_ratio(cfg, "qpu1", e - timedelta(minutes=1)), 1.0)
+            self.assertGreater(f.error_ratio(cfg, "qpu1", e + timedelta(hours=1)), 1.0)
+
+    def test_deterministic_and_independent_of_query_order(self):
+        import random
+        cfg = self.cfg(103)
+        times = [cfg.epoch + timedelta(minutes=37 * i) for i in range(400)]
+        fwd = [(f.error_ratio(cfg, "qpu0", t), f.qpu_state(cfg, "qpu0", t)) for t in times]
+        f._drift_windows.cache_clear(); f._day_windows.cache_clear()
+        order = list(range(len(times)))
+        random.Random(5).shuffle(order)
+        back = {i: (f.error_ratio(cfg, "qpu0", times[i]), f.qpu_state(cfg, "qpu0", times[i])) for i in order}
+        self.assertEqual(fwd, [back[i] for i in range(len(times))])
+
+    def test_segments_across_day_boundaries(self):
+        """Querying day by day finds the same drift recals as one long query, including ones
+        whose segment began on the previous simulated day."""
+        cfg = self.cfg(104)
+        t0 = cfg.epoch
+        whole = f.drift_windows(cfg, "qpu0", t0, t0 + timedelta(days=30))
+        daily = [w for d in range(30) for w in f.drift_windows(cfg, "qpu0", t0 + d * f.DAY, t0 + (d + 1) * f.DAY)]
+        self.assertEqual(whole, daily)
+        # At least one drift recal whose segment started before midnight: the ratio just after
+        # midnight, looked up alone, uses the previous day's recal end.
+        crossing = [w for w in whole if f._day_index(cfg, w.start) > 0 and
+                    f._last_recal_end(f._windows_around(cfg, "qpu0", w.start), w.start).date() < w.start.date()]
+        self.assertTrue(crossing)
+
+    def test_status_next_recal_and_forecast_log(self):
+        hid, ann = self.cfg(105), self.cfg(105, drift_announce=True)
+        t0 = hid.epoch
+        dw = f.drift_windows(hid, "qpu0", t0, t0 + timedelta(days=5))
+        self.assertTrue(dw)
+        w = dw[0]
+        mid = w.start + timedelta(minutes=10)
+        st = f.qpu_state(hid, "qpu0", mid)
+        self.assertEqual(st["status"], "paused")
+        self.assertIn("drift recalibration", st["status_reason"])
+        before = w.start - timedelta(minutes=5)
+        self.assertNotEqual((f.qpu_state(hid, "qpu0", before)["next_recal"] or {}).get("kind"), "drift")
+        self.assertEqual(f.qpu_state(ann, "qpu0", before)["next_recal"]["kind"], "drift")
+        self.assertEqual(f.qpu_state(ann, "qpu0", before)["next_recal"]["start"], f._iso(w.start))
+        # Same recals either way; only the published fields differ.
+        self.assertEqual(f.drift_windows(ann, "qpu0", t0, t0 + timedelta(days=5)), dw)
+        for cfg, announced in ((hid, False), (ann, True)):
+            log = f.forecast_log(cfg, t0, t0 + timedelta(days=5))
+            dr = [r for r in log if r["kind"] == "drift" and r["qpu"] == "qpu0"]
+            self.assertEqual([r["true_start"] for r in dr], [f._iso(x.start) for x in dw])
+            self.assertTrue(all(r["announced"] is announced for r in dr))
+            self.assertTrue(all(r["announced"] is True for r in log if r["kind"] != "drift"))
+            self.assertEqual(dr[0]["published_start"], f._iso(w.start) if announced else None)
+
+    def test_cli_dump_includes_drift_recals(self):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            f.main(["--seed", "101", "--drift-rate-per-h", "0.07", "--drift-publish", "0",
+                    "--dump-forecast", "2026-11-01T00:00:00Z", "2026-11-04T00:00:00Z"])
+        kinds = [json.loads(l)["kind"] for l in buf.getvalue().splitlines()]
+        self.assertIn("drift", kinds)
+
+
 if __name__ == "__main__":
     unittest.main()

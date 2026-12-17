@@ -122,5 +122,50 @@ class WatchTests(unittest.TestCase):
         self.assertFalse(any(r["kind"] == "ondemand" for r in (w for w, _ in made)))
 
 
+class DriftCreateTests(unittest.TestCase):
+    """create's FeedConfig with the feed's drift model (simulated)."""
+
+    def setUp(self):
+        import sys
+        from pathlib import Path
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "feed"))
+        import calibration_feed as f
+        self.f = f
+
+    def _parse(self, extra):
+        from unittest import mock
+        seen = {}
+        with mock.patch.object(mr, "create", side_effect=lambda a: seen.setdefault("a", a) and 0):
+            mr.main(["create", "--seed", "101", "--log", "/dev/null"] + extra)
+        return seen["a"]
+
+    def plan_for(self, a):
+        from datetime import timedelta
+        cfg = mr.feed_config(self.f, a)
+        log = self.f.forecast_log(cfg, cfg.epoch, cfg.epoch + timedelta(days=3), mark_announced=True)
+        return mr.plan(log, cfg.epoch, W0, 36), log
+
+    def test_off_is_the_old_config(self):
+        a = self._parse([])
+        self.assertEqual(mr.feed_config(self.f, a), self.f.FeedConfig(seed=101, speed=36.0))
+        self.assertEqual(mr.drift_fields(a), {})
+        self.assertIsNone(self._parse(["--drift-rate-per-h", "none"]).drift_rate_per_h)
+
+    def test_unannounced_drift_reserves_the_same_windows(self):
+        off, _ = self.plan_for(self._parse([]))
+        on, log = self.plan_for(self._parse(["--drift-rate-per-h", "0.07"]))
+        self.assertTrue(any(r["kind"] == "drift" for r in log))
+        self.assertEqual(on, off)
+
+    def test_announced_drift_is_reserved(self):
+        off, _ = self.plan_for(self._parse([]))
+        a = self._parse(["--drift-rate-per-h", "0.07", "--drift-announce", "1"])
+        on, log = self.plan_for(a)
+        n_drift = sum(r["kind"] == "drift" for r in log)
+        self.assertGreater(n_drift, 0)
+        self.assertEqual(len(on), len(off) + n_drift)
+        self.assertEqual(mr.drift_fields(a)["drift_announce"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

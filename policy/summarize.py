@@ -27,9 +27,10 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import statistics
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 
@@ -131,7 +132,8 @@ def pending_for_qpu_out(jid: str, reason: str, out_nodes: set, pinned_node: dict
 
 
 def forecast_split(overlap: dict, transitions: list[dict], forecast: list[dict],
-                   mapping: dict[str, str], speed: float, feed_end: datetime | None) -> dict:
+                   mapping: dict[str, str], speed: float, feed_end: datetime | None,
+                   drift: bool = False) -> dict:
     """Split recal overlap by the direction of each recal's forecast error (simulated).
 
     forecast.log has one line per recal: true_start, published_start, offset_s
@@ -144,6 +146,10 @@ def forecast_split(overlap: dict, transitions: list[dict], forecast: list[dict],
     Unannounced on-demand recals (forecast.log "announced": false, no published start)
     get their own direction, "ondemand": the gate never saw them coming. Logs without the
     field are all announced recals.
+
+    drift=True (feed drift model on): unannounced drift recals (kind "drift", announced
+    false) get the direction "drift", appended at the end of the keys; announced drift
+    recals (feed --drift-announce 1) are exact. With drift=False the output is as before.
     """
     node_qpu = {n: q for q, n in mapping.items()}
     out_feed = {(t["node"], t["wall"]): ts(t.get("feed_time")) for t in transitions if t.get("action") == "QPU_OUT"}
@@ -159,10 +165,11 @@ def forecast_split(overlap: dict, transitions: list[dict], forecast: list[dict],
         if r is None:
             return "unmatched"
         if r.get("announced") is False:
-            return "ondemand"
+            return "drift" if drift and r.get("kind") == "drift" else "ondemand"
         return "exact" if r["offset_s"] == 0 else ("earlier_than_published" if r["offset_s"] > 0 else "later_than_published")
 
-    keys = ("earlier_than_published", "later_than_published", "exact", "ondemand", "unmatched")
+    keys = ("earlier_than_published", "later_than_published", "exact", "ondemand", "unmatched") + (
+        ("drift",) if drift else ())
     by_dir = {k: {"jobs": set(), "wall_s": 0.0} for k in keys}
     per_recal: dict[tuple, dict] = {}
     for h in overlap["jobs"]:
@@ -186,7 +193,60 @@ def forecast_split(overlap: dict, transitions: list[dict], forecast: list[dict],
     return {"recals_in_run": recals,
             "overlap_by_direction": {k: {"jobs": len(v["jobs"]), "wall_s": round(v["wall_s"], 1),
                                          "feed_min": feed_min(v["wall_s"], speed)} for k, v in by_dir.items()},
-            "recals_by_direction": {k: sum(r["direction"] == k for r in recals) for k in keys[:4]}}
+            "recals_by_direction": {k: sum(r["direction"] == k for r in recals) for k in keys if k != "unmatched"}}
+
+
+def feed_config_for(cfg: dict):
+    """The feed's FeedConfig rebuilt from run_config.json (as the forecast.log heredoc
+    builds it), or None with drift off. Imports calibration_feed from ../feed."""
+    if cfg.get("drift_rate_per_h") is None:
+        return None
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "feed"))
+    import calibration_feed as f
+    lead = cfg.get("announce_lead_min")
+    return f.FeedConfig(seed=int(cfg["feed_seed"]), speed=float(cfg["feed_speed"]),
+                        forecast_err_min=float(cfg.get("forecast_err_min", 0)),
+                        ondemand_per_day=int(cfg.get("ondemand_per_day", 0)),
+                        announce_lead_min=None if lead is None else float(lead),
+                        drift_rate_per_h=float(cfg["drift_rate_per_h"]),
+                        drift_sigma=float(cfg.get("drift_sigma", 0.5)),
+                        drift_threshold=float(cfg.get("drift_threshold", 0.5)),
+                        drift_publish=bool(int(cfg.get("drift_publish", 1))),
+                        drift_announce=bool(int(cfg.get("drift_announce", 0))))
+
+
+def _p95(v: list[float]) -> float:
+    v = sorted(v)
+    return v[min(len(v) - 1, int(0.95 * len(v)))]
+
+
+def drift_quality(jobs_feed: list[tuple[str, datetime, datetime]], ratio, threshold: float) -> dict:
+    """Ground-truth drift error ratio seen by QPU/hybrid jobs (pure; simulated).
+
+    jobs_feed: (qpu, start, end) in feed time; ratio(qpu, t) is the feed's noise-free
+    error_ratio (never the noisy published reading). Per job: the ratio at start, and the
+    mean of the ratio sampled at start and every whole feed minute after it while the job
+    runs. Q = 1 + T/2: the fraction of jobs that started above Q. p95 = sorted[int(0.95 n)].
+    """
+    q = round(1 + threshold / 2, 4)
+    at_start, run_mean = [], []
+    for qpu, st, en in jobs_feed:
+        at_start.append(ratio(qpu, st))
+        n = max(1, int(math.ceil((en - st).total_seconds() / 60)))
+        samples = [ratio(qpu, st + timedelta(minutes=k)) for k in range(n)]
+        run_mean.append(sum(samples) / len(samples))
+    if not at_start:
+        return {"n_jobs": 0, "q": q, "simulated": True}
+    above = sum(x > q for x in at_start)
+    r4 = lambda x: round(x, 4)
+    return {"n_jobs": len(at_start), "q": q,
+            "start_ratio": {"median": r4(statistics.median(at_start)), "p95": r4(_p95(at_start)),
+                            "max": r4(max(at_start))},
+            "run_mean_ratio": {"mean": r4(sum(run_mean) / len(run_mean)),
+                               "median": r4(statistics.median(run_mean)), "p95": r4(_p95(run_mean))},
+            "started_above_q": above, "frac_started_above_q": r4(above / len(at_start)),
+            "source": "feed error_ratio() ground truth at feed times mapped by wall_to_feed()",
+            "simulated": True}
 
 
 def wall_to_feed(polls: list[dict], speed: float):
@@ -317,7 +377,7 @@ def main(argv: list[str] | None = None) -> int:
     policy = cfg.get("policy", "reactive")
     qpu_node = dict(kv.split("=") for kv in cfg.get("map", "qpu0=c1,qpu1=c2").split(","))
     pinned_node = ({jid: qpu_node.get(r["qpu_license"]) for jid, r in submitted.items() if r.get("qpu_license")}
-                   if policy == "predictive-pinned" else {})
+                   if policy in ("predictive-pinned", "predictive-pinned-drift") else {})
     for p in polls:
         out_nodes = {n for n, c in p["qpus"].items() if c == 0}
         if not out_nodes:
@@ -370,9 +430,9 @@ def main(argv: list[str] | None = None) -> int:
         # means "windows were observed" there, and 2-3 (QPU actually taken out) don't apply.
         "1_qpu_taken_out_and_restored": summary["transitions"]["QPU_OUT"] > 0 and summary["transitions"]["QPU_IN"] > 0,
     }
-    # Checks 2-3 need the loop to take QPUs out (reactive, predictive, predictive-pinned).
+    # Checks 2-3 need the loop to take QPUs out (reactive, predictive, predictive-pinned[-drift]).
     # static, hres and reservations run it with --observe-only (it only logs the recal windows).
-    if policy in ("reactive", "predictive", "predictive-pinned"):
+    if policy in ("reactive", "predictive", "predictive-pinned", "predictive-pinned-drift"):
         checks["2_qpu_job_pending_while_qpu_out"] = len(pending_examples) > 0
         checks["3_classical_running_on_qpu_out_node"] = len(running_examples) > 0
     summary["checks"] = checks
@@ -383,13 +443,24 @@ def main(argv: list[str] | None = None) -> int:
         feed_times = [ts(q.get("feed_time")) for q in load_jsonl(d / "queue.log") if q.get("feed_time")]
         forecast = load_jsonl(d / "forecast.log")
         summary["forecast"] = forecast_split(summary["recal_overlap"], trans, forecast,
-                                             mapping, speed, max(feed_times) if feed_times else None)
+                                             mapping, speed, max(feed_times) if feed_times else None,
+                                             drift=cfg.get("drift_rate_per_h") is not None)
         to_feed = wall_to_feed(polls, speed)
         if to_feed:
             node_qpu = {n: q for q, n in mapping.items()}
             jf = [(j["node"], to_feed(ts(j["start"])), to_feed(ts(j["end"]))) for j in jobs
                   if j["type"] != "classical" and ts(j["start"]) and ts(j["end"])]
             summary["recal_margin_published"] = margin_stats(published_margins(jf, forecast, node_qpu))
+    fcfg = feed_config_for(cfg)
+    to_feed = wall_to_feed(polls, speed)
+    if fcfg is not None and to_feed:   # drift model on: ground-truth quality of QPU/hybrid jobs
+        import calibration_feed as f
+        mapping = dict(kv.split("=") for kv in cfg.get("map", "qpu0=c1,qpu1=c2").split(","))
+        node_qpu = {n: q for q, n in mapping.items()}
+        aware = lambda t: t.replace(tzinfo=timezone.utc) if t.tzinfo is None else t
+        jq = [(node_qpu[j["node"]], aware(to_feed(ts(j["start"]))), aware(to_feed(ts(j["end"])))) for j in jobs
+              if j["type"] != "classical" and ts(j["start"]) and ts(j["end"]) and j["node"] in node_qpu]
+        summary["drift_quality"] = drift_quality(jq, lambda q, t: f.error_ratio(fcfg, q, t), fcfg.drift_threshold)
     if (d / "reservations.log").exists():
         summary["reservations"] = reservation_counts(load_jsonl(d / "reservations.log"))
     (d / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")

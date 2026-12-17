@@ -182,5 +182,91 @@ class NullNextRecalTests(unittest.TestCase):
         self.assertEqual(p.fitting_nodes(states, MAP, {"qpu0": T0, "qpu1": T0}, 120, 36, 10), ["c1"])
 
 
+class DriftGateTests(unittest.TestCase):
+    """--drift-gate: error_ratio + R0 * (limit + poll, feed h) < trigger_ratio (simulated feed field)."""
+
+    def test_drift_fits_table(self):
+        # limit 420 s wall at 36x = 4.2 feed h, poll 10 s = 0.1 feed h -> 4.3 h projection
+        L, P = 420 * 36, 10 * 36
+        cases = [  # (error_ratio, trigger, r0, expected)
+            (1.0, 1.5, 0.07, True),     # 1 + 0.301 = 1.301 < 1.5
+            (1.19, 1.5, 0.07, True),    # 1.491 < 1.5
+            (1.199, 1.5, 0.07, False),  # 1.500 is not < 1.5 (strict)
+            (1.2, 1.5, 0.07, False),
+            (1.6, 1.5, 0.0, False),     # already above trigger, R0 = 0
+            (1.49, 1.5, 0.0, True),
+        ]
+        for er, tr, r0, want in cases:
+            with self.subTest(er=er, r0=r0):
+                self.assertEqual(p.drift_fits({"error_ratio": er, "trigger_ratio": tr}, L, P, r0), want)
+
+    def test_gate_off_or_no_drift_key_is_old_rule(self):
+        hot = {"error_ratio": 9.0, "trigger_ratio": 1.5}
+        self.assertTrue(p.drift_fits(hot, 60, 10, None))      # gate off
+        self.assertTrue(p.drift_fits(None, 60, 10, 0.07))     # feed hides drift
+        self.assertTrue(p.drift_fits({}, 60, 10, 0.07))
+        far = T0 + timedelta(hours=6)
+        for st, nr, h in [("online", far, True), ("online", T0 + timedelta(minutes=5), True),
+                          ("paused", far, True), ("online", far, False), ("online", None, None)]:
+            old = p.fits(st, T0, 120 * 36, 10 * 36, nr, h)
+            self.assertEqual(p.fits(st, T0, 120 * 36, 10 * 36, nr, h, hot, None), old)
+            self.assertEqual(p.fits(st, T0, 120 * 36, 10 * 36, nr, h, None, 0.07), old)
+
+    def test_both_rules_must_hold(self):
+        ok = {"error_ratio": 1.0, "trigger_ratio": 1.5}
+        bad = {"error_ratio": 1.45, "trigger_ratio": 1.5}
+        far, near = T0 + timedelta(hours=6), T0 + timedelta(minutes=30)
+        self.assertTrue(p.fits("online", T0, 120 * 36, 10 * 36, far, True, ok, 0.07))
+        self.assertFalse(p.fits("online", T0, 120 * 36, 10 * 36, far, True, bad, 0.07))   # drift fails
+        self.assertFalse(p.fits("online", T0, 120 * 36, 10 * 36, near, True, ok, 0.07))   # recal rule fails
+        self.assertFalse(p.fits("paused", T0, 120 * 36, 10 * 36, far, True, ok, 0.07))
+
+    def test_fitting_nodes_reads_drift_only_with_r0(self):
+        states = {"qpu0": dict(state("online", 600), drift={"error_ratio": 1.45, "trigger_ratio": 1.5}),
+                  "qpu1": dict(state("online", 600), drift={"error_ratio": 1.02, "trigger_ratio": 1.5})}
+        now = {"qpu0": T0, "qpu1": T0}
+        self.assertEqual(p.fitting_nodes(states, MAP, now, 120, 36, 10), ["c1", "c2"])
+        self.assertEqual(p.fitting_nodes(states, MAP, now, 120, 36, 10, 0.07), ["c2"])
+        hidden = {"qpu0": state("online", 600), "qpu1": state("online", 600)}
+        self.assertEqual(p.fitting_nodes(hidden, MAP, now, 120, 36, 10, 0.07), ["c1", "c2"])
+
+    def test_longest_job_fits_at_ratio_one(self):
+        # Longest workload hold 240 s -> limit 240*1.5+30 = 390 s, rounded up to 420 s (7 min) by
+        # run_baseline's --time. At ratio 1.0 the margin to T = 0.5 must stay positive.
+        L, P = 420 * 36, 10 * 36
+        margin = 1.5 - (1.0 + 0.07 * (L + P) / 3600)
+        self.assertAlmostEqual(margin, 0.199, places=3)
+        self.assertTrue(p.drift_fits({"error_ratio": 1.0, "trigger_ratio": 1.5}, L, P, 0.07))
+
+    def _loop(self, r0):
+        import io
+        lp = p.PredictiveLoop.__new__(p.PredictiveLoop)
+        lp.mapping, lp.speed, lp.drift_r0, lp.tlog = MAP, 36, r0, io.StringIO()
+        lp.last_state = {"qpu0": (dict(state("online", 600), drift={"error_ratio": 1.31, "trigger_ratio": 1.5}), 0),
+                         "qpu1": (state("online", 600), 0)}
+        return lp
+
+    def test_log_gate_error_ratio(self):
+        import contextlib, io, json
+        on, off = self._loop(0.07), self._loop(None)
+        with contextlib.redirect_stdout(io.StringIO()):
+            on.log_gate("hold", "7", 120, [], {"qpu0": T0, "qpu1": T0})
+            off.log_gate("hold", "7", 120, [], {"qpu0": T0, "qpu1": T0})
+        q_on = json.loads(on.tlog.getvalue())["qpus"]
+        q_off = json.loads(off.tlog.getvalue())["qpus"]
+        self.assertEqual((q_on["qpu0"]["error_ratio"], q_on["qpu1"]["error_ratio"]), (1.31, None))
+        self.assertNotIn("error_ratio", q_off["qpu0"])   # gate off: records exactly as before
+
+    def test_cli_flags(self):
+        import contextlib, io
+        for argv, msg in [(["--drift-gate"], "--drift-gate needs"),
+                          (["--drift-gate", "--drift-rate-nominal", "-1"], "--drift-gate needs"),
+                          (["--drift-rate-nominal", "0.07"], "needs --drift-gate")]:
+            err = io.StringIO()
+            with self.subTest(argv=argv), contextlib.redirect_stderr(err), self.assertRaises(SystemExit):
+                p.main(["--feed-speed", "36"] + argv)
+            self.assertIn(msg, err.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()
