@@ -1,0 +1,501 @@
+{
+  "assumed": true,
+  "duration_min": 30.0,
+  "jobs": [
+    {
+      "arrival_s": 63.07,
+      "cpus": 1,
+      "hold_s": 39.8,
+      "idx": 0,
+      "limit_s": 90,
+      "qpu": false,
+      "slurm_limit_s": 120,
+      "type": "classical"
+    },
+    {
+      "arrival_s": 75.2,
+      "cpus": 1,
+      "hold_s": 48.9,
+      "idx": 1,
+      "limit_s": 104,
+      "qpu": true,
+      "slurm_limit_s": 120,
+      "type": "qpu"
+    },
+    {
+      "arrival_s": 100.61,
+      "cpus": 1,
+      "hold_s": 28.0,
+      "idx": 2,
+      "limit_s": 72,
+      "qpu": false,
+      "slurm_limit_s": 120,
+      "type": "classical"
+    },
+    {
+      "arrival_s": 159.42,
+      "cpus": 1,
+      "hold_s": 72.9,
+      "idx": 3,
+      "limit_s": 140,
+      "qpu": true,
+      "slurm_limit_s": 180,
+      "type": "qpu"
+    },
+    {
+      "arrival_s": 211.77,
+      "cpus": 2,
+      "hold_s": 69.6,
+      "idx": 4,
+      "limit_s": 135,
+      "qpu": true,
+      "slurm_limit_s": 180,
+      "type": "hybrid"
+    },
+    {
+      "arrival_s": 257.61,
+      "cpus": 1,
+      "hold_s": 36.3,
+      "idx": 5,
+      "limit_s": 85,
+      "qpu": true,
+      "slurm_limit_s": 120,
+      "type": "qpu"
+    },
+    {
+      "arrival_s": 323.02,
+      "cpus": 1,
+      "hold_s": 73.2,
+      "idx": 6,
+      "limit_s": 140,
+      "qpu": true,
+      "slurm_limit_s": 180,
+      "type": "qpu"
+    },
+    {
+      "arrival_s": 369.32,
+      "cpus": 1,
+      "hold_s": 24.5,
+      "idx": 7,
+      "limit_s": 67,
+      "qpu": false,
+      "slurm_limit_s": 120,
+      "type": "classical"
+    },
+    {
+      "arrival_s": 373.23,
+      "cpus": 1,
+      "hold_s": 98.0,
+      "idx": 8,
+      "limit_s": 177,
+      "qpu": false,
+      "slurm_limit_s": 180,
+      "type": "classical"
+    },
+    {
+      "arrival_s": 396.79,
+      "cpus": 1,
+      "hold_s": 9.9,
+      "idx": 9,
+      "limit_s": 45,
+      "qpu": true,
+      "slurm_limit_s": 60,
+      "type": "qpu"
+    },
+    {
+      "arrival_s": 437.1,
+      "cpus": 1,
+      "hold_s": 136.1,
+      "idx": 10,
+      "limit_s": 235,
+      "qpu": true,
+      "slurm_limit_s": 240,
+      "type": "qpu"
+    },
+    {
+      "arrival_s": 472.62,
+      "cpus": 1,
+      "hold_s": 47.9,
+      "idx": 11,
+      "limit_s": 102,
+      "qpu": true,
+      "slurm_limit_s": 120,
+      "type": "qpu"
+    },
+    {
+      "arrival_s": 490.5,
+      "cpus": 1,
+      "hold_s": 144.2,
+      "idx": 12,
+      "limit_s": 247,
+      "qpu": false,
+      "slurm_limit_s": 300,
+      "type": "classical"
+    },
+    {
+      "arrival_s": 519.42,
+      "cpus": 1,
+      "hold_s": 71.8,
+      "idx": 13,
+      "limit_s": 138,
+      "qpu": false,
+      "slurm_limit_s": 180,
+      "type": "classical"
+    },
+    {
+      "arrival_s": 584.91,
+      "cpus": 1,
+      "hold_s": 1.7,
+      "idx": 14,
+      "limit_s": 33,
+      "qpu": false,
+      "slurm_limit_s": 60,
+      "type": "classical"
+    },
+    {
+      "arrival_s": 602.85,
+      "cpus": 1,
+      "hold_s": 21.8,
+      "idx": 15,
+      "limit_s": 63,
+      "qpu": false,
+      "slurm_limit_s": 120,
+      "type": "classical"
+    },
+    {
+      "arrival_s": 638.43,
+      "cpus": 1,
+      "hold_s": 95.4,
+      "idx": 16,
+      "limit_s": 174,
+      "qpu": true,
+      "slurm_limit_s": 180,
+      "type": "qpu"
+    },
+    {
+      "arrival_s": 668.23,
+      "cpus": 1,
+      "hold_s": 48.9,
+      "idx": 17,
+      "limit_s": 104,
+      "qpu": true,
+      "slurm_limit_s": 120,
+      "type": "qpu"
+    },
+    {
+      "arrival_s": 683.2,
+      "cpus": 1,
+      "hold_s": 29.8,
+      "idx": 18,
+      "limit_s": 75,
+      "qpu": true,
+      "slurm_limit_s": 120,
+      "type": "qpu"
+    },
+    {
+      "arrival_s": 689.15,
+      "cpus": 1,
+      "hold_s": 90.3,
+      "idx": 19,
+      "limit_s": 166,
+      "qpu": true,
+      "slurm_limit_s": 180,
+      "type": "qpu"
+    },
+    {
+      "arrival_s": 737.07,
+      "cpus": 1,
+      "hold_s": 67.7,
+      "idx": 20,
+      "limit_s": 132,
+      "qpu": true,
+      "slurm_limit_s": 180,
+      "type": "qpu"
+    },
+    {
+      "arrival_s": 737.76,
+      "cpus": 1,
+      "hold_s": 105.7,
+      "idx": 21,
+      "limit_s": 189,
+      "qpu": true,
+      "slurm_limit_s": 240,
+      "type": "qpu"
+    },
+    {
+      "arrival_s": 776.49,
+      "cpus": 1,
+      "hold_s": 21.3,
+      "idx": 22,
+      "limit_s": 62,
+      "qpu": true,
+      "slurm_limit_s": 120,
+      "type": "qpu"
+    },
+    {
+      "arrival_s": 796.21,
+      "cpus": 1,
+      "hold_s": 240.0,
+      "idx": 23,
+      "limit_s": 390,
+      "qpu": true,
+      "slurm_limit_s": 420,
+      "type": "qpu"
+    },
+    {
+      "arrival_s": 798.42,
+      "cpus": 2,
+      "hold_s": 123.4,
+      "idx": 24,
+      "limit_s": 216,
+      "qpu": true,
+      "slurm_limit_s": 240,
+      "type": "hybrid"
+    },
+    {
+      "arrival_s": 818.71,
+      "cpus": 1,
+      "hold_s": 16.9,
+      "idx": 25,
+      "limit_s": 56,
+      "qpu": false,
+      "slurm_limit_s": 60,
+      "type": "classical"
+    },
+    {
+      "arrival_s": 973.73,
+      "cpus": 1,
+      "hold_s": 66.6,
+      "idx": 26,
+      "limit_s": 130,
+      "qpu": false,
+      "slurm_limit_s": 180,
+      "type": "classical"
+    },
+    {
+      "arrival_s": 1061.84,
+      "cpus": 2,
+      "hold_s": 160.1,
+      "idx": 27,
+      "limit_s": 271,
+      "qpu": true,
+      "slurm_limit_s": 300,
+      "type": "hybrid"
+    },
+    {
+      "arrival_s": 1125.44,
+      "cpus": 2,
+      "hold_s": 57.3,
+      "idx": 28,
+      "limit_s": 116,
+      "qpu": true,
+      "slurm_limit_s": 120,
+      "type": "hybrid"
+    },
+    {
+      "arrival_s": 1174.37,
+      "cpus": 2,
+      "hold_s": 8.1,
+      "idx": 29,
+      "limit_s": 43,
+      "qpu": true,
+      "slurm_limit_s": 60,
+      "type": "hybrid"
+    },
+    {
+      "arrival_s": 1229.26,
+      "cpus": 1,
+      "hold_s": 30.1,
+      "idx": 30,
+      "limit_s": 76,
+      "qpu": true,
+      "slurm_limit_s": 120,
+      "type": "qpu"
+    },
+    {
+      "arrival_s": 1290.57,
+      "cpus": 1,
+      "hold_s": 1.0,
+      "idx": 31,
+      "limit_s": 32,
+      "qpu": true,
+      "slurm_limit_s": 60,
+      "type": "qpu"
+    },
+    {
+      "arrival_s": 1295.84,
+      "cpus": 2,
+      "hold_s": 40.3,
+      "idx": 32,
+      "limit_s": 91,
+      "qpu": true,
+      "slurm_limit_s": 120,
+      "type": "hybrid"
+    },
+    {
+      "arrival_s": 1307.69,
+      "cpus": 2,
+      "hold_s": 236.3,
+      "idx": 33,
+      "limit_s": 385,
+      "qpu": true,
+      "slurm_limit_s": 420,
+      "type": "hybrid"
+    },
+    {
+      "arrival_s": 1319.45,
+      "cpus": 2,
+      "hold_s": 190.3,
+      "idx": 34,
+      "limit_s": 316,
+      "qpu": true,
+      "slurm_limit_s": 360,
+      "type": "hybrid"
+    },
+    {
+      "arrival_s": 1357.34,
+      "cpus": 1,
+      "hold_s": 29.0,
+      "idx": 35,
+      "limit_s": 74,
+      "qpu": true,
+      "slurm_limit_s": 120,
+      "type": "qpu"
+    },
+    {
+      "arrival_s": 1383.38,
+      "cpus": 1,
+      "hold_s": 21.3,
+      "idx": 36,
+      "limit_s": 62,
+      "qpu": true,
+      "slurm_limit_s": 120,
+      "type": "qpu"
+    },
+    {
+      "arrival_s": 1397.98,
+      "cpus": 1,
+      "hold_s": 23.4,
+      "idx": 37,
+      "limit_s": 66,
+      "qpu": false,
+      "slurm_limit_s": 120,
+      "type": "classical"
+    },
+    {
+      "arrival_s": 1441.04,
+      "cpus": 1,
+      "hold_s": 153.9,
+      "idx": 38,
+      "limit_s": 261,
+      "qpu": false,
+      "slurm_limit_s": 300,
+      "type": "classical"
+    },
+    {
+      "arrival_s": 1459.91,
+      "cpus": 1,
+      "hold_s": 23.1,
+      "idx": 39,
+      "limit_s": 65,
+      "qpu": false,
+      "slurm_limit_s": 120,
+      "type": "classical"
+    },
+    {
+      "arrival_s": 1480.22,
+      "cpus": 2,
+      "hold_s": 141.9,
+      "idx": 40,
+      "limit_s": 243,
+      "qpu": true,
+      "slurm_limit_s": 300,
+      "type": "hybrid"
+    },
+    {
+      "arrival_s": 1590.56,
+      "cpus": 1,
+      "hold_s": 0.3,
+      "idx": 41,
+      "limit_s": 31,
+      "qpu": true,
+      "slurm_limit_s": 60,
+      "type": "qpu"
+    },
+    {
+      "arrival_s": 1614.43,
+      "cpus": 1,
+      "hold_s": 1.4,
+      "idx": 42,
+      "limit_s": 33,
+      "qpu": true,
+      "slurm_limit_s": 60,
+      "type": "qpu"
+    },
+    {
+      "arrival_s": 1673.84,
+      "cpus": 1,
+      "hold_s": 57.0,
+      "idx": 43,
+      "limit_s": 116,
+      "qpu": true,
+      "slurm_limit_s": 120,
+      "type": "qpu"
+    },
+    {
+      "arrival_s": 1691.82,
+      "cpus": 1,
+      "hold_s": 115.2,
+      "idx": 44,
+      "limit_s": 203,
+      "qpu": false,
+      "slurm_limit_s": 240,
+      "type": "classical"
+    },
+    {
+      "arrival_s": 1694.39,
+      "cpus": 1,
+      "hold_s": 132.5,
+      "idx": 45,
+      "limit_s": 229,
+      "qpu": true,
+      "slurm_limit_s": 240,
+      "type": "qpu"
+    },
+    {
+      "arrival_s": 1732.41,
+      "cpus": 2,
+      "hold_s": 137.2,
+      "idx": 46,
+      "limit_s": 236,
+      "qpu": true,
+      "slurm_limit_s": 240,
+      "type": "hybrid"
+    },
+    {
+      "arrival_s": 1799.59,
+      "cpus": 2,
+      "hold_s": 57.0,
+      "idx": 47,
+      "limit_s": 116,
+      "qpu": true,
+      "slurm_limit_s": 120,
+      "type": "hybrid"
+    }
+  ],
+  "limit_rule": "limit_s = ceil(hold_s * 1.5) + 30; Slurm rounds up to whole minutes",
+  "max_hold_s": 240.0,
+  "mean_hold_s": {
+    "classical": 60.0,
+    "hybrid": 90.0,
+    "qpu": 45.0
+  },
+  "mix": {
+    "classical": 0.4,
+    "hybrid": 0.2,
+    "qpu": 0.4
+  },
+  "rate_per_min": 1.5,
+  "seed": 6,
+  "simulated": true
+}
