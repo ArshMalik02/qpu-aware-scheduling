@@ -3,7 +3,7 @@ SEED ?= 1
 SEEDS ?= 1
 POLICIES ?= static reactive predictive
 
-.PHONY: baseline-reactive baseline sweep aggregate test
+.PHONY: baseline-reactive baseline sweep aggregate tables verify test
 
 ## Reactive up/down loop (HRES-like) + seeded workload; results in results/reactive/seed$(SEED)/
 baseline-reactive:
@@ -21,6 +21,15 @@ sweep:
 aggregate:
 	python3 policy/aggregate.py --results results
 	python3 policy/plot_sweep.py --results results
+
+## Regenerate all 8 result tables in results/ from the committed run directories (stdlib only)
+tables:
+	python3 policy/reproduce_tables.py tables
+
+## Regenerate the 8 tables into a temporary copy, compare byte for byte with results/, and
+## check policy/step3b_recompute.py finds 0 mismatches. Leaves the working tree untouched.
+verify:
+	python3 policy/reproduce_tables.py verify
 
 ## Unit tests (feed, workload generator, policy)
 test:

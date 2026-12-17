@@ -1,76 +1,118 @@
-# policy/: reactive QPU up/down loop (HRES-like) + baseline runner
+# policy/: QPU-aware scheduling policies, runners and result tables (simulated)
 
-Policy 2 of the three-policy baseline: emulate Slurm 26.11 HRES's reactive layer up/down on our
-pinned Slurm 26.05.2 cluster. **Everything here is simulated.** QPU state comes from the simulated
-feed ([`../feed/`](../feed/)), the QPUs are Slurm GRES counters, and jobs run on Aer (CPU).
+**Everything here is simulated.** QPU state comes from the simulated feed
+([`../feed/`](../feed/)). QPUs are Slurm GRES counters (and, on Slurm 26.11.0, HRES licenses),
+jobs run on Aer (CPU), and every feed, schedule, forecast-error and drift parameter is an
+assumption. Slurm 26.05.2 is the default cluster; 26.11.0 with the vendor HRES plugin is selected
+with `CLUSTER_ENV_FILE=.env.26.11`.
 
-## Run
+## The policy suite
+
+One run = feed sidecar + a policy + the seeded workload, via [`run_baseline.sh`](run_baseline.sh)
+(`POLICY=...`; its header documents every env var).
+
+| Policy | Slurm | Stage | What it does |
+|---|---|---|---|
+| `static` | 26.05.2, 26.11.0 | Week 4 | Slurm today: `reactive.py --observe-only` only logs recal windows, never touches nodes |
+| `reactive` | 26.05.2, 26.11.0 | Week 4 | [`reactive.py`](reactive.py): sets a node's `Gres=qpu:0` while the feed says its QPU isn't online (HRES-like) |
+| `predictive` | 26.05.2, 26.11.0 | Week 4 | [`predictive.py`](predictive.py): reactive, plus a gate that releases a held QPU job only onto a QPU where `now + time limit + one poll ≤ next_recal.start` |
+| `hres` | 26.11.0 | Week 5 | the vendor HRES plugin alone (`qrmi_hres.lua`, unmodified, reading the feed through a `qrmi` shim); jobs request a license `qpu<k>:1` |
+| `reservations` | 26.11.0 | Week 5 | HRES licenses without the plugin, plus one `LICENSE_ONLY` reservation per published recal ([`make_reservations.py`](make_reservations.py)) |
+| `predictive-pinned` | 26.11.0 | Step 1 | predictive with each job pinned to one QPU (round-robin license, like hres/reservations) |
+| `reservations-hres` | 26.11.0 | Step 2 | reservations + live status: the same reservations with the HRES plugin on, so a paused QPU also blocks new license jobs |
+| `predictive-pinned-drift` | 26.11.0 | Step 3 | predictive-pinned whose gate also requires `error_ratio + R0 × (limit + poll) < 1 + T` when the feed publishes a drift reading |
+
+Feed-side experiment knobs (all assumptions, passed through `run_baseline.sh`):
+`FORECAST_ERR_MIN` (published recal start off by U(−N, +N) feed min), `ONDEMAND_PER_DAY`
+(unannounced on-demand recals), `ANNOUNCE_LEAD_MIN` (recals visible only L feed min ahead),
+`LIMIT_FACTOR`/`LIMIT_PAD_S` (time-limit rule), and the drift model `DRIFT_RATE_PER_H`,
+`DRIFT_SIGMA`, `DRIFT_THRESHOLD`, `DRIFT_PUBLISH`, `DRIFT_ANNOUNCE`, `DRIFT_RATE_NOMINAL`.
+
+## Stage runners
+
+The sweep and the stage runners are resumable: a committed run whose checks pass and whose
+`run_config.json` matches is skipped. The stage runners and `run_forecast_err.sh` also check each
+new run's `manifest.json` against `results/static/seed<N>/` byte for byte. Output directories
+are listed in [`../results/README.md`](../results/README.md).
+
+| Runner | Stage | Slurm | Notes |
+|---|---|---|---|
+| `make baseline-reactive` / [`run_baseline_reactive.sh`](run_baseline_reactive.sh) | Week 4 | 26.05.2 | single reactive run |
+| `make sweep` / [`run_sweep.sh`](run_sweep.sh) | Week 4 | 26.05.2 (passes `CLUSTER_ENV_FILE` through) | static/reactive/predictive × seeds; no git commits |
+| [`run_forecast_err.sh`](run_forecast_err.sh) | Week 4 | 26.05.2 | predictive with `FORECAST_ERR_MIN`; commits and pushes each run |
+| [`run_week5.sh`](run_week5.sh) | Week 5 | 26.11.0 | static/reactive/predictive reruns, hres, reservations; commits and pushes |
+| [`run_pinned_fe.sh`](run_pinned_fe.sh) | Step 1 | 26.11.0 | predictive-pinned; E0–E3 scenarios; commits and pushes |
+| [`run_step2.sh`](run_step2.sh) | Step 2 | 26.11.0 | Blocks A–C; `DRY_RUN=1`; commits and pushes |
+| [`run_step3.sh`](run_step3.sh) | Step 3 | 26.11.0 | arms A1, A2, A3, B1, seeds 1–5; `DRY_RUN=1`; commits and pushes |
+| [`run_step3b.sh`](run_step3b.sh) | Step 3b | 26.11.0 | arms A1, A2, seeds 6–10; `DRY_RUN=1`; commits and pushes |
+
+Mechanism repros against a stub feed (run on an idle 26.05.2 cluster):
+[`repro_badconstraints.sh`](repro_badconstraints.sh), [`repro_rehold.sh`](repro_rehold.sh).
+Run checks: [`step2_checks.py`](step2_checks.py), [`step3_checks.py`](step3_checks.py).
+Feed-only calibration (no cluster): [`step3_feed_calibration.py`](step3_feed_calibration.py),
+[`step3b_feed_calibration.py`](step3b_feed_calibration.py).
+
+## Result tables
+
+All stdlib Python, each with `--results <dir>`; none reads another's output.
+
+| Script | Writes (under `results/`) |
+|---|---|
+| [`aggregate.py`](aggregate.py) | `sweep_summary.csv`, `sweep_table.md` |
+| [`trade_table.py`](trade_table.py) | `trade_table.md` |
+| [`forecast_table.py`](forecast_table.py) | `forecast_err/table.md` |
+| [`week5_table.py`](week5_table.py) | `week5_combined.md`, `.csv` |
+| [`pinned_forecast_table.py`](pinned_forecast_table.py) | `pinned_forecast_table.md`, `.csv` |
+| [`step2_table.py`](step2_table.py) | `step2_table.md`, `.csv` |
+| [`step3_table.py`](step3_table.py) | `step3_table.md`, `.csv` |
+| [`step3b_table.py`](step3b_table.py) | `step3b_table.md`, `.csv` |
+
+[`reproduce_tables.py`](reproduce_tables.py) drives them: `make tables` regenerates all 8 in
+place; `make verify` regenerates them into a temporary copy of `results/`, compares byte for byte,
+and runs [`step3b_recompute.py`](step3b_recompute.py), an independent recompute of the Step 3b
+table from raw logs only, requiring 0 mismatches. [`plot_sweep.py`](plot_sweep.py) draws
+`results/sweep.png` (`make aggregate`; needs matplotlib from `feed/requirements-dev.txt`, so it is not part of `make verify`).
+
+**Metrics.** `summarize.py` writes each run's `summary.json`. Two overlap measures appear in the
+tables: the original poll-time windows (`QPU_OUT` → `QPU_IN`, below) and overlap with the feed's
+**true** recal windows (job times mapped to feed time through `queue.log`). From Step 1 on, the
+true-window overlap is split by recal kind (announced earlier/later than published, on-demand,
+drift). Step 3 also reports the simulated error ratio at job start, both raw and with starts
+corrected for sacct's 1 s resolution (a start in the last wall second of a recal is evaluated at
+the recal's end + 1 s).
+
+## Week 4 runs on 26.05.2
 
 ```bash
-make baseline-reactive SEED=1        # from the repo root; about 30 min
-```
-
-This runs [`run_baseline_reactive.sh`](run_baseline_reactive.sh), which does the following:
-1. Starts the cluster and the **feed sidecar** (`docker compose --profile reactive`, service `feed`,
-   `http://feed:8787` inside the cluster). It recreates the feed, so its simulated clock starts at the
-   epoch.
-2. Copies `jobs/`, `policy/` and `workload/` into `slurmctld:/data`.
-3. Starts [`reactive.py`](reactive.py) in slurmctld.
-4. Runs [`../workload/gen.py`](../workload/gen.py) `--seed $SEED --submit`, which submits jobs at their
-   Poisson arrival times.
-5. Waits for the queue to drain, then stops the loop. Stopping the loop restores every QPU.
-6. Dumps `sacct`, runs [`summarize.py`](summarize.py), and copies everything to
-   `results/reactive/seed$SEED/`.
-
-| Env var | Default | Meaning |
-|---|---|---|
-| `SEED` | 1 | workload seed |
-| `FEED_SEED` | 42 | feed seed (recal schedule and metrics) |
-| `FEED_SPEED` | 36 | feed seconds per wall second: 30 min ≈ 18 h of feed time, so a quick recal (40 min) lasts ≈ 67 s and a full one (100 min) ≈ 2.8 min |
-| `RUN_MIN` | 20 | arrival window, minutes |
-| `RATE_PER_MIN` | 1.5 | mean arrivals per minute |
-| `DRAIN_MIN` | 15 | max wait for the queue to empty; anything left is cancelled |
-| `FORECAST_ERR_MIN` | 0 | feed forecast error N: published `next_recal.start` = true start + U(−N, +N) feed min; the recal itself stays at the true start. Each run writes `forecast.log` |
-| `DEST` | `results/<policy>/seed<N>` | where the run's files are copied |
-
-## Three policies and the sweep
-
-| Policy | Command | What it does |
-|---|---|---|
-| static | `reactive.py --observe-only` | Never touches nodes; only logs the recal windows, so its overlap is measured the same way |
-| reactive | `reactive.py` | Takes a node's QPU out while the feed isn't online (HRES-like) |
-| predictive | `predictive.py` | Reactive, plus: a QPU job may start on a QPU only if `now + its time limit + one poll ≤ next_recal.start` (feed time) |
-
-```bash
+make baseline-reactive SEED=1                                # one reactive run (~30 min)
 make baseline POLICY=predictive SEED=1                       # one run (~35 min)
 make sweep SEEDS="1 2 3 4 5" POLICIES="static reactive predictive"   # prints its estimated wall time first
 make aggregate                                               # re-run aggregate + chart on existing results
 ```
 
-**Unattended sweep (e.g. overnight):**
-```bash
-setsid nohup make sweep SEEDS="1 2 3 4 5" > results/sweep.log 2>&1 < /dev/null &
-tail -f results/sweep.log      # ends with PASS or FAIL
-```
-- **Resume:** run the same command again. Any policy/seed whose `summary.json` has every check passing, and whose `run_config.json` matches the sweep's feed seed, `RUN_MIN` and `FEED_SPEED`, is skipped (`FORCE=1` re-runs it), and a failed run is retried once.
-- **Clean starts:** a leftover queue before a run is cancelled and waited out. On any early exit, including a signal, `run_baseline.sh` stops `gen.py`, cancels the run's jobs, waits for an empty queue and stops the loop, which restores both QPUs. So the next run starts clean.
+A run starts the cluster and the **feed sidecar** (`docker compose --profile reactive`, service
+`feed`, `http://feed:8787` inside the cluster), copies `jobs/`, `policy/` and `workload/` into
+`slurmctld:/data`, starts the loop, submits the workload with
+[`../workload/gen.py`](../workload/gen.py) at its Poisson arrival times, waits for the queue to
+drain (`DRAIN_MIN`, then cancels the rest), stops the loop (which restores every QPU), dumps
+`sacct`, runs [`summarize.py`](summarize.py) and copies everything to the run directory.
 
-For seed N, every policy uses workload seed N and feed seed 100+N. Results go to `results/<policy>/seed<N>/`. `aggregate.py` writes
-`results/sweep_summary.csv` (one row per policy × seed) and `results/sweep_table.md` (median and min–max across seeds), and `plot_sweep.py` writes
-`results/sweep.png`. The sweep uses `RUN_MIN=30`.
+- **Resume:** run the same `make sweep` again. Any policy/seed whose `summary.json` has every check passing, and whose `run_config.json` matches the sweep's feed seed, `RUN_MIN` and `FEED_SPEED`, is skipped (`FORCE=1` re-runs it), and a failed run is retried once.
+- **Clean starts:** a leftover queue before a run is cancelled and waited out. On any early exit, including a signal, `run_baseline.sh` stops `gen.py`, cancels the run's jobs, waits for an empty queue and stops the loop, which restores both QPUs.
+
+For seed N, every policy uses workload seed N and feed seed 100+N, `RUN_MIN=30`.
 
 **Predictive mechanism (26.05.2):**
 - QPU jobs are submitted held (`gen.py --hold-qpu`).
 - About every second, the gate releases a held job once at least one QPU fits it. It sets `ExcNodeList` to the QPUs that don't fit, and holds a released job again (`scontrol uhold`) if none fit any more. The per-job decision is the pure function `decide()`.
 - "Held" means reason `JobHeldUser` or `JobHeldAdmin`. The gate runs as root, and a root `scontrol hold` is an admin hold.
 - A QPU fits only if it's online, `healthy` isn't false, and `next_recal.start` is far enough ahead; a recal start already in the past never fits.
-- [`repro_rehold.sh`](repro_rehold.sh) checks release → re-hold → release against a stub feed (run it on an idle cluster).
 - The rule uses the time limit Slurm enforces, which is rounded up to whole minutes, converted to feed time with `feed_speed`.
 - Unlike an HRES prerun gate, the decision is made outside the scheduler, so it can lag by ~1 s.
 - A held submit is accepted even while every QPU is out. So predictive never has submit rejections, and that column isn't comparable across policies.
-- **Exact forecast:** the feed applies its recal jitter when it builds each recal window, and `next_recal.start` is that window's own start. So the predictive policy reads the exact time each recal begins, and its 0 recal overlap in the sweep holds by construction. It is not evidence about real, imperfect recal forecasts.
+- **Exact forecast by default:** `next_recal.start` is the recal window's own start, so with `FORECAST_ERR_MIN=0` the predictive policies' 0 recal overlap holds by construction. It is not evidence about real, imperfect recal forecasts.
 
-**Time limits:** `limit_s = ceil(hold_s × 1.5) + 30`, as `--time=MM:SS`. Hold times are assumed.
+**Time limits:** `limit_s = ceil(hold_s × 1.5) + 30` by default, as `--time=MM:SS`. Hold times are assumed.
 
 ## How the loop takes a QPU out
 
@@ -84,7 +126,7 @@ count to 0 leaves the node up, so CPU-only jobs keep running. On 26.05.2 this wo
 `gres.conf` on our dynamic nodes; see DEVLOG 2026-11-18 for the test. On exit the loop restores every
 node to `qpu:1`, because the controller keeps `qpu:0` across slurmd restarts.
 
-## Outputs (`results/reactive/seed<N>/`)
+## Outputs (each `results/.../seed<N>/`)
 
 | File | Contents |
 |---|---|
@@ -96,7 +138,8 @@ node to `qpu:1`, because the controller keeps `qpu:0` across slurmd restarts.
 | `sacct.txt` | `sacct -X -P` for the run |
 | `jobs.csv` | per job: submit, start, end (UTC), queue wait; QPU wait for QPU/hybrid jobs |
 | `run_config.json` | seed, feed seed, **feed speed**, run length, arrival rate, poll interval, start time |
-| `summary.json` | counts, waits (wall s and feed min), recal overlap, and the three checks below |
+| `forecast.log` | the feed's published vs true recal windows (and drift readings), for forecast-aware runs |
+| `summary.json` | counts, waits (wall s and feed min), recal overlap, and the checks below |
 
 ## Units
 
@@ -126,12 +169,21 @@ Overlap times have 1 s resolution (sacct).
 
 ## Checks
 
-`summarize.py` prints PASS only if all three hold:
+`summarize.py` prints PASS only if every check holds:
+0. every job completed (and, for runs that record it, `0b`: no job hit its time limit)
 1. the loop took a QPU out and restored it
 2. a QPU job was PENDING at a poll where some node's QPU was out
 3. a classical job was RUNNING on a node whose QPU was out
 
-## Differences from HRES
+Check 3 depends on where the recal windows fall relative to the classical jobs. Two committed
+runs fail only check 3 and are kept, marked ‡ in the tables; see
+[`../results/README.md`](../results/README.md#the-two--runs-check-3).
+
+`summarize.py` reads sacct rows only, so a job that was cancelled while still held never appears
+there and the checks can't see it. `step3b_table.py` compares `submitted.log` with `sacct.txt` to
+find such jobs (marked §).
+
+## Differences from HRES (the 26.05.2 reactive loop)
 
 - **Pending reason is `Resources`, not `HRESDisabled`.** 26.05.2 has no HRES, so the job just sees no
   free `qpu` GRES.
