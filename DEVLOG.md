@@ -1,3 +1,103 @@
+## 2026-12-17: Step 3b: Step 3 drift arms on seeds 6-10 (simulated)
+
+**Goal:** Step 3's drift-overlap result rested on 2 seeds and 2 jobs. Step 3b runs A1-pp-hidden and A2-pp-drift again on seeds 6–10, with the same parameters, so seeds 1–10 can be pooled. Everything is **simulated**, and every drift parameter is an **assumption**. No other arm (A3, B1) was run, and R, S, T and R0 were not changed.
+
+Table: `results/step3b_table.md` (and `.csv`), built by `policy/step3b_table.py`. It imports `policy/step3_table.py` and reuses its metric functions (`overlap_by_source`, `paused_frac`, `drift_alone_holds`, `started_in_run`, `start_quality` / `correct_starts`). It reads the Step 3 runs for seeds 1–5 without re-running them, and it does not regenerate `results/step3_table.*`. No existing results file or run directory changed. `step2_checks.py`, `step3_checks.py`, `step3_table.py`, `step3_feed_calibration.py`, `run_step3.sh`, `predictive.py`, `summarize.py`, `calibration_feed.py` and the vendored plugin are unchanged. The branch also adds one line to `.gitignore` for the run log.
+
+**Settings (assumptions):**
+- R = 0.07 per feed h, S = 0.5, T = 0.5, R0 = 0.07 (A2 only), Q = 1.25.
+- FORECAST_ERR_MIN 0, no on-demand recals, no announce lead.
+- For seed N: workload seed N, feed seed 100+N, 36×, 10 s poll, RUN_MIN 30, rate 1.5/min, DRAIN_MIN 15, LIMIT_FACTOR 1.5, LIMIT_PAD_S 30.
+- Slurm 26.11.0 (`CLUSTER_ENV_FILE=.env.26.11`); 26.05.2 stays the default.
+- Runner: `policy/run_step3b.sh`. It accepts only A1/A2 on seeds 6–10, its R/S/T/R0 lines are identical to `run_step3.sh` (test), and it uses `step3_checks.py` for the run and manifest checks.
+
+**Step 0:**
+- **0a, manifests:** `results/static/seed6..10/manifest.json` come from `workload/gen.py --seed N --duration-min 30 --rate-per-min 1.5`. The same command reproduces `results/static/seed1..5` byte for byte.
+  - Jobs per seed (QPU / hybrid / classical): 6: 48 (23/11/14); 7: 53 (27/14/12); 8: 39 (19/8/12); 9: 37 (21/8/8); 10: 36 (19/9/8).
+  - Longest QPU/hybrid limit: 420 s on seeds 6–7 and 360 s on seeds 8–10.
+- **0b, feed-only calibration** (`results/step3b/step0_feed_calibration.txt`, `policy/step3b_feed_calibration.py`; 100 simulated days, feed seeds 101–110):
+  - Drift recals that start in a run's first 20 feed h (both QPUs): 106: 2, 107: 3, 108: 1, 109: 4, 110: 0. The rows for 101–105 are identical to Step 3's file. Over seeds 1–10, 7 of 10 seeds have at least one, 17 in total.
+  - 1.031 drift recals per QPU-day on average (0.71–1.29 per QPU).
+  - Median paused fraction: 0.165 over 100 days (0.137 from announced recals only) and 0.183 over the first 20 feed h.
+  - Ratio at the feed epoch: median 1.192, max 1.564.
+  - Drift windows next to the run start: 106 qpu1 (−0.09, 0.58) feed h and 108 qpu0 (−0.50, 0.17) feed h. The 108 window overlaps the run start (about 0.13 h).
+- **0c, gate margin** (unit test, `predictive.drift_fits`):
+  - Noise-free, just after a recal: 1.0 + 0.07 × (4.2 + 0.1) = 1.301 < 1.5, so the job fits with margin 0.199.
+  - Over 8995 noisy readings taken 1 feed s after every recal end (seeds 101–110, 100 days, both QPUs), the highest reading was 1.0731 (max truth 1.000126). It still fits, with margin 0.126.
+  - The rule holds the longest job only from a reading of 1.199, about 10 noise standard deviations up. So right after a recal, noise alone does not hold a job.
+- **0d, cluster smoke** (`results/step3b/step0_26.11.0.log`; 26.11.0, RUN_MIN 4, seed 6, A2 settings; not in the tables):
+  - All 5 summarize.py checks passed.
+  - The gate logged 5 events, each with an `error_ratio` for both QPUs. The first hold (job 9119) logged qpu0 paused at ratio 1.5407 and qpu1 at 1.0401.
+  - **Manifest:** RUN_MIN 4 makes `run_baseline.sh` call `gen.py --duration-min 4`. So the smoke manifest (5 jobs, `duration_min` 4.0) cannot be byte-identical to `results/static/seed6/manifest.json` (48 jobs, `duration_min` 30.0), as asked.
+    - It is byte-identical to `gen.py --seed 6 --duration-min 4 --rate-per-min 1.5` output.
+    - Its 5 jobs equal the first 5 jobs of the seed 6 static manifest; only `duration_min` differs.
+    - The real runs (RUN_MIN 30) were checked byte for byte against the static manifests.
+
+**Runs (Slurm 26.11.0, simulated):**
+- 10 runs, interleaved A1:6, A2:6, …, A1:10, A2:10, launched once at 02:22Z and finished at 08:28Z (6 h 06 min).
+- Every run passed on attempt 1: no retries and no restarts during the runs. The machine had restarted before Step 3b began; Docker was restarted at about 02:08Z, before the smoke.
+- Per run, wall minutes: A1:6 45.3, A2:6 45.8, A1:7 32.0, A2:7 34.2, A1:8 35.4, A2:8 35.4, A1:9 36.0, A2:9 36.0, A1:10 32.8, A2:10 32.8. Only A2:6 reached the 15 min drain limit (see below).
+- No run is marked KEPT_FAILED_CHECK3.
+- **Manifest check:** all 20 runs of seeds 1–10 have manifests byte-identical to `results/static/seed<N>/manifest.json`. The runner checked each new run before committing it, and the table checks all 20.
+
+**A job that never ran (A2-pp-drift seed 6):** qpu-045 (job 9216) was submitted at the end of the workload and never started in A2.
+- It is pinned to qpu1 and needs 144 + 6 = 150 feed min (limit + poll). The gate log shows, in wall time:
+  - 03:36:55: held by the recal rule (next recal 16.5 and 98.7 feed min away on qpu0 and qpu1).
+  - 03:40:52: released. It then stayed pending (`ReqNodeNotAvail`) for 8.5 min while other jobs ran on c2.
+  - 03:49:18: held again before it could start, this time by the drift rule. qpu1 logged 1.3255, and 1.3255 + 0.07 × 150 / 60 = 1.50 is not below 1.5.
+  - 03:49:29 and 03:50:09: released for 2 polls each.
+  - 03:49:49: held again by the drift rule (1.3258).
+  - 03:50:24: held again by the recal rule (qpu1's next recal 149.6 feed min away, less than 150). It stayed held from then until the drain ended at 03:53:42.
+- At the end of the 15 min drain, `run_baseline.sh` cancelled it. A held job never became eligible, so `sacct -S` left it out, and summarize.py's checks, which read sacct rows only, passed (`0_all_jobs_completed ok`).
+- The same job ran in A1 seed 6 after a 468.6 feed min wait. In A2 it had waited at least 601.8 feed min when it was cancelled.
+- The table finds such jobs by comparing `submitted.log` with `sacct.txt`. It marks the run's values § and computes them without the job. The A2 − A1 wait sum covers only jobs that ran in both arms.
+- All other 29 Step 3 and Step 3b runs (seeds 1–10, every arm) have every submitted job in sacct.
+- The independent recompute found this mismatch: its first version summed all sacct rows (−345.6 for seed 6), while the table compared by name (123.0 over 47 jobs).
+
+**Seeds 6–10, per seed (A1 → A2; simulated):**
+- Unannounced drift recals that started during the run: 2, 3, 1, 4, 0 (the same in both arms, since the feed doesn't depend on the policy).
+- **Overlap with drift recals (true windows):**
+  - A1: 80 feed min on seed 7 (2 jobs: qpu-016 on qpu0 and hybrid-017 on qpu1, each 40 min, the whole drift recal) and 0 on seeds 6, 8, 9 and 10.
+  - A2: 0 on all 5 seeds (seed 6 over 47 of its 48 jobs).
+- Overlap with announced quick/full recals (true windows): 0 on all 10 runs.
+- **PR #5 metric (poll-time windows):** seed 6 has 39.6 feed min in both arms. That is qpu-019 running on c2 when qpu1 went offline for a maintenance window, which the feed never publishes as a next recal. The true-window rows count recals only, so they show 0. Seed 7 A1 has 84.6.
+- **Summed QPU+hybrid wait, A2 − A1 (feed min):** 123.0§, 1572.6, −3.0, 349.8, 5.4.
+  - Seed 6 with qpu-045 counted at its lower bound: at least 256.2.
+  - Seed 7: the largest per-job increases are hybrid-036 +323.4, hybrid-017 +248.4 and qpu-016 +230.4. The last two are the jobs that overlapped drift recals in A1.
+- **QPU-only wait median:** 97.8 → 90.3§, 76.2 → 106.2, 37.8 → 36.6, 40.8 → 56.4, 41.4 → 42.0.
+- **Hybrid wait p95:** 522 → 522§, 177 → 404.4, 247.8 → 247.8, 355.2 → 355.2, 153 → 152.4.
+- **Fraction started above Q (raw = corrected, no start moved):** 0.176 → 0.152§, 0.244 → 0.317, 0.037 → 0.037, 0.379 → 0.310, 0.071 → 0.071.
+- **Ratio at start, p95:** 1.377 → 1.381§, 1.411 → 1.383, 1.178 → 1.181, 1.435 → 1.428, 1.265 → 1.265.
+- Jobs held by the drift rule alone (A2, approximate): 4, 4, 0, 4, 0.
+- **Corrected starts:** no QPU/hybrid start in seeds 6–10 fell in the last 36 feed s of a recal, so `correct_starts()` moved none. The four corrected starts in Step 3 (seeds 2–4) are unchanged.
+
+**Seeds 1–10 pooled:**
+- **Drift-recal overlap:**
+  - A1: 3 of 10 seeds, 4 jobs. Seed 1 hybrid-001 28.9, seed 5 qpu-030 8.4, seed 7 qpu-016 40 and hybrid-017 40 feed min.
+  - A2: 0 of 10 seeds, 0 jobs.
+  - The A2 zero covers 17 drift recals in the runs, on 7 seeds (the other 3 seeds have none). In seed 6 it covers 47 of 48 jobs.
+  - So the overlap difference now rests on 3 seeds and 4 jobs, up from 2 seeds and 2 jobs.
+- **Summed wait A2 − A1:**
+  - Larger in A2 on 7 seeds (1, 4, 5, 6§, 7, 9, 10), smaller on 2 (2: −12.0, 8: −3.0), equal on 1 (3).
+  - The values range from −12.0 to 1572.6; median 100.2 over 10 seeds (77.4 over seeds 1–5, 123.0 over seeds 6–10).
+- **Wait medians over 10 seeds (A1 / A2, feed min):**
+  - QPU-only wait median 41.1 / 54.15, p95 208.2 / 222.
+  - Hybrid wait median 80.1 / 81.9, p95 198.3 / 212.7.
+- **Fraction started above Q, corrected:** median 0.20 / 0.17. Per seed, A2 is lower on 4 seeds (4, 5, 6§, 9), higher on 1 (7) and equal on 5 (1, 2, 3, 8, 10).
+- **Ratio at start, corrected:** median 1.11 / 1.09; p95 median 1.39 / 1.37.
+- Paused fraction median 0.16 in both arms.
+
+**Checks:**
+- **Independent recompute:** `policy/step3b_recompute.py` (output in `results/step3b/recompute.txt`) reads only sacct.txt, submitted.log, queue.log, forecast.log, transitions.log and run_config.json, not summary.json, jobs.csv or the table code. It recomputes 16 rows for all 20 runs plus the A2 − A1 sums: 330 values, all equal to `results/step3b_table.csv`. It also lists qpu-045 as the only job that never ran.
+- **Tests:** `make test` passes: 51 feed + 14 workload + 124 policy = 189 tests. The new tests are `test_step3b_feed_calibration.py` (6), `test_run_step3b.py` (4) and `test_step3b_table.py` (6).
+- `git diff origin/main --stat` adds files only, apart from the one `.gitignore` line.
+
+**Limits:**
+- Still 10 seeds, one run per seed and arm, and one drift parameter set. Most rows differ between arms on only a few seeds, and the overlap difference rests on 4 jobs in 3 seeds.
+- The wait difference is driven by a few jobs per seed (seed 7: three jobs account for 802 of 1572.6 feed min). Its sign is mixed on 3 of 10 seeds.
+- One A2 run has a job that never ran, so its values cover 47 of 48 jobs, and that job's wait is only a lower bound. The runner's checks, which reuse summarize.py, did not catch it. The table catches it.
+- The drift model, its rate, spread and trigger, the reading noise and R0 are assumptions. Nothing here is measured on hardware.
+
 ## 2026-12-15: Step 3: calibration drift and a drift-aware gate (simulated)
 
 **Goal:** add calibration drift to the simulated feed, let one policy read it, and measure on the Slurm 26.11.0 cluster (`CLUSTER_ENV_FILE=.env.26.11`; 26.05.2 stays the default) what changes when the drift is hidden, published as a noisy reading, or announced like the schedule. Everything is **simulated**, and every drift parameter is an **assumption**.

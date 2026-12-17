@@ -59,14 +59,37 @@ def drift_overlap_jobs(d: Path) -> list[dict]:
     return out
 
 
+def not_run(d: Path) -> list[dict]:
+    """Jobs in submitted.log that sacct.txt doesn't list. A job the gate still held when the
+    drain ended is cancelled by run_baseline.sh and, never eligible, is left out by sacct -S;
+    summarize.py's checks look at sacct rows only, so they don't flag it. waited_feed_min is a
+    lower bound: from its first to its last queue.log poll (10 s resolution)."""
+    sub = [json.loads(l) for l in (d / "submitted.log").read_text().splitlines() if l.strip()]
+    seen = {r["JobID"] for r in csv.DictReader((d / "sacct.txt").read_text().splitlines(), delimiter="|")}
+    speed = float(json.loads((d / "run_config.json").read_text())["feed_speed"])
+    polls = [json.loads(l) for l in (d / "queue.log").read_text().splitlines() if l.strip()]
+    out = []
+    for x in sub:
+        if x["job_id"] in seen:
+            continue
+        w = [ts(p["wall"]) for p in polls if any(e.split("|")[0] == x["job_id"] for e in p.get("queue", []))]
+        last = next((e for p in polls for e in p.get("queue", []) if e.split("|")[0] == x["job_id"]), "")
+        out.append({"job": x["job_id"], "name": f"{x['type']}-{x['idx']:03d}", "type": x["type"],
+                    "last_state": "|".join(last.split("|")[2:4]) if last else None,
+                    "waited_feed_min": round((w[-1] - w[0]).total_seconds() * speed / 60, 1) if w else None})
+    return out
+
+
 def wait_sum_diff(a2: Path, a1: Path) -> float:
-    """Summed QPU+hybrid qpu_wait_s, A2 minus A1, in feed min (trade_table.trade's 'extra')."""
+    """Summed QPU+hybrid qpu_wait_s, A2 minus A1, in feed min (trade_table.trade's 'extra'),
+    over the QPU/hybrid jobs that ran in both runs (see not_run())."""
     if (a2 / "manifest.json").read_bytes() != (a1 / "manifest.json").read_bytes():
         raise SystemExit(f"manifest differs: {a2} vs {a1}")
     speed = float(json.loads((a2 / "run_config.json").read_text())["feed_speed"])
     jobs = lambda d: {j["name"]: j for j in csv.DictReader((d / "jobs.csv").read_text().splitlines())}
     j2, j1 = jobs(a2), jobs(a1)
-    s = sum(float(j["qpu_wait_s"]) - float(j1[n]["qpu_wait_s"]) for n, j in j2.items() if j["type"] != "classical")
+    s = sum(float(j["qpu_wait_s"]) - float(j1[n]["qpu_wait_s"]) for n, j in j2.items()
+            if j["type"] != "classical" and n in j1)
     return round(s * speed / 60, 1)
 
 
@@ -106,6 +129,7 @@ class Runs:
         self.dirs = {(a, s): run_dir(res, a, s) for a in ARMS for s in OLD + NEW}
         self.bad = [str(d) for (a, s), d in self.dirs.items() if d and (d / "manifest.json").read_bytes()
                     != (res / "static" / f"seed{s}" / "manifest.json").read_bytes()]
+        self.notrun = {k: x for k, d in self.dirs.items() if d and (x := not_run(d))}
         self.failed = {k: sorted(c for c, ok in _S(d).get("checks", {}).items() if not ok)
                        for k, d in self.dirs.items() if d and not all(_S(d).get("checks", {}).values())}
         self._v = {}
@@ -120,7 +144,8 @@ class Runs:
 
     def cell(self, a, s, i):
         v = self.val(a, s, i)
-        return ("–" if self.dirs[a, s] is None else w5.fmt(v)) + ("‡" if (a, s) in self.failed else "")
+        return (("–" if self.dirs[a, s] is None else w5.fmt(v)) + ("‡" if (a, s) in self.failed else "")
+                + ("§" if (a, s) in self.notrun else ""))
 
     def version(self, a, seeds):
         return sorted({json.loads((self.dirs[a, s] / "run_config.json").read_text()).get("slurm_version", "?")
@@ -212,8 +237,23 @@ def wait_notes(R: Runs, rows_csv: list[dict]) -> list[str]:
         rows_csv.append({"block": "wait_diff", "metric": "Summed QPU+hybrid wait A2 - A1 (feed min)",
                          "arm": "A2-A1", "seed": s, "value": v, "slurm_version": "", "simulated": True})
     for title, seeds in BLOCKS:
-        cells = [w5.fmt(vals[s]) if s in seeds else "" for s in range(1, 11)]
+        cells = [w5.fmt(vals[s]) + ("§" if any((x, s) in R.notrun for x in ARMS) else "") if s in seeds else ""
+                 for s in range(1, 11)]
         out.append(f"| {title} | {' | '.join(cells)} | {w5.fmt(w5.med([vals[s] for s in seeds]))} |")
+    out.append("")
+    for s in OLD + NEW:
+        for a in ARMS:
+            for x in R.notrun.get((a, s), []):
+                other = R.dirs[ARMS[1 - ARMS.index(a)], s]
+                oj = {j["name"]: j for j in csv.DictReader((other / "jobs.csv").read_text().splitlines())}.get(x["name"])
+                ow = float(oj["qpu_wait_feed_min"]) if oj and oj.get("qpu_wait_feed_min") else None
+                line = (f"§ Seed {s}: {x['name']} ({x['job']}) never ran in {a} and is left out of that seed's sum; "
+                        f"it waited at least {w5.fmt(x['waited_feed_min'])} feed min there before it was cancelled at "
+                        f"the drain end (its wait in the other arm: {w5.fmt(ow)} feed min).")
+                if a == ARMS[1] and None not in (ow, x["waited_feed_min"], vals[s]):
+                    line += (f" Counting it at that lower bound, the seed's A2 − A1 would be at least "
+                             f"{w5.fmt(round(vals[s] + x['waited_feed_min'] - ow, 1))} feed min.")
+                out.append(line)
     pos = [s for s, v in vals.items() if isinstance(v, (int, float)) and v > 0]
     neg = [s for s, v in vals.items() if isinstance(v, (int, float)) and v < 0]
     out += ["", f"A2 − A1 > 0 on {len(pos)} seeds ({', '.join(map(str, pos)) or 'none'}), < 0 on {len(neg)} "
@@ -254,6 +294,16 @@ def main(argv: list[str] | None = None) -> int:
     out += overlap_notes(R)
     out += wait_notes(R, rows)
     out += corrected_notes(R, NEW)
+    if R.notrun:
+        out += ["## Jobs that never ran (§)", "",
+                "Submitted jobs missing from sacct.txt. run_baseline.sh cancels whatever is still queued when the "
+                "15 min drain ends; a job the gate still held was never eligible, so `sacct -S` leaves it out, and "
+                "summarize.py's checks (which read sacct rows only) pass. The run's wait, start-ratio and overlap "
+                "values (marked §) are computed without it. Its wait below is a lower bound (first to last queue.log "
+                "poll).", "",
+                "| Run | Job | Last queue state | Waited at least (feed min) |", "|---|---|---|---|"]
+        out += [f"| {a}/seed{s} | {x['name']} ({x['job']}) | {x['last_state']} | {w5.fmt(x['waited_feed_min'])} |"
+                for (a, s), xs in sorted(R.notrun.items()) for x in xs] + [""]
     if R.failed:
         out += [f"‡ {a} seed {s}: failed check{'s' if len(c) > 1 else ''} {', '.join(c)} (values kept; see DEVLOG)."
                 for (a, s), c in sorted(R.failed.items())] + [""]

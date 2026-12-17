@@ -1,0 +1,839 @@
+block,metric,arm,seed,value,slurm_version,simulated
+seeds_1-5,Unannounced drift recals that started during the run (both QPUs),A1-pp-hidden,1,4,26.11.0,True
+seeds_1-5,Unannounced drift recals that started during the run (both QPUs),A1-pp-hidden,2,0,26.11.0,True
+seeds_1-5,Unannounced drift recals that started during the run (both QPUs),A1-pp-hidden,3,0,26.11.0,True
+seeds_1-5,Unannounced drift recals that started during the run (both QPUs),A1-pp-hidden,4,1,26.11.0,True
+seeds_1-5,Unannounced drift recals that started during the run (both QPUs),A1-pp-hidden,5,2,26.11.0,True
+seeds_1-5,Unannounced drift recals that started during the run (both QPUs),A1-pp-hidden,median,1,,True
+seeds_1-5,Unannounced drift recals that started during the run (both QPUs),A2-pp-drift,1,4,26.11.0,True
+seeds_1-5,Unannounced drift recals that started during the run (both QPUs),A2-pp-drift,2,0,26.11.0,True
+seeds_1-5,Unannounced drift recals that started during the run (both QPUs),A2-pp-drift,3,0,26.11.0,True
+seeds_1-5,Unannounced drift recals that started during the run (both QPUs),A2-pp-drift,4,1,26.11.0,True
+seeds_1-5,Unannounced drift recals that started during the run (both QPUs),A2-pp-drift,5,2,26.11.0,True
+seeds_1-5,Unannounced drift recals that started during the run (both QPUs),A2-pp-drift,median,1,,True
+seeds_1-5,"Overlap from drift recals (true windows, feed min)",A1-pp-hidden,1,28.9,26.11.0,True
+seeds_1-5,"Overlap from drift recals (true windows, feed min)",A1-pp-hidden,2,0.0,26.11.0,True
+seeds_1-5,"Overlap from drift recals (true windows, feed min)",A1-pp-hidden,3,0.0,26.11.0,True
+seeds_1-5,"Overlap from drift recals (true windows, feed min)",A1-pp-hidden,4,0.0,26.11.0,True
+seeds_1-5,"Overlap from drift recals (true windows, feed min)",A1-pp-hidden,5,8.4,26.11.0,True
+seeds_1-5,"Overlap from drift recals (true windows, feed min)",A1-pp-hidden,median,0.0,,True
+seeds_1-5,"Overlap from drift recals (true windows, feed min)",A2-pp-drift,1,0.0,26.11.0,True
+seeds_1-5,"Overlap from drift recals (true windows, feed min)",A2-pp-drift,2,0.0,26.11.0,True
+seeds_1-5,"Overlap from drift recals (true windows, feed min)",A2-pp-drift,3,0.0,26.11.0,True
+seeds_1-5,"Overlap from drift recals (true windows, feed min)",A2-pp-drift,4,0.0,26.11.0,True
+seeds_1-5,"Overlap from drift recals (true windows, feed min)",A2-pp-drift,5,0.0,26.11.0,True
+seeds_1-5,"Overlap from drift recals (true windows, feed min)",A2-pp-drift,median,0.0,,True
+seeds_1-5,Jobs that overlapped a drift recal (true windows),A1-pp-hidden,1,1,26.11.0,True
+seeds_1-5,Jobs that overlapped a drift recal (true windows),A1-pp-hidden,2,0,26.11.0,True
+seeds_1-5,Jobs that overlapped a drift recal (true windows),A1-pp-hidden,3,0,26.11.0,True
+seeds_1-5,Jobs that overlapped a drift recal (true windows),A1-pp-hidden,4,0,26.11.0,True
+seeds_1-5,Jobs that overlapped a drift recal (true windows),A1-pp-hidden,5,1,26.11.0,True
+seeds_1-5,Jobs that overlapped a drift recal (true windows),A1-pp-hidden,median,0,,True
+seeds_1-5,Jobs that overlapped a drift recal (true windows),A2-pp-drift,1,0,26.11.0,True
+seeds_1-5,Jobs that overlapped a drift recal (true windows),A2-pp-drift,2,0,26.11.0,True
+seeds_1-5,Jobs that overlapped a drift recal (true windows),A2-pp-drift,3,0,26.11.0,True
+seeds_1-5,Jobs that overlapped a drift recal (true windows),A2-pp-drift,4,0,26.11.0,True
+seeds_1-5,Jobs that overlapped a drift recal (true windows),A2-pp-drift,5,0,26.11.0,True
+seeds_1-5,Jobs that overlapped a drift recal (true windows),A2-pp-drift,median,0,,True
+seeds_1-5,"Overlap from announced quick/full recals (true windows, feed min)",A1-pp-hidden,1,0.0,26.11.0,True
+seeds_1-5,"Overlap from announced quick/full recals (true windows, feed min)",A1-pp-hidden,2,0.1,26.11.0,True
+seeds_1-5,"Overlap from announced quick/full recals (true windows, feed min)",A1-pp-hidden,3,0.0,26.11.0,True
+seeds_1-5,"Overlap from announced quick/full recals (true windows, feed min)",A1-pp-hidden,4,0.0,26.11.0,True
+seeds_1-5,"Overlap from announced quick/full recals (true windows, feed min)",A1-pp-hidden,5,0.0,26.11.0,True
+seeds_1-5,"Overlap from announced quick/full recals (true windows, feed min)",A1-pp-hidden,median,0.0,,True
+seeds_1-5,"Overlap from announced quick/full recals (true windows, feed min)",A2-pp-drift,1,0.0,26.11.0,True
+seeds_1-5,"Overlap from announced quick/full recals (true windows, feed min)",A2-pp-drift,2,0.1,26.11.0,True
+seeds_1-5,"Overlap from announced quick/full recals (true windows, feed min)",A2-pp-drift,3,0.0,26.11.0,True
+seeds_1-5,"Overlap from announced quick/full recals (true windows, feed min)",A2-pp-drift,4,0.3,26.11.0,True
+seeds_1-5,"Overlap from announced quick/full recals (true windows, feed min)",A2-pp-drift,5,0.0,26.11.0,True
+seeds_1-5,"Overlap from announced quick/full recals (true windows, feed min)",A2-pp-drift,median,0.0,,True
+seeds_1-5,Total recal overlap vs the feed's true windows (feed min),A1-pp-hidden,1,28.9,26.11.0,True
+seeds_1-5,Total recal overlap vs the feed's true windows (feed min),A1-pp-hidden,2,0.1,26.11.0,True
+seeds_1-5,Total recal overlap vs the feed's true windows (feed min),A1-pp-hidden,3,0.0,26.11.0,True
+seeds_1-5,Total recal overlap vs the feed's true windows (feed min),A1-pp-hidden,4,0.0,26.11.0,True
+seeds_1-5,Total recal overlap vs the feed's true windows (feed min),A1-pp-hidden,5,8.4,26.11.0,True
+seeds_1-5,Total recal overlap vs the feed's true windows (feed min),A1-pp-hidden,median,0.1,,True
+seeds_1-5,Total recal overlap vs the feed's true windows (feed min),A2-pp-drift,1,0.0,26.11.0,True
+seeds_1-5,Total recal overlap vs the feed's true windows (feed min),A2-pp-drift,2,0.1,26.11.0,True
+seeds_1-5,Total recal overlap vs the feed's true windows (feed min),A2-pp-drift,3,0.0,26.11.0,True
+seeds_1-5,Total recal overlap vs the feed's true windows (feed min),A2-pp-drift,4,0.3,26.11.0,True
+seeds_1-5,Total recal overlap vs the feed's true windows (feed min),A2-pp-drift,5,0.0,26.11.0,True
+seeds_1-5,Total recal overlap vs the feed's true windows (feed min),A2-pp-drift,median,0.0,,True
+seeds_1-5,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A1-pp-hidden,1,28.2,26.11.0,True
+seeds_1-5,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A1-pp-hidden,2,0.0,26.11.0,True
+seeds_1-5,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A1-pp-hidden,3,0.0,26.11.0,True
+seeds_1-5,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A1-pp-hidden,4,0.0,26.11.0,True
+seeds_1-5,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A1-pp-hidden,5,4.2,26.11.0,True
+seeds_1-5,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A1-pp-hidden,median,0.0,,True
+seeds_1-5,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A2-pp-drift,1,0.0,26.11.0,True
+seeds_1-5,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A2-pp-drift,2,0.0,26.11.0,True
+seeds_1-5,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A2-pp-drift,3,0.0,26.11.0,True
+seeds_1-5,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A2-pp-drift,4,0.0,26.11.0,True
+seeds_1-5,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A2-pp-drift,5,0.0,26.11.0,True
+seeds_1-5,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A2-pp-drift,median,0.0,,True
+seeds_1-5,QPU-only wait median (feed min),A1-pp-hidden,1,88.2,26.11.0,True
+seeds_1-5,QPU-only wait median (feed min),A1-pp-hidden,2,24.6,26.11.0,True
+seeds_1-5,QPU-only wait median (feed min),A1-pp-hidden,3,72.6,26.11.0,True
+seeds_1-5,QPU-only wait median (feed min),A1-pp-hidden,4,1.8,26.11.0,True
+seeds_1-5,QPU-only wait median (feed min),A1-pp-hidden,5,30.0,26.11.0,True
+seeds_1-5,QPU-only wait median (feed min),A1-pp-hidden,median,30.0,,True
+seeds_1-5,QPU-only wait median (feed min),A2-pp-drift,1,87.6,26.11.0,True
+seeds_1-5,QPU-only wait median (feed min),A2-pp-drift,2,24.9,26.11.0,True
+seeds_1-5,QPU-only wait median (feed min),A2-pp-drift,3,72.0,26.11.0,True
+seeds_1-5,QPU-only wait median (feed min),A2-pp-drift,4,1.8,26.11.0,True
+seeds_1-5,QPU-only wait median (feed min),A2-pp-drift,5,51.9,26.11.0,True
+seeds_1-5,QPU-only wait median (feed min),A2-pp-drift,median,51.9,,True
+seeds_1-5,QPU-only wait p95 (feed min),A1-pp-hidden,1,230.4,26.11.0,True
+seeds_1-5,QPU-only wait p95 (feed min),A1-pp-hidden,2,223.8,26.11.0,True
+seeds_1-5,QPU-only wait p95 (feed min),A1-pp-hidden,3,250.8,26.11.0,True
+seeds_1-5,QPU-only wait p95 (feed min),A1-pp-hidden,4,174.0,26.11.0,True
+seeds_1-5,QPU-only wait p95 (feed min),A1-pp-hidden,5,213.0,26.11.0,True
+seeds_1-5,QPU-only wait p95 (feed min),A1-pp-hidden,median,223.8,,True
+seeds_1-5,QPU-only wait p95 (feed min),A2-pp-drift,1,230.4,26.11.0,True
+seeds_1-5,QPU-only wait p95 (feed min),A2-pp-drift,2,223.8,26.11.0,True
+seeds_1-5,QPU-only wait p95 (feed min),A2-pp-drift,3,250.8,26.11.0,True
+seeds_1-5,QPU-only wait p95 (feed min),A2-pp-drift,4,174.6,26.11.0,True
+seeds_1-5,QPU-only wait p95 (feed min),A2-pp-drift,5,210.0,26.11.0,True
+seeds_1-5,QPU-only wait p95 (feed min),A2-pp-drift,median,223.8,,True
+seeds_1-5,Hybrid wait median (feed min),A1-pp-hidden,1,78.0,26.11.0,True
+seeds_1-5,Hybrid wait median (feed min),A1-pp-hidden,2,82.2,26.11.0,True
+seeds_1-5,Hybrid wait median (feed min),A1-pp-hidden,3,70.2,26.11.0,True
+seeds_1-5,Hybrid wait median (feed min),A1-pp-hidden,4,1.8,26.11.0,True
+seeds_1-5,Hybrid wait median (feed min),A1-pp-hidden,5,148.8,26.11.0,True
+seeds_1-5,Hybrid wait median (feed min),A1-pp-hidden,median,78.0,,True
+seeds_1-5,Hybrid wait median (feed min),A2-pp-drift,1,78.0,26.11.0,True
+seeds_1-5,Hybrid wait median (feed min),A2-pp-drift,2,75.6,26.11.0,True
+seeds_1-5,Hybrid wait median (feed min),A2-pp-drift,3,70.2,26.11.0,True
+seeds_1-5,Hybrid wait median (feed min),A2-pp-drift,4,4.8,26.11.0,True
+seeds_1-5,Hybrid wait median (feed min),A2-pp-drift,5,148.2,26.11.0,True
+seeds_1-5,Hybrid wait median (feed min),A2-pp-drift,median,75.6,,True
+seeds_1-5,Hybrid wait p95 (feed min),A1-pp-hidden,1,186.6,26.11.0,True
+seeds_1-5,Hybrid wait p95 (feed min),A1-pp-hidden,2,127.2,26.11.0,True
+seeds_1-5,Hybrid wait p95 (feed min),A1-pp-hidden,3,215.4,26.11.0,True
+seeds_1-5,Hybrid wait p95 (feed min),A1-pp-hidden,4,118.2,26.11.0,True
+seeds_1-5,Hybrid wait p95 (feed min),A1-pp-hidden,5,210.0,26.11.0,True
+seeds_1-5,Hybrid wait p95 (feed min),A1-pp-hidden,median,186.6,,True
+seeds_1-5,Hybrid wait p95 (feed min),A2-pp-drift,1,186.6,26.11.0,True
+seeds_1-5,Hybrid wait p95 (feed min),A2-pp-drift,2,127.8,26.11.0,True
+seeds_1-5,Hybrid wait p95 (feed min),A2-pp-drift,3,215.4,26.11.0,True
+seeds_1-5,Hybrid wait p95 (feed min),A2-pp-drift,4,118.8,26.11.0,True
+seeds_1-5,Hybrid wait p95 (feed min),A2-pp-drift,5,210.0,26.11.0,True
+seeds_1-5,Hybrid wait p95 (feed min),A2-pp-drift,median,186.6,,True
+seeds_1-5,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A1-pp-hidden,1,0.2,26.11.0,True
+seeds_1-5,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A1-pp-hidden,2,0.147,26.11.0,True
+seeds_1-5,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A1-pp-hidden,3,0.139,26.11.0,True
+seeds_1-5,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A1-pp-hidden,4,0.161,26.11.0,True
+seeds_1-5,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A1-pp-hidden,5,0.191,26.11.0,True
+seeds_1-5,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A1-pp-hidden,median,0.16,,True
+seeds_1-5,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A2-pp-drift,1,0.201,26.11.0,True
+seeds_1-5,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A2-pp-drift,2,0.147,26.11.0,True
+seeds_1-5,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A2-pp-drift,3,0.14,26.11.0,True
+seeds_1-5,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A2-pp-drift,4,0.162,26.11.0,True
+seeds_1-5,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A2-pp-drift,5,0.191,26.11.0,True
+seeds_1-5,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A2-pp-drift,median,0.16,,True
+seeds_1-5,"Error ratio at job start, median (ground truth, raw)",A1-pp-hidden,1,1.1768,26.11.0,True
+seeds_1-5,"Error ratio at job start, median (ground truth, raw)",A1-pp-hidden,2,1.0945,26.11.0,True
+seeds_1-5,"Error ratio at job start, median (ground truth, raw)",A1-pp-hidden,3,1.1203,26.11.0,True
+seeds_1-5,"Error ratio at job start, median (ground truth, raw)",A1-pp-hidden,4,1.0487,26.11.0,True
+seeds_1-5,"Error ratio at job start, median (ground truth, raw)",A1-pp-hidden,5,1.1299,26.11.0,True
+seeds_1-5,"Error ratio at job start, median (ground truth, raw)",A1-pp-hidden,median,1.12,,True
+seeds_1-5,"Error ratio at job start, median (ground truth, raw)",A2-pp-drift,1,1.1738,26.11.0,True
+seeds_1-5,"Error ratio at job start, median (ground truth, raw)",A2-pp-drift,2,1.0954,26.11.0,True
+seeds_1-5,"Error ratio at job start, median (ground truth, raw)",A2-pp-drift,3,1.1192,26.11.0,True
+seeds_1-5,"Error ratio at job start, median (ground truth, raw)",A2-pp-drift,4,1.0539,26.11.0,True
+seeds_1-5,"Error ratio at job start, median (ground truth, raw)",A2-pp-drift,5,1.0526,26.11.0,True
+seeds_1-5,"Error ratio at job start, median (ground truth, raw)",A2-pp-drift,median,1.1,,True
+seeds_1-5,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A1-pp-hidden,1,1.1768,26.11.0,True
+seeds_1-5,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A1-pp-hidden,2,1.087,26.11.0,True
+seeds_1-5,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A1-pp-hidden,3,1.1203,26.11.0,True
+seeds_1-5,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A1-pp-hidden,4,1.0487,26.11.0,True
+seeds_1-5,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A1-pp-hidden,5,1.1299,26.11.0,True
+seeds_1-5,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A1-pp-hidden,median,1.12,,True
+seeds_1-5,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A2-pp-drift,1,1.1738,26.11.0,True
+seeds_1-5,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A2-pp-drift,2,1.0878,26.11.0,True
+seeds_1-5,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A2-pp-drift,3,1.1192,26.11.0,True
+seeds_1-5,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A2-pp-drift,4,1.0425,26.11.0,True
+seeds_1-5,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A2-pp-drift,5,1.0526,26.11.0,True
+seeds_1-5,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A2-pp-drift,median,1.09,,True
+seeds_1-5,"Error ratio at job start, p95 (ground truth, raw)",A1-pp-hidden,1,1.4553,26.11.0,True
+seeds_1-5,"Error ratio at job start, p95 (ground truth, raw)",A1-pp-hidden,2,1.4372,26.11.0,True
+seeds_1-5,"Error ratio at job start, p95 (ground truth, raw)",A1-pp-hidden,3,1.3611,26.11.0,True
+seeds_1-5,"Error ratio at job start, p95 (ground truth, raw)",A1-pp-hidden,4,1.3653,26.11.0,True
+seeds_1-5,"Error ratio at job start, p95 (ground truth, raw)",A1-pp-hidden,5,1.4468,26.11.0,True
+seeds_1-5,"Error ratio at job start, p95 (ground truth, raw)",A1-pp-hidden,median,1.44,,True
+seeds_1-5,"Error ratio at job start, p95 (ground truth, raw)",A2-pp-drift,1,1.4645,26.11.0,True
+seeds_1-5,"Error ratio at job start, p95 (ground truth, raw)",A2-pp-drift,2,1.6294,26.11.0,True
+seeds_1-5,"Error ratio at job start, p95 (ground truth, raw)",A2-pp-drift,3,1.3602,26.11.0,True
+seeds_1-5,"Error ratio at job start, p95 (ground truth, raw)",A2-pp-drift,4,1.3627,26.11.0,True
+seeds_1-5,"Error ratio at job start, p95 (ground truth, raw)",A2-pp-drift,5,1.2974,26.11.0,True
+seeds_1-5,"Error ratio at job start, p95 (ground truth, raw)",A2-pp-drift,median,1.36,,True
+seeds_1-5,"Error ratio at job start, p95, starts corrected",A1-pp-hidden,1,1.4553,26.11.0,True
+seeds_1-5,"Error ratio at job start, p95, starts corrected",A1-pp-hidden,2,1.4137,26.11.0,True
+seeds_1-5,"Error ratio at job start, p95, starts corrected",A1-pp-hidden,3,1.3611,26.11.0,True
+seeds_1-5,"Error ratio at job start, p95, starts corrected",A1-pp-hidden,4,1.3653,26.11.0,True
+seeds_1-5,"Error ratio at job start, p95, starts corrected",A1-pp-hidden,5,1.4468,26.11.0,True
+seeds_1-5,"Error ratio at job start, p95, starts corrected",A1-pp-hidden,median,1.41,,True
+seeds_1-5,"Error ratio at job start, p95, starts corrected",A2-pp-drift,1,1.4645,26.11.0,True
+seeds_1-5,"Error ratio at job start, p95, starts corrected",A2-pp-drift,2,1.4144,26.11.0,True
+seeds_1-5,"Error ratio at job start, p95, starts corrected",A2-pp-drift,3,1.3602,26.11.0,True
+seeds_1-5,"Error ratio at job start, p95, starts corrected",A2-pp-drift,4,1.3459,26.11.0,True
+seeds_1-5,"Error ratio at job start, p95, starts corrected",A2-pp-drift,5,1.2974,26.11.0,True
+seeds_1-5,"Error ratio at job start, p95, starts corrected",A2-pp-drift,median,1.36,,True
+seeds_1-5,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A1-pp-hidden,1,0.3125,26.11.0,True
+seeds_1-5,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A1-pp-hidden,2,0.2105,26.11.0,True
+seeds_1-5,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A1-pp-hidden,3,0.2083,26.11.0,True
+seeds_1-5,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A1-pp-hidden,4,0.1852,26.11.0,True
+seeds_1-5,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A1-pp-hidden,5,0.2857,26.11.0,True
+seeds_1-5,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A1-pp-hidden,median,0.21,,True
+seeds_1-5,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A2-pp-drift,1,0.3125,26.11.0,True
+seeds_1-5,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A2-pp-drift,2,0.2105,26.11.0,True
+seeds_1-5,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A2-pp-drift,3,0.2083,26.11.0,True
+seeds_1-5,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A2-pp-drift,4,0.1852,26.11.0,True
+seeds_1-5,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A2-pp-drift,5,0.1905,26.11.0,True
+seeds_1-5,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A2-pp-drift,median,0.21,,True
+seeds_1-5,"Fraction started above Q, starts corrected",A1-pp-hidden,1,0.3125,26.11.0,True
+seeds_1-5,"Fraction started above Q, starts corrected",A1-pp-hidden,2,0.1579,26.11.0,True
+seeds_1-5,"Fraction started above Q, starts corrected",A1-pp-hidden,3,0.2083,26.11.0,True
+seeds_1-5,"Fraction started above Q, starts corrected",A1-pp-hidden,4,0.1852,26.11.0,True
+seeds_1-5,"Fraction started above Q, starts corrected",A1-pp-hidden,5,0.2857,26.11.0,True
+seeds_1-5,"Fraction started above Q, starts corrected",A1-pp-hidden,median,0.21,,True
+seeds_1-5,"Fraction started above Q, starts corrected",A2-pp-drift,1,0.3125,26.11.0,True
+seeds_1-5,"Fraction started above Q, starts corrected",A2-pp-drift,2,0.1579,26.11.0,True
+seeds_1-5,"Fraction started above Q, starts corrected",A2-pp-drift,3,0.2083,26.11.0,True
+seeds_1-5,"Fraction started above Q, starts corrected",A2-pp-drift,4,0.1481,26.11.0,True
+seeds_1-5,"Fraction started above Q, starts corrected",A2-pp-drift,5,0.1905,26.11.0,True
+seeds_1-5,"Fraction started above Q, starts corrected",A2-pp-drift,median,0.19,,True
+seeds_1-5,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A1-pp-hidden,1,,26.11.0,True
+seeds_1-5,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A1-pp-hidden,2,,26.11.0,True
+seeds_1-5,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A1-pp-hidden,3,,26.11.0,True
+seeds_1-5,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A1-pp-hidden,4,,26.11.0,True
+seeds_1-5,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A1-pp-hidden,5,,26.11.0,True
+seeds_1-5,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A1-pp-hidden,median,,,True
+seeds_1-5,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A2-pp-drift,1,4,26.11.0,True
+seeds_1-5,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A2-pp-drift,2,0,26.11.0,True
+seeds_1-5,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A2-pp-drift,3,0,26.11.0,True
+seeds_1-5,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A2-pp-drift,4,1,26.11.0,True
+seeds_1-5,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A2-pp-drift,5,2,26.11.0,True
+seeds_1-5,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A2-pp-drift,median,1,,True
+seeds_6-10,Unannounced drift recals that started during the run (both QPUs),A1-pp-hidden,6,2,26.11.0,True
+seeds_6-10,Unannounced drift recals that started during the run (both QPUs),A1-pp-hidden,7,3,26.11.0,True
+seeds_6-10,Unannounced drift recals that started during the run (both QPUs),A1-pp-hidden,8,1,26.11.0,True
+seeds_6-10,Unannounced drift recals that started during the run (both QPUs),A1-pp-hidden,9,4,26.11.0,True
+seeds_6-10,Unannounced drift recals that started during the run (both QPUs),A1-pp-hidden,10,0,26.11.0,True
+seeds_6-10,Unannounced drift recals that started during the run (both QPUs),A1-pp-hidden,median,2,,True
+seeds_6-10,Unannounced drift recals that started during the run (both QPUs),A2-pp-drift,6,2,26.11.0,True
+seeds_6-10,Unannounced drift recals that started during the run (both QPUs),A2-pp-drift,7,3,26.11.0,True
+seeds_6-10,Unannounced drift recals that started during the run (both QPUs),A2-pp-drift,8,1,26.11.0,True
+seeds_6-10,Unannounced drift recals that started during the run (both QPUs),A2-pp-drift,9,4,26.11.0,True
+seeds_6-10,Unannounced drift recals that started during the run (both QPUs),A2-pp-drift,10,0,26.11.0,True
+seeds_6-10,Unannounced drift recals that started during the run (both QPUs),A2-pp-drift,median,2,,True
+seeds_6-10,"Overlap from drift recals (true windows, feed min)",A1-pp-hidden,6,0.0,26.11.0,True
+seeds_6-10,"Overlap from drift recals (true windows, feed min)",A1-pp-hidden,7,80.0,26.11.0,True
+seeds_6-10,"Overlap from drift recals (true windows, feed min)",A1-pp-hidden,8,0.0,26.11.0,True
+seeds_6-10,"Overlap from drift recals (true windows, feed min)",A1-pp-hidden,9,0.0,26.11.0,True
+seeds_6-10,"Overlap from drift recals (true windows, feed min)",A1-pp-hidden,10,0.0,26.11.0,True
+seeds_6-10,"Overlap from drift recals (true windows, feed min)",A1-pp-hidden,median,0.0,,True
+seeds_6-10,"Overlap from drift recals (true windows, feed min)",A2-pp-drift,6,0.0,26.11.0,True
+seeds_6-10,"Overlap from drift recals (true windows, feed min)",A2-pp-drift,7,0.0,26.11.0,True
+seeds_6-10,"Overlap from drift recals (true windows, feed min)",A2-pp-drift,8,0.0,26.11.0,True
+seeds_6-10,"Overlap from drift recals (true windows, feed min)",A2-pp-drift,9,0.0,26.11.0,True
+seeds_6-10,"Overlap from drift recals (true windows, feed min)",A2-pp-drift,10,0.0,26.11.0,True
+seeds_6-10,"Overlap from drift recals (true windows, feed min)",A2-pp-drift,median,0.0,,True
+seeds_6-10,Jobs that overlapped a drift recal (true windows),A1-pp-hidden,6,0,26.11.0,True
+seeds_6-10,Jobs that overlapped a drift recal (true windows),A1-pp-hidden,7,2,26.11.0,True
+seeds_6-10,Jobs that overlapped a drift recal (true windows),A1-pp-hidden,8,0,26.11.0,True
+seeds_6-10,Jobs that overlapped a drift recal (true windows),A1-pp-hidden,9,0,26.11.0,True
+seeds_6-10,Jobs that overlapped a drift recal (true windows),A1-pp-hidden,10,0,26.11.0,True
+seeds_6-10,Jobs that overlapped a drift recal (true windows),A1-pp-hidden,median,0,,True
+seeds_6-10,Jobs that overlapped a drift recal (true windows),A2-pp-drift,6,0,26.11.0,True
+seeds_6-10,Jobs that overlapped a drift recal (true windows),A2-pp-drift,7,0,26.11.0,True
+seeds_6-10,Jobs that overlapped a drift recal (true windows),A2-pp-drift,8,0,26.11.0,True
+seeds_6-10,Jobs that overlapped a drift recal (true windows),A2-pp-drift,9,0,26.11.0,True
+seeds_6-10,Jobs that overlapped a drift recal (true windows),A2-pp-drift,10,0,26.11.0,True
+seeds_6-10,Jobs that overlapped a drift recal (true windows),A2-pp-drift,median,0,,True
+seeds_6-10,"Overlap from announced quick/full recals (true windows, feed min)",A1-pp-hidden,6,0.0,26.11.0,True
+seeds_6-10,"Overlap from announced quick/full recals (true windows, feed min)",A1-pp-hidden,7,0.0,26.11.0,True
+seeds_6-10,"Overlap from announced quick/full recals (true windows, feed min)",A1-pp-hidden,8,0.0,26.11.0,True
+seeds_6-10,"Overlap from announced quick/full recals (true windows, feed min)",A1-pp-hidden,9,0.0,26.11.0,True
+seeds_6-10,"Overlap from announced quick/full recals (true windows, feed min)",A1-pp-hidden,10,0.0,26.11.0,True
+seeds_6-10,"Overlap from announced quick/full recals (true windows, feed min)",A1-pp-hidden,median,0.0,,True
+seeds_6-10,"Overlap from announced quick/full recals (true windows, feed min)",A2-pp-drift,6,0.0,26.11.0,True
+seeds_6-10,"Overlap from announced quick/full recals (true windows, feed min)",A2-pp-drift,7,0.0,26.11.0,True
+seeds_6-10,"Overlap from announced quick/full recals (true windows, feed min)",A2-pp-drift,8,0.0,26.11.0,True
+seeds_6-10,"Overlap from announced quick/full recals (true windows, feed min)",A2-pp-drift,9,0.0,26.11.0,True
+seeds_6-10,"Overlap from announced quick/full recals (true windows, feed min)",A2-pp-drift,10,0.0,26.11.0,True
+seeds_6-10,"Overlap from announced quick/full recals (true windows, feed min)",A2-pp-drift,median,0.0,,True
+seeds_6-10,Total recal overlap vs the feed's true windows (feed min),A1-pp-hidden,6,0.0,26.11.0,True
+seeds_6-10,Total recal overlap vs the feed's true windows (feed min),A1-pp-hidden,7,80.0,26.11.0,True
+seeds_6-10,Total recal overlap vs the feed's true windows (feed min),A1-pp-hidden,8,0.0,26.11.0,True
+seeds_6-10,Total recal overlap vs the feed's true windows (feed min),A1-pp-hidden,9,0.0,26.11.0,True
+seeds_6-10,Total recal overlap vs the feed's true windows (feed min),A1-pp-hidden,10,0.0,26.11.0,True
+seeds_6-10,Total recal overlap vs the feed's true windows (feed min),A1-pp-hidden,median,0.0,,True
+seeds_6-10,Total recal overlap vs the feed's true windows (feed min),A2-pp-drift,6,0.0,26.11.0,True
+seeds_6-10,Total recal overlap vs the feed's true windows (feed min),A2-pp-drift,7,0.0,26.11.0,True
+seeds_6-10,Total recal overlap vs the feed's true windows (feed min),A2-pp-drift,8,0.0,26.11.0,True
+seeds_6-10,Total recal overlap vs the feed's true windows (feed min),A2-pp-drift,9,0.0,26.11.0,True
+seeds_6-10,Total recal overlap vs the feed's true windows (feed min),A2-pp-drift,10,0.0,26.11.0,True
+seeds_6-10,Total recal overlap vs the feed's true windows (feed min),A2-pp-drift,median,0.0,,True
+seeds_6-10,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A1-pp-hidden,6,39.6,26.11.0,True
+seeds_6-10,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A1-pp-hidden,7,84.6,26.11.0,True
+seeds_6-10,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A1-pp-hidden,8,0.0,26.11.0,True
+seeds_6-10,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A1-pp-hidden,9,0.0,26.11.0,True
+seeds_6-10,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A1-pp-hidden,10,0.0,26.11.0,True
+seeds_6-10,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A1-pp-hidden,median,0.0,,True
+seeds_6-10,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A2-pp-drift,6,39.6,26.11.0,True
+seeds_6-10,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A2-pp-drift,7,0.0,26.11.0,True
+seeds_6-10,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A2-pp-drift,8,0.0,26.11.0,True
+seeds_6-10,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A2-pp-drift,9,0.0,26.11.0,True
+seeds_6-10,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A2-pp-drift,10,0.0,26.11.0,True
+seeds_6-10,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A2-pp-drift,median,0.0,,True
+seeds_6-10,QPU-only wait median (feed min),A1-pp-hidden,6,97.8,26.11.0,True
+seeds_6-10,QPU-only wait median (feed min),A1-pp-hidden,7,76.2,26.11.0,True
+seeds_6-10,QPU-only wait median (feed min),A1-pp-hidden,8,37.8,26.11.0,True
+seeds_6-10,QPU-only wait median (feed min),A1-pp-hidden,9,40.8,26.11.0,True
+seeds_6-10,QPU-only wait median (feed min),A1-pp-hidden,10,41.4,26.11.0,True
+seeds_6-10,QPU-only wait median (feed min),A1-pp-hidden,median,41.4,,True
+seeds_6-10,QPU-only wait median (feed min),A2-pp-drift,6,90.3,26.11.0,True
+seeds_6-10,QPU-only wait median (feed min),A2-pp-drift,7,106.2,26.11.0,True
+seeds_6-10,QPU-only wait median (feed min),A2-pp-drift,8,36.6,26.11.0,True
+seeds_6-10,QPU-only wait median (feed min),A2-pp-drift,9,56.4,26.11.0,True
+seeds_6-10,QPU-only wait median (feed min),A2-pp-drift,10,42.0,26.11.0,True
+seeds_6-10,QPU-only wait median (feed min),A2-pp-drift,median,56.4,,True
+seeds_6-10,QPU-only wait p95 (feed min),A1-pp-hidden,6,339.0,26.11.0,True
+seeds_6-10,QPU-only wait p95 (feed min),A1-pp-hidden,7,188.4,26.11.0,True
+seeds_6-10,QPU-only wait p95 (feed min),A1-pp-hidden,8,203.4,26.11.0,True
+seeds_6-10,QPU-only wait p95 (feed min),A1-pp-hidden,9,183.6,26.11.0,True
+seeds_6-10,QPU-only wait p95 (feed min),A1-pp-hidden,10,156.6,26.11.0,True
+seeds_6-10,QPU-only wait p95 (feed min),A1-pp-hidden,median,188.4,,True
+seeds_6-10,QPU-only wait p95 (feed min),A2-pp-drift,6,303.6,26.11.0,True
+seeds_6-10,QPU-only wait p95 (feed min),A2-pp-drift,7,235.8,26.11.0,True
+seeds_6-10,QPU-only wait p95 (feed min),A2-pp-drift,8,203.4,26.11.0,True
+seeds_6-10,QPU-only wait p95 (feed min),A2-pp-drift,9,220.2,26.11.0,True
+seeds_6-10,QPU-only wait p95 (feed min),A2-pp-drift,10,157.2,26.11.0,True
+seeds_6-10,QPU-only wait p95 (feed min),A2-pp-drift,median,220.2,,True
+seeds_6-10,Hybrid wait median (feed min),A1-pp-hidden,6,229.2,26.11.0,True
+seeds_6-10,Hybrid wait median (feed min),A1-pp-hidden,7,70.2,26.11.0,True
+seeds_6-10,Hybrid wait median (feed min),A1-pp-hidden,8,96.6,26.11.0,True
+seeds_6-10,Hybrid wait median (feed min),A1-pp-hidden,9,144.9,26.11.0,True
+seeds_6-10,Hybrid wait median (feed min),A1-pp-hidden,10,78.0,26.11.0,True
+seeds_6-10,Hybrid wait median (feed min),A1-pp-hidden,median,96.6,,True
+seeds_6-10,Hybrid wait median (feed min),A2-pp-drift,6,251.4,26.11.0,True
+seeds_6-10,Hybrid wait median (feed min),A2-pp-drift,7,84.6,26.11.0,True
+seeds_6-10,Hybrid wait median (feed min),A2-pp-drift,8,96.0,26.11.0,True
+seeds_6-10,Hybrid wait median (feed min),A2-pp-drift,9,180.0,26.11.0,True
+seeds_6-10,Hybrid wait median (feed min),A2-pp-drift,10,79.2,26.11.0,True
+seeds_6-10,Hybrid wait median (feed min),A2-pp-drift,median,96.0,,True
+seeds_6-10,Hybrid wait p95 (feed min),A1-pp-hidden,6,522.0,26.11.0,True
+seeds_6-10,Hybrid wait p95 (feed min),A1-pp-hidden,7,177.0,26.11.0,True
+seeds_6-10,Hybrid wait p95 (feed min),A1-pp-hidden,8,247.8,26.11.0,True
+seeds_6-10,Hybrid wait p95 (feed min),A1-pp-hidden,9,355.2,26.11.0,True
+seeds_6-10,Hybrid wait p95 (feed min),A1-pp-hidden,10,153.0,26.11.0,True
+seeds_6-10,Hybrid wait p95 (feed min),A1-pp-hidden,median,247.8,,True
+seeds_6-10,Hybrid wait p95 (feed min),A2-pp-drift,6,522.0,26.11.0,True
+seeds_6-10,Hybrid wait p95 (feed min),A2-pp-drift,7,404.4,26.11.0,True
+seeds_6-10,Hybrid wait p95 (feed min),A2-pp-drift,8,247.8,26.11.0,True
+seeds_6-10,Hybrid wait p95 (feed min),A2-pp-drift,9,355.2,26.11.0,True
+seeds_6-10,Hybrid wait p95 (feed min),A2-pp-drift,10,152.4,26.11.0,True
+seeds_6-10,Hybrid wait p95 (feed min),A2-pp-drift,median,355.2,,True
+seeds_6-10,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A1-pp-hidden,6,0.137,26.11.0,True
+seeds_6-10,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A1-pp-hidden,7,0.214,26.11.0,True
+seeds_6-10,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A1-pp-hidden,8,0.16,26.11.0,True
+seeds_6-10,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A1-pp-hidden,9,0.205,26.11.0,True
+seeds_6-10,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A1-pp-hidden,10,0.157,26.11.0,True
+seeds_6-10,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A1-pp-hidden,median,0.16,,True
+seeds_6-10,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A2-pp-drift,6,0.136,26.11.0,True
+seeds_6-10,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A2-pp-drift,7,0.199,26.11.0,True
+seeds_6-10,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A2-pp-drift,8,0.16,26.11.0,True
+seeds_6-10,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A2-pp-drift,9,0.205,26.11.0,True
+seeds_6-10,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A2-pp-drift,10,0.156,26.11.0,True
+seeds_6-10,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A2-pp-drift,median,0.16,,True
+seeds_6-10,"Error ratio at job start, median (ground truth, raw)",A1-pp-hidden,6,1.1235,26.11.0,True
+seeds_6-10,"Error ratio at job start, median (ground truth, raw)",A1-pp-hidden,7,1.0842,26.11.0,True
+seeds_6-10,"Error ratio at job start, median (ground truth, raw)",A1-pp-hidden,8,1.0807,26.11.0,True
+seeds_6-10,"Error ratio at job start, median (ground truth, raw)",A1-pp-hidden,9,1.1805,26.11.0,True
+seeds_6-10,"Error ratio at job start, median (ground truth, raw)",A1-pp-hidden,10,1.0965,26.11.0,True
+seeds_6-10,"Error ratio at job start, median (ground truth, raw)",A1-pp-hidden,median,1.1,,True
+seeds_6-10,"Error ratio at job start, median (ground truth, raw)",A2-pp-drift,6,1.1356,26.11.0,True
+seeds_6-10,"Error ratio at job start, median (ground truth, raw)",A2-pp-drift,7,1.139,26.11.0,True
+seeds_6-10,"Error ratio at job start, median (ground truth, raw)",A2-pp-drift,8,1.0793,26.11.0,True
+seeds_6-10,"Error ratio at job start, median (ground truth, raw)",A2-pp-drift,9,1.0867,26.11.0,True
+seeds_6-10,"Error ratio at job start, median (ground truth, raw)",A2-pp-drift,10,1.0976,26.11.0,True
+seeds_6-10,"Error ratio at job start, median (ground truth, raw)",A2-pp-drift,median,1.1,,True
+seeds_6-10,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A1-pp-hidden,6,1.1235,26.11.0,True
+seeds_6-10,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A1-pp-hidden,7,1.0842,26.11.0,True
+seeds_6-10,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A1-pp-hidden,8,1.0807,26.11.0,True
+seeds_6-10,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A1-pp-hidden,9,1.1805,26.11.0,True
+seeds_6-10,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A1-pp-hidden,10,1.0965,26.11.0,True
+seeds_6-10,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A1-pp-hidden,median,1.1,,True
+seeds_6-10,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A2-pp-drift,6,1.1356,26.11.0,True
+seeds_6-10,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A2-pp-drift,7,1.139,26.11.0,True
+seeds_6-10,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A2-pp-drift,8,1.0793,26.11.0,True
+seeds_6-10,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A2-pp-drift,9,1.0867,26.11.0,True
+seeds_6-10,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A2-pp-drift,10,1.0976,26.11.0,True
+seeds_6-10,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A2-pp-drift,median,1.1,,True
+seeds_6-10,"Error ratio at job start, p95 (ground truth, raw)",A1-pp-hidden,6,1.3774,26.11.0,True
+seeds_6-10,"Error ratio at job start, p95 (ground truth, raw)",A1-pp-hidden,7,1.4108,26.11.0,True
+seeds_6-10,"Error ratio at job start, p95 (ground truth, raw)",A1-pp-hidden,8,1.1784,26.11.0,True
+seeds_6-10,"Error ratio at job start, p95 (ground truth, raw)",A1-pp-hidden,9,1.4354,26.11.0,True
+seeds_6-10,"Error ratio at job start, p95 (ground truth, raw)",A1-pp-hidden,10,1.2654,26.11.0,True
+seeds_6-10,"Error ratio at job start, p95 (ground truth, raw)",A1-pp-hidden,median,1.38,,True
+seeds_6-10,"Error ratio at job start, p95 (ground truth, raw)",A2-pp-drift,6,1.3805,26.11.0,True
+seeds_6-10,"Error ratio at job start, p95 (ground truth, raw)",A2-pp-drift,7,1.3831,26.11.0,True
+seeds_6-10,"Error ratio at job start, p95 (ground truth, raw)",A2-pp-drift,8,1.1809,26.11.0,True
+seeds_6-10,"Error ratio at job start, p95 (ground truth, raw)",A2-pp-drift,9,1.4279,26.11.0,True
+seeds_6-10,"Error ratio at job start, p95 (ground truth, raw)",A2-pp-drift,10,1.2652,26.11.0,True
+seeds_6-10,"Error ratio at job start, p95 (ground truth, raw)",A2-pp-drift,median,1.38,,True
+seeds_6-10,"Error ratio at job start, p95, starts corrected",A1-pp-hidden,6,1.3774,26.11.0,True
+seeds_6-10,"Error ratio at job start, p95, starts corrected",A1-pp-hidden,7,1.4108,26.11.0,True
+seeds_6-10,"Error ratio at job start, p95, starts corrected",A1-pp-hidden,8,1.1784,26.11.0,True
+seeds_6-10,"Error ratio at job start, p95, starts corrected",A1-pp-hidden,9,1.4354,26.11.0,True
+seeds_6-10,"Error ratio at job start, p95, starts corrected",A1-pp-hidden,10,1.2654,26.11.0,True
+seeds_6-10,"Error ratio at job start, p95, starts corrected",A1-pp-hidden,median,1.38,,True
+seeds_6-10,"Error ratio at job start, p95, starts corrected",A2-pp-drift,6,1.3805,26.11.0,True
+seeds_6-10,"Error ratio at job start, p95, starts corrected",A2-pp-drift,7,1.3831,26.11.0,True
+seeds_6-10,"Error ratio at job start, p95, starts corrected",A2-pp-drift,8,1.1809,26.11.0,True
+seeds_6-10,"Error ratio at job start, p95, starts corrected",A2-pp-drift,9,1.4279,26.11.0,True
+seeds_6-10,"Error ratio at job start, p95, starts corrected",A2-pp-drift,10,1.2652,26.11.0,True
+seeds_6-10,"Error ratio at job start, p95, starts corrected",A2-pp-drift,median,1.38,,True
+seeds_6-10,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A1-pp-hidden,6,0.1765,26.11.0,True
+seeds_6-10,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A1-pp-hidden,7,0.2439,26.11.0,True
+seeds_6-10,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A1-pp-hidden,8,0.037,26.11.0,True
+seeds_6-10,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A1-pp-hidden,9,0.3793,26.11.0,True
+seeds_6-10,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A1-pp-hidden,10,0.0714,26.11.0,True
+seeds_6-10,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A1-pp-hidden,median,0.18,,True
+seeds_6-10,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A2-pp-drift,6,0.1515,26.11.0,True
+seeds_6-10,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A2-pp-drift,7,0.3171,26.11.0,True
+seeds_6-10,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A2-pp-drift,8,0.037,26.11.0,True
+seeds_6-10,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A2-pp-drift,9,0.3103,26.11.0,True
+seeds_6-10,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A2-pp-drift,10,0.0714,26.11.0,True
+seeds_6-10,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A2-pp-drift,median,0.15,,True
+seeds_6-10,"Fraction started above Q, starts corrected",A1-pp-hidden,6,0.1765,26.11.0,True
+seeds_6-10,"Fraction started above Q, starts corrected",A1-pp-hidden,7,0.2439,26.11.0,True
+seeds_6-10,"Fraction started above Q, starts corrected",A1-pp-hidden,8,0.037,26.11.0,True
+seeds_6-10,"Fraction started above Q, starts corrected",A1-pp-hidden,9,0.3793,26.11.0,True
+seeds_6-10,"Fraction started above Q, starts corrected",A1-pp-hidden,10,0.0714,26.11.0,True
+seeds_6-10,"Fraction started above Q, starts corrected",A1-pp-hidden,median,0.18,,True
+seeds_6-10,"Fraction started above Q, starts corrected",A2-pp-drift,6,0.1515,26.11.0,True
+seeds_6-10,"Fraction started above Q, starts corrected",A2-pp-drift,7,0.3171,26.11.0,True
+seeds_6-10,"Fraction started above Q, starts corrected",A2-pp-drift,8,0.037,26.11.0,True
+seeds_6-10,"Fraction started above Q, starts corrected",A2-pp-drift,9,0.3103,26.11.0,True
+seeds_6-10,"Fraction started above Q, starts corrected",A2-pp-drift,10,0.0714,26.11.0,True
+seeds_6-10,"Fraction started above Q, starts corrected",A2-pp-drift,median,0.15,,True
+seeds_6-10,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A1-pp-hidden,6,,26.11.0,True
+seeds_6-10,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A1-pp-hidden,7,,26.11.0,True
+seeds_6-10,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A1-pp-hidden,8,,26.11.0,True
+seeds_6-10,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A1-pp-hidden,9,,26.11.0,True
+seeds_6-10,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A1-pp-hidden,10,,26.11.0,True
+seeds_6-10,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A1-pp-hidden,median,,,True
+seeds_6-10,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A2-pp-drift,6,4,26.11.0,True
+seeds_6-10,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A2-pp-drift,7,4,26.11.0,True
+seeds_6-10,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A2-pp-drift,8,0,26.11.0,True
+seeds_6-10,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A2-pp-drift,9,4,26.11.0,True
+seeds_6-10,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A2-pp-drift,10,0,26.11.0,True
+seeds_6-10,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A2-pp-drift,median,4,,True
+seeds_1-10_pooled,Unannounced drift recals that started during the run (both QPUs),A1-pp-hidden,1,4,26.11.0,True
+seeds_1-10_pooled,Unannounced drift recals that started during the run (both QPUs),A1-pp-hidden,2,0,26.11.0,True
+seeds_1-10_pooled,Unannounced drift recals that started during the run (both QPUs),A1-pp-hidden,3,0,26.11.0,True
+seeds_1-10_pooled,Unannounced drift recals that started during the run (both QPUs),A1-pp-hidden,4,1,26.11.0,True
+seeds_1-10_pooled,Unannounced drift recals that started during the run (both QPUs),A1-pp-hidden,5,2,26.11.0,True
+seeds_1-10_pooled,Unannounced drift recals that started during the run (both QPUs),A1-pp-hidden,6,2,26.11.0,True
+seeds_1-10_pooled,Unannounced drift recals that started during the run (both QPUs),A1-pp-hidden,7,3,26.11.0,True
+seeds_1-10_pooled,Unannounced drift recals that started during the run (both QPUs),A1-pp-hidden,8,1,26.11.0,True
+seeds_1-10_pooled,Unannounced drift recals that started during the run (both QPUs),A1-pp-hidden,9,4,26.11.0,True
+seeds_1-10_pooled,Unannounced drift recals that started during the run (both QPUs),A1-pp-hidden,10,0,26.11.0,True
+seeds_1-10_pooled,Unannounced drift recals that started during the run (both QPUs),A1-pp-hidden,median,1.5,,True
+seeds_1-10_pooled,Unannounced drift recals that started during the run (both QPUs),A2-pp-drift,1,4,26.11.0,True
+seeds_1-10_pooled,Unannounced drift recals that started during the run (both QPUs),A2-pp-drift,2,0,26.11.0,True
+seeds_1-10_pooled,Unannounced drift recals that started during the run (both QPUs),A2-pp-drift,3,0,26.11.0,True
+seeds_1-10_pooled,Unannounced drift recals that started during the run (both QPUs),A2-pp-drift,4,1,26.11.0,True
+seeds_1-10_pooled,Unannounced drift recals that started during the run (both QPUs),A2-pp-drift,5,2,26.11.0,True
+seeds_1-10_pooled,Unannounced drift recals that started during the run (both QPUs),A2-pp-drift,6,2,26.11.0,True
+seeds_1-10_pooled,Unannounced drift recals that started during the run (both QPUs),A2-pp-drift,7,3,26.11.0,True
+seeds_1-10_pooled,Unannounced drift recals that started during the run (both QPUs),A2-pp-drift,8,1,26.11.0,True
+seeds_1-10_pooled,Unannounced drift recals that started during the run (both QPUs),A2-pp-drift,9,4,26.11.0,True
+seeds_1-10_pooled,Unannounced drift recals that started during the run (both QPUs),A2-pp-drift,10,0,26.11.0,True
+seeds_1-10_pooled,Unannounced drift recals that started during the run (both QPUs),A2-pp-drift,median,1.5,,True
+seeds_1-10_pooled,"Overlap from drift recals (true windows, feed min)",A1-pp-hidden,1,28.9,26.11.0,True
+seeds_1-10_pooled,"Overlap from drift recals (true windows, feed min)",A1-pp-hidden,2,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from drift recals (true windows, feed min)",A1-pp-hidden,3,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from drift recals (true windows, feed min)",A1-pp-hidden,4,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from drift recals (true windows, feed min)",A1-pp-hidden,5,8.4,26.11.0,True
+seeds_1-10_pooled,"Overlap from drift recals (true windows, feed min)",A1-pp-hidden,6,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from drift recals (true windows, feed min)",A1-pp-hidden,7,80.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from drift recals (true windows, feed min)",A1-pp-hidden,8,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from drift recals (true windows, feed min)",A1-pp-hidden,9,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from drift recals (true windows, feed min)",A1-pp-hidden,10,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from drift recals (true windows, feed min)",A1-pp-hidden,median,0.0,,True
+seeds_1-10_pooled,"Overlap from drift recals (true windows, feed min)",A2-pp-drift,1,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from drift recals (true windows, feed min)",A2-pp-drift,2,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from drift recals (true windows, feed min)",A2-pp-drift,3,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from drift recals (true windows, feed min)",A2-pp-drift,4,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from drift recals (true windows, feed min)",A2-pp-drift,5,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from drift recals (true windows, feed min)",A2-pp-drift,6,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from drift recals (true windows, feed min)",A2-pp-drift,7,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from drift recals (true windows, feed min)",A2-pp-drift,8,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from drift recals (true windows, feed min)",A2-pp-drift,9,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from drift recals (true windows, feed min)",A2-pp-drift,10,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from drift recals (true windows, feed min)",A2-pp-drift,median,0.0,,True
+seeds_1-10_pooled,Jobs that overlapped a drift recal (true windows),A1-pp-hidden,1,1,26.11.0,True
+seeds_1-10_pooled,Jobs that overlapped a drift recal (true windows),A1-pp-hidden,2,0,26.11.0,True
+seeds_1-10_pooled,Jobs that overlapped a drift recal (true windows),A1-pp-hidden,3,0,26.11.0,True
+seeds_1-10_pooled,Jobs that overlapped a drift recal (true windows),A1-pp-hidden,4,0,26.11.0,True
+seeds_1-10_pooled,Jobs that overlapped a drift recal (true windows),A1-pp-hidden,5,1,26.11.0,True
+seeds_1-10_pooled,Jobs that overlapped a drift recal (true windows),A1-pp-hidden,6,0,26.11.0,True
+seeds_1-10_pooled,Jobs that overlapped a drift recal (true windows),A1-pp-hidden,7,2,26.11.0,True
+seeds_1-10_pooled,Jobs that overlapped a drift recal (true windows),A1-pp-hidden,8,0,26.11.0,True
+seeds_1-10_pooled,Jobs that overlapped a drift recal (true windows),A1-pp-hidden,9,0,26.11.0,True
+seeds_1-10_pooled,Jobs that overlapped a drift recal (true windows),A1-pp-hidden,10,0,26.11.0,True
+seeds_1-10_pooled,Jobs that overlapped a drift recal (true windows),A1-pp-hidden,median,0.0,,True
+seeds_1-10_pooled,Jobs that overlapped a drift recal (true windows),A2-pp-drift,1,0,26.11.0,True
+seeds_1-10_pooled,Jobs that overlapped a drift recal (true windows),A2-pp-drift,2,0,26.11.0,True
+seeds_1-10_pooled,Jobs that overlapped a drift recal (true windows),A2-pp-drift,3,0,26.11.0,True
+seeds_1-10_pooled,Jobs that overlapped a drift recal (true windows),A2-pp-drift,4,0,26.11.0,True
+seeds_1-10_pooled,Jobs that overlapped a drift recal (true windows),A2-pp-drift,5,0,26.11.0,True
+seeds_1-10_pooled,Jobs that overlapped a drift recal (true windows),A2-pp-drift,6,0,26.11.0,True
+seeds_1-10_pooled,Jobs that overlapped a drift recal (true windows),A2-pp-drift,7,0,26.11.0,True
+seeds_1-10_pooled,Jobs that overlapped a drift recal (true windows),A2-pp-drift,8,0,26.11.0,True
+seeds_1-10_pooled,Jobs that overlapped a drift recal (true windows),A2-pp-drift,9,0,26.11.0,True
+seeds_1-10_pooled,Jobs that overlapped a drift recal (true windows),A2-pp-drift,10,0,26.11.0,True
+seeds_1-10_pooled,Jobs that overlapped a drift recal (true windows),A2-pp-drift,median,0.0,,True
+seeds_1-10_pooled,"Overlap from announced quick/full recals (true windows, feed min)",A1-pp-hidden,1,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from announced quick/full recals (true windows, feed min)",A1-pp-hidden,2,0.1,26.11.0,True
+seeds_1-10_pooled,"Overlap from announced quick/full recals (true windows, feed min)",A1-pp-hidden,3,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from announced quick/full recals (true windows, feed min)",A1-pp-hidden,4,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from announced quick/full recals (true windows, feed min)",A1-pp-hidden,5,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from announced quick/full recals (true windows, feed min)",A1-pp-hidden,6,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from announced quick/full recals (true windows, feed min)",A1-pp-hidden,7,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from announced quick/full recals (true windows, feed min)",A1-pp-hidden,8,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from announced quick/full recals (true windows, feed min)",A1-pp-hidden,9,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from announced quick/full recals (true windows, feed min)",A1-pp-hidden,10,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from announced quick/full recals (true windows, feed min)",A1-pp-hidden,median,0.0,,True
+seeds_1-10_pooled,"Overlap from announced quick/full recals (true windows, feed min)",A2-pp-drift,1,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from announced quick/full recals (true windows, feed min)",A2-pp-drift,2,0.1,26.11.0,True
+seeds_1-10_pooled,"Overlap from announced quick/full recals (true windows, feed min)",A2-pp-drift,3,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from announced quick/full recals (true windows, feed min)",A2-pp-drift,4,0.3,26.11.0,True
+seeds_1-10_pooled,"Overlap from announced quick/full recals (true windows, feed min)",A2-pp-drift,5,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from announced quick/full recals (true windows, feed min)",A2-pp-drift,6,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from announced quick/full recals (true windows, feed min)",A2-pp-drift,7,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from announced quick/full recals (true windows, feed min)",A2-pp-drift,8,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from announced quick/full recals (true windows, feed min)",A2-pp-drift,9,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from announced quick/full recals (true windows, feed min)",A2-pp-drift,10,0.0,26.11.0,True
+seeds_1-10_pooled,"Overlap from announced quick/full recals (true windows, feed min)",A2-pp-drift,median,0.0,,True
+seeds_1-10_pooled,Total recal overlap vs the feed's true windows (feed min),A1-pp-hidden,1,28.9,26.11.0,True
+seeds_1-10_pooled,Total recal overlap vs the feed's true windows (feed min),A1-pp-hidden,2,0.1,26.11.0,True
+seeds_1-10_pooled,Total recal overlap vs the feed's true windows (feed min),A1-pp-hidden,3,0.0,26.11.0,True
+seeds_1-10_pooled,Total recal overlap vs the feed's true windows (feed min),A1-pp-hidden,4,0.0,26.11.0,True
+seeds_1-10_pooled,Total recal overlap vs the feed's true windows (feed min),A1-pp-hidden,5,8.4,26.11.0,True
+seeds_1-10_pooled,Total recal overlap vs the feed's true windows (feed min),A1-pp-hidden,6,0.0,26.11.0,True
+seeds_1-10_pooled,Total recal overlap vs the feed's true windows (feed min),A1-pp-hidden,7,80.0,26.11.0,True
+seeds_1-10_pooled,Total recal overlap vs the feed's true windows (feed min),A1-pp-hidden,8,0.0,26.11.0,True
+seeds_1-10_pooled,Total recal overlap vs the feed's true windows (feed min),A1-pp-hidden,9,0.0,26.11.0,True
+seeds_1-10_pooled,Total recal overlap vs the feed's true windows (feed min),A1-pp-hidden,10,0.0,26.11.0,True
+seeds_1-10_pooled,Total recal overlap vs the feed's true windows (feed min),A1-pp-hidden,median,0.0,,True
+seeds_1-10_pooled,Total recal overlap vs the feed's true windows (feed min),A2-pp-drift,1,0.0,26.11.0,True
+seeds_1-10_pooled,Total recal overlap vs the feed's true windows (feed min),A2-pp-drift,2,0.1,26.11.0,True
+seeds_1-10_pooled,Total recal overlap vs the feed's true windows (feed min),A2-pp-drift,3,0.0,26.11.0,True
+seeds_1-10_pooled,Total recal overlap vs the feed's true windows (feed min),A2-pp-drift,4,0.3,26.11.0,True
+seeds_1-10_pooled,Total recal overlap vs the feed's true windows (feed min),A2-pp-drift,5,0.0,26.11.0,True
+seeds_1-10_pooled,Total recal overlap vs the feed's true windows (feed min),A2-pp-drift,6,0.0,26.11.0,True
+seeds_1-10_pooled,Total recal overlap vs the feed's true windows (feed min),A2-pp-drift,7,0.0,26.11.0,True
+seeds_1-10_pooled,Total recal overlap vs the feed's true windows (feed min),A2-pp-drift,8,0.0,26.11.0,True
+seeds_1-10_pooled,Total recal overlap vs the feed's true windows (feed min),A2-pp-drift,9,0.0,26.11.0,True
+seeds_1-10_pooled,Total recal overlap vs the feed's true windows (feed min),A2-pp-drift,10,0.0,26.11.0,True
+seeds_1-10_pooled,Total recal overlap vs the feed's true windows (feed min),A2-pp-drift,median,0.0,,True
+seeds_1-10_pooled,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A1-pp-hidden,1,28.2,26.11.0,True
+seeds_1-10_pooled,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A1-pp-hidden,2,0.0,26.11.0,True
+seeds_1-10_pooled,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A1-pp-hidden,3,0.0,26.11.0,True
+seeds_1-10_pooled,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A1-pp-hidden,4,0.0,26.11.0,True
+seeds_1-10_pooled,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A1-pp-hidden,5,4.2,26.11.0,True
+seeds_1-10_pooled,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A1-pp-hidden,6,39.6,26.11.0,True
+seeds_1-10_pooled,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A1-pp-hidden,7,84.6,26.11.0,True
+seeds_1-10_pooled,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A1-pp-hidden,8,0.0,26.11.0,True
+seeds_1-10_pooled,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A1-pp-hidden,9,0.0,26.11.0,True
+seeds_1-10_pooled,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A1-pp-hidden,10,0.0,26.11.0,True
+seeds_1-10_pooled,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A1-pp-hidden,median,0.0,,True
+seeds_1-10_pooled,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A2-pp-drift,1,0.0,26.11.0,True
+seeds_1-10_pooled,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A2-pp-drift,2,0.0,26.11.0,True
+seeds_1-10_pooled,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A2-pp-drift,3,0.0,26.11.0,True
+seeds_1-10_pooled,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A2-pp-drift,4,0.0,26.11.0,True
+seeds_1-10_pooled,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A2-pp-drift,5,0.0,26.11.0,True
+seeds_1-10_pooled,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A2-pp-drift,6,39.6,26.11.0,True
+seeds_1-10_pooled,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A2-pp-drift,7,0.0,26.11.0,True
+seeds_1-10_pooled,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A2-pp-drift,8,0.0,26.11.0,True
+seeds_1-10_pooled,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A2-pp-drift,9,0.0,26.11.0,True
+seeds_1-10_pooled,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A2-pp-drift,10,0.0,26.11.0,True
+seeds_1-10_pooled,"Total recal overlap, PR #5 metric (poll-time windows, feed min)",A2-pp-drift,median,0.0,,True
+seeds_1-10_pooled,QPU-only wait median (feed min),A1-pp-hidden,1,88.2,26.11.0,True
+seeds_1-10_pooled,QPU-only wait median (feed min),A1-pp-hidden,2,24.6,26.11.0,True
+seeds_1-10_pooled,QPU-only wait median (feed min),A1-pp-hidden,3,72.6,26.11.0,True
+seeds_1-10_pooled,QPU-only wait median (feed min),A1-pp-hidden,4,1.8,26.11.0,True
+seeds_1-10_pooled,QPU-only wait median (feed min),A1-pp-hidden,5,30.0,26.11.0,True
+seeds_1-10_pooled,QPU-only wait median (feed min),A1-pp-hidden,6,97.8,26.11.0,True
+seeds_1-10_pooled,QPU-only wait median (feed min),A1-pp-hidden,7,76.2,26.11.0,True
+seeds_1-10_pooled,QPU-only wait median (feed min),A1-pp-hidden,8,37.8,26.11.0,True
+seeds_1-10_pooled,QPU-only wait median (feed min),A1-pp-hidden,9,40.8,26.11.0,True
+seeds_1-10_pooled,QPU-only wait median (feed min),A1-pp-hidden,10,41.4,26.11.0,True
+seeds_1-10_pooled,QPU-only wait median (feed min),A1-pp-hidden,median,41.1,,True
+seeds_1-10_pooled,QPU-only wait median (feed min),A2-pp-drift,1,87.6,26.11.0,True
+seeds_1-10_pooled,QPU-only wait median (feed min),A2-pp-drift,2,24.9,26.11.0,True
+seeds_1-10_pooled,QPU-only wait median (feed min),A2-pp-drift,3,72.0,26.11.0,True
+seeds_1-10_pooled,QPU-only wait median (feed min),A2-pp-drift,4,1.8,26.11.0,True
+seeds_1-10_pooled,QPU-only wait median (feed min),A2-pp-drift,5,51.9,26.11.0,True
+seeds_1-10_pooled,QPU-only wait median (feed min),A2-pp-drift,6,90.3,26.11.0,True
+seeds_1-10_pooled,QPU-only wait median (feed min),A2-pp-drift,7,106.2,26.11.0,True
+seeds_1-10_pooled,QPU-only wait median (feed min),A2-pp-drift,8,36.6,26.11.0,True
+seeds_1-10_pooled,QPU-only wait median (feed min),A2-pp-drift,9,56.4,26.11.0,True
+seeds_1-10_pooled,QPU-only wait median (feed min),A2-pp-drift,10,42.0,26.11.0,True
+seeds_1-10_pooled,QPU-only wait median (feed min),A2-pp-drift,median,54.15,,True
+seeds_1-10_pooled,QPU-only wait p95 (feed min),A1-pp-hidden,1,230.4,26.11.0,True
+seeds_1-10_pooled,QPU-only wait p95 (feed min),A1-pp-hidden,2,223.8,26.11.0,True
+seeds_1-10_pooled,QPU-only wait p95 (feed min),A1-pp-hidden,3,250.8,26.11.0,True
+seeds_1-10_pooled,QPU-only wait p95 (feed min),A1-pp-hidden,4,174.0,26.11.0,True
+seeds_1-10_pooled,QPU-only wait p95 (feed min),A1-pp-hidden,5,213.0,26.11.0,True
+seeds_1-10_pooled,QPU-only wait p95 (feed min),A1-pp-hidden,6,339.0,26.11.0,True
+seeds_1-10_pooled,QPU-only wait p95 (feed min),A1-pp-hidden,7,188.4,26.11.0,True
+seeds_1-10_pooled,QPU-only wait p95 (feed min),A1-pp-hidden,8,203.4,26.11.0,True
+seeds_1-10_pooled,QPU-only wait p95 (feed min),A1-pp-hidden,9,183.6,26.11.0,True
+seeds_1-10_pooled,QPU-only wait p95 (feed min),A1-pp-hidden,10,156.6,26.11.0,True
+seeds_1-10_pooled,QPU-only wait p95 (feed min),A1-pp-hidden,median,208.2,,True
+seeds_1-10_pooled,QPU-only wait p95 (feed min),A2-pp-drift,1,230.4,26.11.0,True
+seeds_1-10_pooled,QPU-only wait p95 (feed min),A2-pp-drift,2,223.8,26.11.0,True
+seeds_1-10_pooled,QPU-only wait p95 (feed min),A2-pp-drift,3,250.8,26.11.0,True
+seeds_1-10_pooled,QPU-only wait p95 (feed min),A2-pp-drift,4,174.6,26.11.0,True
+seeds_1-10_pooled,QPU-only wait p95 (feed min),A2-pp-drift,5,210.0,26.11.0,True
+seeds_1-10_pooled,QPU-only wait p95 (feed min),A2-pp-drift,6,303.6,26.11.0,True
+seeds_1-10_pooled,QPU-only wait p95 (feed min),A2-pp-drift,7,235.8,26.11.0,True
+seeds_1-10_pooled,QPU-only wait p95 (feed min),A2-pp-drift,8,203.4,26.11.0,True
+seeds_1-10_pooled,QPU-only wait p95 (feed min),A2-pp-drift,9,220.2,26.11.0,True
+seeds_1-10_pooled,QPU-only wait p95 (feed min),A2-pp-drift,10,157.2,26.11.0,True
+seeds_1-10_pooled,QPU-only wait p95 (feed min),A2-pp-drift,median,222.0,,True
+seeds_1-10_pooled,Hybrid wait median (feed min),A1-pp-hidden,1,78.0,26.11.0,True
+seeds_1-10_pooled,Hybrid wait median (feed min),A1-pp-hidden,2,82.2,26.11.0,True
+seeds_1-10_pooled,Hybrid wait median (feed min),A1-pp-hidden,3,70.2,26.11.0,True
+seeds_1-10_pooled,Hybrid wait median (feed min),A1-pp-hidden,4,1.8,26.11.0,True
+seeds_1-10_pooled,Hybrid wait median (feed min),A1-pp-hidden,5,148.8,26.11.0,True
+seeds_1-10_pooled,Hybrid wait median (feed min),A1-pp-hidden,6,229.2,26.11.0,True
+seeds_1-10_pooled,Hybrid wait median (feed min),A1-pp-hidden,7,70.2,26.11.0,True
+seeds_1-10_pooled,Hybrid wait median (feed min),A1-pp-hidden,8,96.6,26.11.0,True
+seeds_1-10_pooled,Hybrid wait median (feed min),A1-pp-hidden,9,144.9,26.11.0,True
+seeds_1-10_pooled,Hybrid wait median (feed min),A1-pp-hidden,10,78.0,26.11.0,True
+seeds_1-10_pooled,Hybrid wait median (feed min),A1-pp-hidden,median,80.1,,True
+seeds_1-10_pooled,Hybrid wait median (feed min),A2-pp-drift,1,78.0,26.11.0,True
+seeds_1-10_pooled,Hybrid wait median (feed min),A2-pp-drift,2,75.6,26.11.0,True
+seeds_1-10_pooled,Hybrid wait median (feed min),A2-pp-drift,3,70.2,26.11.0,True
+seeds_1-10_pooled,Hybrid wait median (feed min),A2-pp-drift,4,4.8,26.11.0,True
+seeds_1-10_pooled,Hybrid wait median (feed min),A2-pp-drift,5,148.2,26.11.0,True
+seeds_1-10_pooled,Hybrid wait median (feed min),A2-pp-drift,6,251.4,26.11.0,True
+seeds_1-10_pooled,Hybrid wait median (feed min),A2-pp-drift,7,84.6,26.11.0,True
+seeds_1-10_pooled,Hybrid wait median (feed min),A2-pp-drift,8,96.0,26.11.0,True
+seeds_1-10_pooled,Hybrid wait median (feed min),A2-pp-drift,9,180.0,26.11.0,True
+seeds_1-10_pooled,Hybrid wait median (feed min),A2-pp-drift,10,79.2,26.11.0,True
+seeds_1-10_pooled,Hybrid wait median (feed min),A2-pp-drift,median,81.9,,True
+seeds_1-10_pooled,Hybrid wait p95 (feed min),A1-pp-hidden,1,186.6,26.11.0,True
+seeds_1-10_pooled,Hybrid wait p95 (feed min),A1-pp-hidden,2,127.2,26.11.0,True
+seeds_1-10_pooled,Hybrid wait p95 (feed min),A1-pp-hidden,3,215.4,26.11.0,True
+seeds_1-10_pooled,Hybrid wait p95 (feed min),A1-pp-hidden,4,118.2,26.11.0,True
+seeds_1-10_pooled,Hybrid wait p95 (feed min),A1-pp-hidden,5,210.0,26.11.0,True
+seeds_1-10_pooled,Hybrid wait p95 (feed min),A1-pp-hidden,6,522.0,26.11.0,True
+seeds_1-10_pooled,Hybrid wait p95 (feed min),A1-pp-hidden,7,177.0,26.11.0,True
+seeds_1-10_pooled,Hybrid wait p95 (feed min),A1-pp-hidden,8,247.8,26.11.0,True
+seeds_1-10_pooled,Hybrid wait p95 (feed min),A1-pp-hidden,9,355.2,26.11.0,True
+seeds_1-10_pooled,Hybrid wait p95 (feed min),A1-pp-hidden,10,153.0,26.11.0,True
+seeds_1-10_pooled,Hybrid wait p95 (feed min),A1-pp-hidden,median,198.3,,True
+seeds_1-10_pooled,Hybrid wait p95 (feed min),A2-pp-drift,1,186.6,26.11.0,True
+seeds_1-10_pooled,Hybrid wait p95 (feed min),A2-pp-drift,2,127.8,26.11.0,True
+seeds_1-10_pooled,Hybrid wait p95 (feed min),A2-pp-drift,3,215.4,26.11.0,True
+seeds_1-10_pooled,Hybrid wait p95 (feed min),A2-pp-drift,4,118.8,26.11.0,True
+seeds_1-10_pooled,Hybrid wait p95 (feed min),A2-pp-drift,5,210.0,26.11.0,True
+seeds_1-10_pooled,Hybrid wait p95 (feed min),A2-pp-drift,6,522.0,26.11.0,True
+seeds_1-10_pooled,Hybrid wait p95 (feed min),A2-pp-drift,7,404.4,26.11.0,True
+seeds_1-10_pooled,Hybrid wait p95 (feed min),A2-pp-drift,8,247.8,26.11.0,True
+seeds_1-10_pooled,Hybrid wait p95 (feed min),A2-pp-drift,9,355.2,26.11.0,True
+seeds_1-10_pooled,Hybrid wait p95 (feed min),A2-pp-drift,10,152.4,26.11.0,True
+seeds_1-10_pooled,Hybrid wait p95 (feed min),A2-pp-drift,median,212.7,,True
+seeds_1-10_pooled,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A1-pp-hidden,1,0.2,26.11.0,True
+seeds_1-10_pooled,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A1-pp-hidden,2,0.147,26.11.0,True
+seeds_1-10_pooled,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A1-pp-hidden,3,0.139,26.11.0,True
+seeds_1-10_pooled,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A1-pp-hidden,4,0.161,26.11.0,True
+seeds_1-10_pooled,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A1-pp-hidden,5,0.191,26.11.0,True
+seeds_1-10_pooled,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A1-pp-hidden,6,0.137,26.11.0,True
+seeds_1-10_pooled,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A1-pp-hidden,7,0.214,26.11.0,True
+seeds_1-10_pooled,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A1-pp-hidden,8,0.16,26.11.0,True
+seeds_1-10_pooled,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A1-pp-hidden,9,0.205,26.11.0,True
+seeds_1-10_pooled,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A1-pp-hidden,10,0.157,26.11.0,True
+seeds_1-10_pooled,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A1-pp-hidden,median,0.16,,True
+seeds_1-10_pooled,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A2-pp-drift,1,0.201,26.11.0,True
+seeds_1-10_pooled,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A2-pp-drift,2,0.147,26.11.0,True
+seeds_1-10_pooled,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A2-pp-drift,3,0.14,26.11.0,True
+seeds_1-10_pooled,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A2-pp-drift,4,0.162,26.11.0,True
+seeds_1-10_pooled,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A2-pp-drift,5,0.191,26.11.0,True
+seeds_1-10_pooled,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A2-pp-drift,6,0.136,26.11.0,True
+seeds_1-10_pooled,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A2-pp-drift,7,0.199,26.11.0,True
+seeds_1-10_pooled,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A2-pp-drift,8,0.16,26.11.0,True
+seeds_1-10_pooled,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A2-pp-drift,9,0.205,26.11.0,True
+seeds_1-10_pooled,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A2-pp-drift,10,0.156,26.11.0,True
+seeds_1-10_pooled,"QPU time paused by a recal, any kind (fraction of the run's feed time)",A2-pp-drift,median,0.16,,True
+seeds_1-10_pooled,"Error ratio at job start, median (ground truth, raw)",A1-pp-hidden,1,1.1768,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median (ground truth, raw)",A1-pp-hidden,2,1.0945,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median (ground truth, raw)",A1-pp-hidden,3,1.1203,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median (ground truth, raw)",A1-pp-hidden,4,1.0487,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median (ground truth, raw)",A1-pp-hidden,5,1.1299,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median (ground truth, raw)",A1-pp-hidden,6,1.1235,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median (ground truth, raw)",A1-pp-hidden,7,1.0842,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median (ground truth, raw)",A1-pp-hidden,8,1.0807,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median (ground truth, raw)",A1-pp-hidden,9,1.1805,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median (ground truth, raw)",A1-pp-hidden,10,1.0965,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median (ground truth, raw)",A1-pp-hidden,median,1.11,,True
+seeds_1-10_pooled,"Error ratio at job start, median (ground truth, raw)",A2-pp-drift,1,1.1738,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median (ground truth, raw)",A2-pp-drift,2,1.0954,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median (ground truth, raw)",A2-pp-drift,3,1.1192,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median (ground truth, raw)",A2-pp-drift,4,1.0539,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median (ground truth, raw)",A2-pp-drift,5,1.0526,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median (ground truth, raw)",A2-pp-drift,6,1.1356,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median (ground truth, raw)",A2-pp-drift,7,1.139,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median (ground truth, raw)",A2-pp-drift,8,1.0793,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median (ground truth, raw)",A2-pp-drift,9,1.0867,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median (ground truth, raw)",A2-pp-drift,10,1.0976,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median (ground truth, raw)",A2-pp-drift,median,1.1,,True
+seeds_1-10_pooled,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A1-pp-hidden,1,1.1768,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A1-pp-hidden,2,1.087,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A1-pp-hidden,3,1.1203,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A1-pp-hidden,4,1.0487,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A1-pp-hidden,5,1.1299,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A1-pp-hidden,6,1.1235,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A1-pp-hidden,7,1.0842,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A1-pp-hidden,8,1.0807,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A1-pp-hidden,9,1.1805,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A1-pp-hidden,10,1.0965,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A1-pp-hidden,median,1.11,,True
+seeds_1-10_pooled,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A2-pp-drift,1,1.1738,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A2-pp-drift,2,1.0878,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A2-pp-drift,3,1.1192,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A2-pp-drift,4,1.0425,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A2-pp-drift,5,1.0526,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A2-pp-drift,6,1.1356,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A2-pp-drift,7,1.139,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A2-pp-drift,8,1.0793,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A2-pp-drift,9,1.0867,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A2-pp-drift,10,1.0976,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, median, starts corrected for 1 s sacct resolution",A2-pp-drift,median,1.09,,True
+seeds_1-10_pooled,"Error ratio at job start, p95 (ground truth, raw)",A1-pp-hidden,1,1.4553,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95 (ground truth, raw)",A1-pp-hidden,2,1.4372,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95 (ground truth, raw)",A1-pp-hidden,3,1.3611,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95 (ground truth, raw)",A1-pp-hidden,4,1.3653,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95 (ground truth, raw)",A1-pp-hidden,5,1.4468,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95 (ground truth, raw)",A1-pp-hidden,6,1.3774,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95 (ground truth, raw)",A1-pp-hidden,7,1.4108,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95 (ground truth, raw)",A1-pp-hidden,8,1.1784,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95 (ground truth, raw)",A1-pp-hidden,9,1.4354,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95 (ground truth, raw)",A1-pp-hidden,10,1.2654,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95 (ground truth, raw)",A1-pp-hidden,median,1.39,,True
+seeds_1-10_pooled,"Error ratio at job start, p95 (ground truth, raw)",A2-pp-drift,1,1.4645,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95 (ground truth, raw)",A2-pp-drift,2,1.6294,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95 (ground truth, raw)",A2-pp-drift,3,1.3602,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95 (ground truth, raw)",A2-pp-drift,4,1.3627,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95 (ground truth, raw)",A2-pp-drift,5,1.2974,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95 (ground truth, raw)",A2-pp-drift,6,1.3805,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95 (ground truth, raw)",A2-pp-drift,7,1.3831,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95 (ground truth, raw)",A2-pp-drift,8,1.1809,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95 (ground truth, raw)",A2-pp-drift,9,1.4279,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95 (ground truth, raw)",A2-pp-drift,10,1.2652,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95 (ground truth, raw)",A2-pp-drift,median,1.37,,True
+seeds_1-10_pooled,"Error ratio at job start, p95, starts corrected",A1-pp-hidden,1,1.4553,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95, starts corrected",A1-pp-hidden,2,1.4137,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95, starts corrected",A1-pp-hidden,3,1.3611,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95, starts corrected",A1-pp-hidden,4,1.3653,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95, starts corrected",A1-pp-hidden,5,1.4468,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95, starts corrected",A1-pp-hidden,6,1.3774,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95, starts corrected",A1-pp-hidden,7,1.4108,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95, starts corrected",A1-pp-hidden,8,1.1784,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95, starts corrected",A1-pp-hidden,9,1.4354,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95, starts corrected",A1-pp-hidden,10,1.2654,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95, starts corrected",A1-pp-hidden,median,1.39,,True
+seeds_1-10_pooled,"Error ratio at job start, p95, starts corrected",A2-pp-drift,1,1.4645,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95, starts corrected",A2-pp-drift,2,1.4144,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95, starts corrected",A2-pp-drift,3,1.3602,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95, starts corrected",A2-pp-drift,4,1.3459,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95, starts corrected",A2-pp-drift,5,1.2974,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95, starts corrected",A2-pp-drift,6,1.3805,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95, starts corrected",A2-pp-drift,7,1.3831,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95, starts corrected",A2-pp-drift,8,1.1809,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95, starts corrected",A2-pp-drift,9,1.4279,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95, starts corrected",A2-pp-drift,10,1.2652,26.11.0,True
+seeds_1-10_pooled,"Error ratio at job start, p95, starts corrected",A2-pp-drift,median,1.37,,True
+seeds_1-10_pooled,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A1-pp-hidden,1,0.3125,26.11.0,True
+seeds_1-10_pooled,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A1-pp-hidden,2,0.2105,26.11.0,True
+seeds_1-10_pooled,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A1-pp-hidden,3,0.2083,26.11.0,True
+seeds_1-10_pooled,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A1-pp-hidden,4,0.1852,26.11.0,True
+seeds_1-10_pooled,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A1-pp-hidden,5,0.2857,26.11.0,True
+seeds_1-10_pooled,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A1-pp-hidden,6,0.1765,26.11.0,True
+seeds_1-10_pooled,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A1-pp-hidden,7,0.2439,26.11.0,True
+seeds_1-10_pooled,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A1-pp-hidden,8,0.037,26.11.0,True
+seeds_1-10_pooled,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A1-pp-hidden,9,0.3793,26.11.0,True
+seeds_1-10_pooled,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A1-pp-hidden,10,0.0714,26.11.0,True
+seeds_1-10_pooled,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A1-pp-hidden,median,0.21,,True
+seeds_1-10_pooled,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A2-pp-drift,1,0.3125,26.11.0,True
+seeds_1-10_pooled,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A2-pp-drift,2,0.2105,26.11.0,True
+seeds_1-10_pooled,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A2-pp-drift,3,0.2083,26.11.0,True
+seeds_1-10_pooled,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A2-pp-drift,4,0.1852,26.11.0,True
+seeds_1-10_pooled,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A2-pp-drift,5,0.1905,26.11.0,True
+seeds_1-10_pooled,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A2-pp-drift,6,0.1515,26.11.0,True
+seeds_1-10_pooled,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A2-pp-drift,7,0.3171,26.11.0,True
+seeds_1-10_pooled,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A2-pp-drift,8,0.037,26.11.0,True
+seeds_1-10_pooled,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A2-pp-drift,9,0.3103,26.11.0,True
+seeds_1-10_pooled,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A2-pp-drift,10,0.0714,26.11.0,True
+seeds_1-10_pooled,Fraction of QPU/hybrid jobs started above Q = 1.25 (raw),A2-pp-drift,median,0.2,,True
+seeds_1-10_pooled,"Fraction started above Q, starts corrected",A1-pp-hidden,1,0.3125,26.11.0,True
+seeds_1-10_pooled,"Fraction started above Q, starts corrected",A1-pp-hidden,2,0.1579,26.11.0,True
+seeds_1-10_pooled,"Fraction started above Q, starts corrected",A1-pp-hidden,3,0.2083,26.11.0,True
+seeds_1-10_pooled,"Fraction started above Q, starts corrected",A1-pp-hidden,4,0.1852,26.11.0,True
+seeds_1-10_pooled,"Fraction started above Q, starts corrected",A1-pp-hidden,5,0.2857,26.11.0,True
+seeds_1-10_pooled,"Fraction started above Q, starts corrected",A1-pp-hidden,6,0.1765,26.11.0,True
+seeds_1-10_pooled,"Fraction started above Q, starts corrected",A1-pp-hidden,7,0.2439,26.11.0,True
+seeds_1-10_pooled,"Fraction started above Q, starts corrected",A1-pp-hidden,8,0.037,26.11.0,True
+seeds_1-10_pooled,"Fraction started above Q, starts corrected",A1-pp-hidden,9,0.3793,26.11.0,True
+seeds_1-10_pooled,"Fraction started above Q, starts corrected",A1-pp-hidden,10,0.0714,26.11.0,True
+seeds_1-10_pooled,"Fraction started above Q, starts corrected",A1-pp-hidden,median,0.2,,True
+seeds_1-10_pooled,"Fraction started above Q, starts corrected",A2-pp-drift,1,0.3125,26.11.0,True
+seeds_1-10_pooled,"Fraction started above Q, starts corrected",A2-pp-drift,2,0.1579,26.11.0,True
+seeds_1-10_pooled,"Fraction started above Q, starts corrected",A2-pp-drift,3,0.2083,26.11.0,True
+seeds_1-10_pooled,"Fraction started above Q, starts corrected",A2-pp-drift,4,0.1481,26.11.0,True
+seeds_1-10_pooled,"Fraction started above Q, starts corrected",A2-pp-drift,5,0.1905,26.11.0,True
+seeds_1-10_pooled,"Fraction started above Q, starts corrected",A2-pp-drift,6,0.1515,26.11.0,True
+seeds_1-10_pooled,"Fraction started above Q, starts corrected",A2-pp-drift,7,0.3171,26.11.0,True
+seeds_1-10_pooled,"Fraction started above Q, starts corrected",A2-pp-drift,8,0.037,26.11.0,True
+seeds_1-10_pooled,"Fraction started above Q, starts corrected",A2-pp-drift,9,0.3103,26.11.0,True
+seeds_1-10_pooled,"Fraction started above Q, starts corrected",A2-pp-drift,10,0.0714,26.11.0,True
+seeds_1-10_pooled,"Fraction started above Q, starts corrected",A2-pp-drift,median,0.17,,True
+seeds_1-10_pooled,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A1-pp-hidden,1,,26.11.0,True
+seeds_1-10_pooled,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A1-pp-hidden,2,,26.11.0,True
+seeds_1-10_pooled,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A1-pp-hidden,3,,26.11.0,True
+seeds_1-10_pooled,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A1-pp-hidden,4,,26.11.0,True
+seeds_1-10_pooled,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A1-pp-hidden,5,,26.11.0,True
+seeds_1-10_pooled,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A1-pp-hidden,6,,26.11.0,True
+seeds_1-10_pooled,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A1-pp-hidden,7,,26.11.0,True
+seeds_1-10_pooled,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A1-pp-hidden,8,,26.11.0,True
+seeds_1-10_pooled,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A1-pp-hidden,9,,26.11.0,True
+seeds_1-10_pooled,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A1-pp-hidden,10,,26.11.0,True
+seeds_1-10_pooled,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A1-pp-hidden,median,,,True
+seeds_1-10_pooled,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A2-pp-drift,1,4,26.11.0,True
+seeds_1-10_pooled,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A2-pp-drift,2,0,26.11.0,True
+seeds_1-10_pooled,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A2-pp-drift,3,0,26.11.0,True
+seeds_1-10_pooled,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A2-pp-drift,4,1,26.11.0,True
+seeds_1-10_pooled,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A2-pp-drift,5,2,26.11.0,True
+seeds_1-10_pooled,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A2-pp-drift,6,4,26.11.0,True
+seeds_1-10_pooled,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A2-pp-drift,7,4,26.11.0,True
+seeds_1-10_pooled,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A2-pp-drift,8,0,26.11.0,True
+seeds_1-10_pooled,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A2-pp-drift,9,4,26.11.0,True
+seeds_1-10_pooled,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A2-pp-drift,10,0,26.11.0,True
+seeds_1-10_pooled,Jobs held by the drift rule alone (recomputed from the gate log; approximate),A2-pp-drift,median,1.5,,True
+wait_diff,Summed QPU+hybrid wait A2 - A1 (feed min),A2-A1,1,77.4,,True
+wait_diff,Summed QPU+hybrid wait A2 - A1 (feed min),A2-A1,2,-12.0,,True
+wait_diff,Summed QPU+hybrid wait A2 - A1 (feed min),A2-A1,3,0.0,,True
+wait_diff,Summed QPU+hybrid wait A2 - A1 (feed min),A2-A1,4,147.6,,True
+wait_diff,Summed QPU+hybrid wait A2 - A1 (feed min),A2-A1,5,128.4,,True
+wait_diff,Summed QPU+hybrid wait A2 - A1 (feed min),A2-A1,6,123.0,,True
+wait_diff,Summed QPU+hybrid wait A2 - A1 (feed min),A2-A1,7,1572.6,,True
+wait_diff,Summed QPU+hybrid wait A2 - A1 (feed min),A2-A1,8,-3.0,,True
+wait_diff,Summed QPU+hybrid wait A2 - A1 (feed min),A2-A1,9,349.8,,True
+wait_diff,Summed QPU+hybrid wait A2 - A1 (feed min),A2-A1,10,5.4,,True

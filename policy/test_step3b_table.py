@@ -25,6 +25,24 @@ class DriftOverlapJobsTests(unittest.TestCase):
             self.assertEqual(sum(x["overlap_feed_min"] for x in jobs), st.overlap_by_source(d)["drift"])
 
 
+class NotRunTests(unittest.TestCase):
+    def test_submitted_job_missing_from_sacct(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            (d / "run_config.json").write_text(json.dumps({"feed_speed": 36}))
+            (d / "submitted.log").write_text("".join(json.dumps(x) + "\n" for x in [
+                {"idx": 0, "type": "qpu", "job_id": "1"}, {"idx": 1, "type": "hybrid", "job_id": "2"}]))
+            (d / "sacct.txt").write_text("JobID|JobName|State\n1|qpu-000|COMPLETED\n")
+            (d / "queue.log").write_text("".join(json.dumps({"wall": w, "queue": q}) + "\n" for w, q in [
+                ("2026-12-01T10:00:00Z", ["2|hybrid-001|PENDING|JobHeldUser|gres/qpu:1|"]),
+                ("2026-12-01T10:01:40Z", ["2|hybrid-001|PENDING|JobHeldUser|gres/qpu:1|"]),
+                ("2026-12-01T10:01:50Z", [])]))
+            self.assertEqual(sb.not_run(d), [{"job": "2", "name": "hybrid-001", "type": "hybrid",
+                                              "last_state": "PENDING|JobHeldUser", "waited_feed_min": 60.0}])
+            (d / "sacct.txt").write_text("JobID|JobName|State\n1|qpu-000|COMPLETED\n2|hybrid-001|COMPLETED\n")
+            self.assertEqual(sb.not_run(d), [])
+
+
 class WaitDiffTests(unittest.TestCase):
     def _run(self, root: Path, name: str, waits):
         d = root / name
@@ -62,6 +80,18 @@ class Step3RunsTests(unittest.TestCase):
         self.assertEqual([sb.drift_overlap_jobs(R.dirs["A2-pp-drift", s]) for s in sb.OLD], [[]] * 5)
         self.assertEqual([sb.wait_sum_diff(R.dirs["A2-pp-drift", s], R.dirs["A1-pp-hidden", s]) for s in sb.OLD],
                          [77.4, -12.0, 0.0, 147.6, 128.4])
+
+    def test_seed6_a2_job_that_never_ran(self):
+        R = sb.Runs(REPO / "results")
+        if R.dirs["A2-pp-drift", 6] is None:
+            self.skipTest("needs the Step 3b runs")
+        self.assertEqual({k: [(x["name"], x["last_state"]) for x in v] for k, v in R.notrun.items()},
+                         {("A2-pp-drift", 6): [("qpu-045", "PENDING|JobHeldUser")]})
+        self.assertEqual(R.notrun["A2-pp-drift", 6][0]["waited_feed_min"], 601.8)
+        # the wait sum covers only the jobs that ran in both arms
+        self.assertEqual(sb.wait_sum_diff(R.dirs["A2-pp-drift", 6], R.dirs["A1-pp-hidden", 6]), 123.0)
+        self.assertTrue(R.cell("A2-pp-drift", 6, 0).endswith("§"))
+        self.assertFalse(R.cell("A1-pp-hidden", 6, 0).endswith("§"))
 
     def test_main_writes_only_step3b_files(self):
         with tempfile.TemporaryDirectory() as t:
