@@ -43,16 +43,17 @@ Table: `results/step3b_table.md` (and `.csv`), built by `policy/step3b_table.py`
 **A job that never ran (A2-pp-drift seed 6):** qpu-045 (job 9216) was submitted at the end of the workload and never started in A2.
 - It is pinned to qpu1 and needs 144 + 6 = 150 feed min (limit + poll). The gate log shows, in wall time:
   - 03:36:55: held by the recal rule (next recal 16.5 and 98.7 feed min away on qpu0 and qpu1).
-  - 03:40:52: released. It then stayed pending (`ReqNodeNotAvail`) for 8.5 min while other jobs ran on c2.
+  - 03:40:52: released. It then stayed pending (`ReqNodeNotAvail`) for about 8.4 min (03:40:52–03:49:18) while other jobs ran on c2.
   - 03:49:18: held again before it could start, this time by the drift rule. qpu1 logged 1.3255, and 1.3255 + 0.07 × 150 / 60 = 1.50 is not below 1.5.
-  - 03:49:29 and 03:50:09: released for 2 polls each.
-  - 03:49:49: held again by the drift rule (1.3258).
-  - 03:50:24: held again by the recal rule (qpu1's next recal 149.6 feed min away, less than 150). It stayed held from then until the drain ended at 03:53:42.
+  - 03:49:29–03:49:49 (20 s): released, then held again by the drift rule (1.3258).
+  - During that hold, c2 freed at 03:49:56 (hybrid-040 ended), and hybrid-047, submitted later (at 03:38:40), took the slot.
+  - 03:50:09–03:50:24 (15 s): released, then held again by the recal rule (qpu1's next recal 149.6 feed min away, less than 150). It stayed held from then until the drain ended at 03:53:42.
+- Both drift-rule re-holds came from noisy readings at the trigger: held at 1.3255 and 1.3258, released at 1.2833 and 1.2798. The noise-free ratio at the two re-holds was 1.2795 and 1.2961. With those, the projection (1.45 and 1.47) would have fit.
 - At the end of the 15 min drain, `run_baseline.sh` cancelled it. A held job never became eligible, so `sacct -S` left it out, and summarize.py's checks, which read sacct rows only, passed (`0_all_jobs_completed ok`).
 - The same job ran in A1 seed 6 after a 468.6 feed min wait. In A2 it had waited at least 601.8 feed min when it was cancelled.
-- The table finds such jobs by comparing `submitted.log` with `sacct.txt`. It marks the run's values § and computes them without the job. The A2 − A1 wait sum covers only jobs that ran in both arms.
+- The table finds such jobs by comparing `submitted.log` with `sacct.txt`. It marks the run's per-job values § and computes them without the job. The feed-only rows (drift recals started, paused fraction) are not marked. The A2 − A1 wait sum covers only jobs that ran in both arms.
 - All other 29 Step 3 and Step 3b runs (seeds 1–10, every arm) have every submitted job in sacct.
-- The independent recompute found this mismatch: its first version summed all sacct rows (−345.6 for seed 6), while the table compared by name (123.0 over 47 jobs).
+- The independent recompute found this mismatch: its first version summed all sacct rows (−345.6 for seed 6), while the table compared by name (123.0 over the 33 QPU/hybrid jobs that ran in both arms).
 
 **Seeds 6–10, per seed (A1 → A2; simulated):**
 - Unannounced drift recals that started during the run: 2, 3, 1, 4, 0 (the same in both arms, since the feed doesn't depend on the policy).
@@ -64,6 +65,15 @@ Table: `results/step3b_table.md` (and `.csv`), built by `policy/step3b_table.py`
 - **Summed QPU+hybrid wait, A2 − A1 (feed min):** 123.0§, 1572.6, −3.0, 349.8, 5.4.
   - Seed 6 with qpu-045 counted at its lower bound: at least 256.2.
   - Seed 7: the largest per-job increases are hybrid-036 +323.4, hybrid-017 +248.4 and qpu-016 +230.4. The last two are the jobs that overlapped drift recals in A1.
+  - Seed 9: the +349.8 is mostly hybrid-028 (+212.4). The drift rule held it at a reading of 1.4212 (limit 72 + poll 6 feed min: 1.4212 + 0.07 × 78 / 60 = 1.51), and in A1 it waited 0.
+  - Seeds 6 and 9 had no drift-recal overlap in A1, so the extra wait there prevented no overlap.
+- **Seed 7 in detail (checked against transitions.log, forecast.log and jobs.csv):**
+  - **qpu-016 (pinned to qpu0, needs 186 feed min):** the drift rule re-held it at feed 05:06 (reading 1.2875 + 0.217 ≥ 1.5). qpu0's drift recal ran 06:35–07:15, and the next quick recal started at 09:11. That gap (116 feed min) is shorter than its limit plus poll, so the recal rule then kept it until after the quick recal (released 09:52).
+  - **hybrid-017 (pinned to qpu1, needs 150):** the drift rule re-held it at 06:07 and 06:31. qpu1's drift recal ran 07:11–07:51, and the next quick recal started at 10:16. That gap (145 feed min) is shorter than its limit plus poll, so it was released only at 10:59, after the quick recal.
+  - **Later jobs queued behind them on both QPUs.** 16 of the 41 QPU/hybrid jobs waited at least 60 feed min longer than in A1, 10 on c1 and 6 on c2. Each started after qpu-016 (c1) or hybrid-017 (c2).
+  - **hybrid-036 (needs 258):** re-held by the recal rule (next recal 257.4 feed min away, less than 258.0) until after the 16:56–17:36 quick recal on qpu1 (released 17:40).
+  - **Above Q goes from 10 to 13 of 41.** hybrid-018, qpu-038, qpu-040, qpu-042 and qpu-044 started above Q in A2 only; qpu-016 and hybrid-017 started above Q in A1 only.
+  - The drift rule caps the projected ratio at the job's end (against 1 + T = 1.5), not the ratio at start against Q = 1.25. A job delayed past a recal can start later in a segment, at a ratio above Q.
 - **QPU-only wait median:** 97.8 → 90.3§, 76.2 → 106.2, 37.8 → 36.6, 40.8 → 56.4, 41.4 → 42.0.
 - **Hybrid wait p95:** 522 → 522§, 177 → 404.4, 247.8 → 247.8, 355.2 → 355.2, 153 → 152.4.
 - **Fraction started above Q (raw = corrected, no start moved):** 0.176 → 0.152§, 0.244 → 0.317, 0.037 → 0.037, 0.379 → 0.310, 0.071 → 0.071.
@@ -94,7 +104,7 @@ Table: `results/step3b_table.md` (and `.csv`), built by `policy/step3b_table.py`
 
 **Limits:**
 - Still 10 seeds, one run per seed and arm, and one drift parameter set. Most rows differ between arms on only a few seeds, and the overlap difference rests on 4 jobs in 3 seeds.
-- The wait difference is driven by a few jobs per seed (seed 7: three jobs account for 802 of 1572.6 feed min). Its sign is mixed on 3 of 10 seeds.
+- The wait difference is driven by a few jobs per seed (seed 7: three jobs account for 802 of 1572.6 feed min). A2 − A1 is negative on 2 seeds (2, 8) and zero on 1 (3). The extra wait prevented overlap on only 3 of the 7 seeds where A2 waited longer (1, 5, 7); on the other 4 (4, 6, 9, 10) A1 had no drift-recal overlap.
 - One A2 run has a job that never ran, so its values cover 47 of 48 jobs, and that job's wait is only a lower bound. The runner's checks, which reuse summarize.py, did not catch it. The table catches it.
 - The drift model, its rate, spread and trigger, the reading noise and R0 are assumptions. Nothing here is measured on hardware.
 

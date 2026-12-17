@@ -59,6 +59,14 @@ def drift_overlap_jobs(d: Path) -> list[dict]:
     return out
 
 
+def queue_state(entry: str) -> str:
+    """'STATE (Reason)' from a queue.log entry 'id|name|STATE|Reason|...', without '|' so it can sit
+    in a markdown table cell."""
+    f = entry.split("|")
+    st, why = (f[2] if len(f) > 2 else ""), (f[3] if len(f) > 3 else "")
+    return f"{st} ({why})" if why else st
+
+
 def not_run(d: Path) -> list[dict]:
     """Jobs in submitted.log that sacct.txt doesn't list. A job the gate still held when the
     drain ended is cancelled by run_baseline.sh and, never eligible, is left out by sacct -S;
@@ -75,7 +83,7 @@ def not_run(d: Path) -> list[dict]:
         w = [ts(p["wall"]) for p in polls if any(e.split("|")[0] == x["job_id"] for e in p.get("queue", []))]
         last = next((e for p in polls for e in p.get("queue", []) if e.split("|")[0] == x["job_id"]), "")
         out.append({"job": x["job_id"], "name": f"{x['type']}-{x['idx']:03d}", "type": x["type"],
-                    "last_state": "|".join(last.split("|")[2:4]) if last else None,
+                    "last_state": queue_state(last) if last else None,
                     "waited_feed_min": round((w[-1] - w[0]).total_seconds() * speed / 60, 1) if w else None})
     return out
 
@@ -123,6 +131,13 @@ METRICS = [  # (label, fn(run_dir))
 ]
 
 
+# Rows computed from the feed over the run's feed span only, with no per-job data: they don't
+# leave out a job that never ran, so their cells aren't marked § (§ = computed without that job).
+# The span itself can be longer when a held job keeps the drain going.
+FEED_ONLY = {"Unannounced drift recals that started during the run (both QPUs)",
+             "QPU time paused by a recal, any kind (fraction of the run's feed time)"}
+
+
 class Runs:
     def __init__(self, res: Path):
         self.res = res
@@ -145,7 +160,7 @@ class Runs:
     def cell(self, a, s, i):
         v = self.val(a, s, i)
         return (("–" if self.dirs[a, s] is None else w5.fmt(v)) + ("‡" if (a, s) in self.failed else "")
-                + ("§" if (a, s) in self.notrun else ""))
+                + ("§" if (a, s) in self.notrun and METRICS[i][0] not in FEED_ONLY else ""))
 
     def version(self, a, seeds):
         return sorted({json.loads((self.dirs[a, s] / "run_config.json").read_text()).get("slurm_version", "?")
@@ -298,8 +313,10 @@ def main(argv: list[str] | None = None) -> int:
         out += ["## Jobs that never ran (§)", "",
                 "Submitted jobs missing from sacct.txt. run_baseline.sh cancels whatever is still queued when the "
                 "15 min drain ends; a job the gate still held was never eligible, so `sacct -S` leaves it out, and "
-                "summarize.py's checks (which read sacct rows only) pass. The run's wait, start-ratio and overlap "
-                "values (marked §) are computed without it. Its wait below is a lower bound (first to last queue.log "
+                "summarize.py's checks (which read sacct rows only) pass. The run's wait, start-ratio, overlap and "
+                "gate values (marked §) are computed without it; the feed-only rows (drift recals started, paused "
+                "fraction) use no per-job data and aren't marked, although a held job can lengthen the run's feed "
+                "span they cover. Its wait below is a lower bound (first to last queue.log "
                 "poll).", "",
                 "| Run | Job | Last queue state | Waited at least (feed min) |", "|---|---|---|---|"]
         out += [f"| {a}/seed{s} | {x['name']} ({x['job']}) | {x['last_state']} | {w5.fmt(x['waited_feed_min'])} |"

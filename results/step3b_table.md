@@ -40,7 +40,7 @@ Slurm: A1-pp-hidden: 26.11.0; A2-pp-drift: 26.11.0.
 
 | Metric | A1-pp-hidden median | A2-pp-drift median | A1-pp-hidden seed 6 | A1-pp-hidden seed 7 | A1-pp-hidden seed 8 | A1-pp-hidden seed 9 | A1-pp-hidden seed 10 | A2-pp-drift seed 6 | A2-pp-drift seed 7 | A2-pp-drift seed 8 | A2-pp-drift seed 9 | A2-pp-drift seed 10 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Unannounced drift recals that started during the run (both QPUs) | 2 | 2 | 2 | 3 | 1 | 4 | 0 | 2§ | 3 | 1 | 4 | 0 |
+| Unannounced drift recals that started during the run (both QPUs) | 2 | 2 | 2 | 3 | 1 | 4 | 0 | 2 | 3 | 1 | 4 | 0 |
 | Overlap from drift recals (true windows, feed min) | 0 | 0 | 0 | 80 | 0 | 0 | 0 | 0§ | 0 | 0 | 0 | 0 |
 | Jobs that overlapped a drift recal (true windows) | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0§ | 0 | 0 | 0 | 0 |
 | Overlap from announced quick/full recals (true windows, feed min) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0§ | 0 | 0 | 0 | 0 |
@@ -50,7 +50,7 @@ Slurm: A1-pp-hidden: 26.11.0; A2-pp-drift: 26.11.0.
 | QPU-only wait p95 (feed min) | 188.4 | 220.2 | 339 | 188.4 | 203.4 | 183.6 | 156.6 | 303.6§ | 235.8 | 203.4 | 220.2 | 157.2 |
 | Hybrid wait median (feed min) | 96.6 | 96 | 229.2 | 70.2 | 96.6 | 144.9 | 78 | 251.4§ | 84.6 | 96 | 180 | 79.2 |
 | Hybrid wait p95 (feed min) | 247.8 | 355.2 | 522 | 177 | 247.8 | 355.2 | 153 | 522§ | 404.4 | 247.8 | 355.2 | 152.4 |
-| QPU time paused by a recal, any kind (fraction of the run's feed time) | 0.16 | 0.16 | 0.137 | 0.214 | 0.16 | 0.205 | 0.157 | 0.136§ | 0.199 | 0.16 | 0.205 | 0.156 |
+| QPU time paused by a recal, any kind (fraction of the run's feed time) | 0.16 | 0.16 | 0.137 | 0.214 | 0.16 | 0.205 | 0.157 | 0.136 | 0.199 | 0.16 | 0.205 | 0.156 |
 | Error ratio at job start, median (ground truth, raw) | 1.1 | 1.1 | 1.1235 | 1.0842 | 1.0807 | 1.1805 | 1.0965 | 1.1356§ | 1.139 | 1.0793 | 1.0867 | 1.0976 |
 | Error ratio at job start, median, starts corrected for 1 s sacct resolution | 1.1 | 1.1 | 1.1235 | 1.0842 | 1.0807 | 1.1805 | 1.0965 | 1.1356§ | 1.139 | 1.0793 | 1.0867 | 1.0976 |
 | Error ratio at job start, p95 (ground truth, raw) | 1.38 | 1.38 | 1.3774 | 1.4108 | 1.1784 | 1.4354 | 1.2654 | 1.3805§ | 1.3831 | 1.1809 | 1.4279 | 1.2652 |
@@ -65,7 +65,7 @@ Slurm: A1-pp-hidden: 26.11.0; A2-pp-drift: 26.11.0.
 
 | Metric | A1-pp-hidden median | A2-pp-drift median | A1-pp-hidden seed 1 | A1-pp-hidden seed 2 | A1-pp-hidden seed 3 | A1-pp-hidden seed 4 | A1-pp-hidden seed 5 | A1-pp-hidden seed 6 | A1-pp-hidden seed 7 | A1-pp-hidden seed 8 | A1-pp-hidden seed 9 | A1-pp-hidden seed 10 | A2-pp-drift seed 1 | A2-pp-drift seed 2 | A2-pp-drift seed 3 | A2-pp-drift seed 4 | A2-pp-drift seed 5 | A2-pp-drift seed 6 | A2-pp-drift seed 7 | A2-pp-drift seed 8 | A2-pp-drift seed 9 | A2-pp-drift seed 10 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Unannounced drift recals that started during the run (both QPUs) | 1.5 | 1.5 | 4 | 0 | 0 | 1 | 2 | 2 | 3 | 1 | 4 | 0 | 4 | 0 | 0 | 1 | 2 | 2§ | 3 | 1 | 4 | 0 |
+| Unannounced drift recals that started during the run (both QPUs) | 1.5 | 1.5 | 4 | 0 | 0 | 1 | 2 | 2 | 3 | 1 | 4 | 0 | 4 | 0 | 0 | 1 | 2 | 2 | 3 | 1 | 4 | 0 |
 | Overlap from drift recals (true windows, feed min) | 0 | 0 | 28.9 | 0 | 0 | 0 | 8.4 | 0 | 80 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0§ | 0 | 0 | 0 | 0 |
 | Jobs that overlapped a drift recal (true windows) | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0§ | 0 | 0 | 0 | 0 |
 | Overlap from announced quick/full recals (true windows, feed min) | 0 | 0 | 0 | 0.1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0.1 | 0 | 0.3 | 0 | 0§ | 0 | 0 | 0 | 0 |
@@ -75,7 +75,7 @@ Slurm: A1-pp-hidden: 26.11.0; A2-pp-drift: 26.11.0.
 | QPU-only wait p95 (feed min) | 208.2 | 222 | 230.4 | 223.8 | 250.8 | 174 | 213 | 339 | 188.4 | 203.4 | 183.6 | 156.6 | 230.4 | 223.8 | 250.8 | 174.6 | 210 | 303.6§ | 235.8 | 203.4 | 220.2 | 157.2 |
 | Hybrid wait median (feed min) | 80.1 | 81.9 | 78 | 82.2 | 70.2 | 1.8 | 148.8 | 229.2 | 70.2 | 96.6 | 144.9 | 78 | 78 | 75.6 | 70.2 | 4.8 | 148.2 | 251.4§ | 84.6 | 96 | 180 | 79.2 |
 | Hybrid wait p95 (feed min) | 198.3 | 212.7 | 186.6 | 127.2 | 215.4 | 118.2 | 210 | 522 | 177 | 247.8 | 355.2 | 153 | 186.6 | 127.8 | 215.4 | 118.8 | 210 | 522§ | 404.4 | 247.8 | 355.2 | 152.4 |
-| QPU time paused by a recal, any kind (fraction of the run's feed time) | 0.16 | 0.16 | 0.2 | 0.147 | 0.139 | 0.161 | 0.191 | 0.137 | 0.214 | 0.16 | 0.205 | 0.157 | 0.201 | 0.147 | 0.14 | 0.162 | 0.191 | 0.136§ | 0.199 | 0.16 | 0.205 | 0.156 |
+| QPU time paused by a recal, any kind (fraction of the run's feed time) | 0.16 | 0.16 | 0.2 | 0.147 | 0.139 | 0.161 | 0.191 | 0.137 | 0.214 | 0.16 | 0.205 | 0.157 | 0.201 | 0.147 | 0.14 | 0.162 | 0.191 | 0.136 | 0.199 | 0.16 | 0.205 | 0.156 |
 | Error ratio at job start, median (ground truth, raw) | 1.11 | 1.1 | 1.1768 | 1.0945 | 1.1203 | 1.0487 | 1.1299 | 1.1235 | 1.0842 | 1.0807 | 1.1805 | 1.0965 | 1.1738 | 1.0954 | 1.1192 | 1.0539 | 1.0526 | 1.1356§ | 1.139 | 1.0793 | 1.0867 | 1.0976 |
 | Error ratio at job start, median, starts corrected for 1 s sacct resolution | 1.11 | 1.09 | 1.1768 | 1.087 | 1.1203 | 1.0487 | 1.1299 | 1.1235 | 1.0842 | 1.0807 | 1.1805 | 1.0965 | 1.1738 | 1.0878 | 1.1192 | 1.0425 | 1.0526 | 1.1356§ | 1.139 | 1.0793 | 1.0867 | 1.0976 |
 | Error ratio at job start, p95 (ground truth, raw) | 1.39 | 1.37 | 1.4553 | 1.4372 | 1.3611 | 1.3653 | 1.4468 | 1.3774 | 1.4108 | 1.1784 | 1.4354 | 1.2654 | 1.4645 | 1.6294 | 1.3602 | 1.3627 | 1.2974 | 1.3805§ | 1.3831 | 1.1809 | 1.4279 | 1.2652 |
@@ -124,8 +124,8 @@ No job start was moved.
 
 ## Jobs that never ran (§)
 
-Submitted jobs missing from sacct.txt. run_baseline.sh cancels whatever is still queued when the 15 min drain ends; a job the gate still held was never eligible, so `sacct -S` leaves it out, and summarize.py's checks (which read sacct rows only) pass. The run's wait, start-ratio and overlap values (marked §) are computed without it. Its wait below is a lower bound (first to last queue.log poll).
+Submitted jobs missing from sacct.txt. run_baseline.sh cancels whatever is still queued when the 15 min drain ends; a job the gate still held was never eligible, so `sacct -S` leaves it out, and summarize.py's checks (which read sacct rows only) pass. The run's wait, start-ratio, overlap and gate values (marked §) are computed without it; the feed-only rows (drift recals started, paused fraction) use no per-job data and aren't marked, although a held job can lengthen the run's feed span they cover. Its wait below is a lower bound (first to last queue.log poll).
 
 | Run | Job | Last queue state | Waited at least (feed min) |
 |---|---|---|---|
-| A2-pp-drift/seed6 | qpu-045 (9216) | PENDING|JobHeldUser | 601.8 |
+| A2-pp-drift/seed6 | qpu-045 (9216) | PENDING (JobHeldUser) | 601.8 |
