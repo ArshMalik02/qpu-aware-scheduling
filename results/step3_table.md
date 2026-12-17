@@ -13,7 +13,7 @@ Everything is **simulated**: QPUs are HRES licenses (and GRES counters) on the D
 **Slurm 26.11.0** for every step 3 run (`CLUSTER_ENV_FILE=.env.26.11`); each column header lists the version(s) of its runs. A run that failed one of summarize.py's sanity checks is marked ‡ and listed below the tables.
 
 - Overlap rows as in step2_table.md: the PR #5 metric (poll-time windows) and the overlap with the feed's true windows (job times mapped to feed time through queue.log; 1 s sacct resolution = 0.6 feed min), here split into drift recals and announced quick/full recals.
-- Error-ratio rows use the feed's noise-free error_ratio() at each job's feed time (summarize.py drift_quality), never the noisy reading; E0 runs have no drift, so they show –.
+- Error-ratio rows use the feed's noise-free error_ratio() at each job's feed time (summarize.py drift_quality), never the noisy reading; E0 runs have no drift, so they show –. The "corrected" rows move starts that 1 s sacct resolution places in the last 36 feed s of a recal to the recal's end + 1 s (rule and jobs in the last section); the raw rows are kept.
 - p95 is the value at index int(0.95·n), so for n ≤ 20 it is the maximum (one job).
 - **Trade vs X** = (extra QPU+hybrid wait X adds) / (recal overlap it saves, PR #5 metric), per seed; only defined where X both saves overlap and adds wait. It isn't a cost model.
 - n = 5 seeds and each run sees only a few drift recals, so many differences are within noise.
@@ -183,6 +183,17 @@ Everything is **simulated**: QPUs are HRES licenses (and GRES counters) on the D
 | 5 | – | 1.1299 | 1.0526 | 1.0536 | – | 1.1451 |
 | **median** | – | 1.12 | 1.1 | 1.08 | – | 1.11 |
 
+## Error ratio at job start, median, starts corrected for 1 s sacct resolution (see the last section)
+
+| Seed | E0 predictive-pinned (26.11.0) | A1-pp-hidden (26.11.0) | A2-pp-drift (26.11.0) | B1-pp-announced (26.11.0) | E0 reservations-hres (26.11.0) | A3-rh-hidden (26.11.0) |
+|---|---|---|---|---|---|---|
+| 1 | – | 1.1768 | 1.1738 | 1.1125 | – | 1.1997 |
+| 2 | – | 1.087 | 1.0878 | 1.082 | – | 1.0925 |
+| 3 | – | 1.1203 | 1.1192 | 1.1207 | – | 1.1109 |
+| 4 | – | 1.0487 | 1.0425 | 1.0444 | – | 1.0584 |
+| 5 | – | 1.1299 | 1.0526 | 1.0536 | – | 1.1451 |
+| **median** | – | 1.12 | 1.09 | 1.08 | – | 1.11 |
+
 ## Error ratio at job start, p95 (ground truth)
 
 | Seed | E0 predictive-pinned (26.11.0) | A1-pp-hidden (26.11.0) | A2-pp-drift (26.11.0) | B1-pp-announced (26.11.0) | E0 reservations-hres (26.11.0) | A3-rh-hidden (26.11.0) |
@@ -193,6 +204,17 @@ Everything is **simulated**: QPUs are HRES licenses (and GRES counters) on the D
 | 4 | – | 1.3653 | 1.3627 | 1.3496 | – | 1.3632 |
 | 5 | – | 1.4468 | 1.2974 | 1.284 | – | 1.4445 |
 | **median** | – | 1.44 | 1.36 | 1.36 | – | 1.41 |
+
+## Error ratio at job start, p95, starts corrected for 1 s sacct resolution
+
+| Seed | E0 predictive-pinned (26.11.0) | A1-pp-hidden (26.11.0) | A2-pp-drift (26.11.0) | B1-pp-announced (26.11.0) | E0 reservations-hres (26.11.0) | A3-rh-hidden (26.11.0) |
+|---|---|---|---|---|---|---|
+| 1 | – | 1.4553 | 1.4645 | 1.3598 | – | 1.4558 |
+| 2 | – | 1.4137 | 1.4144 | 1.4145 | – | 1.4128 |
+| 3 | – | 1.3611 | 1.3602 | 1.3603 | – | 1.3569 |
+| 4 | – | 1.3653 | 1.3459 | 1.3496 | – | 1.3632 |
+| 5 | – | 1.4468 | 1.2974 | 1.284 | – | 1.4445 |
+| **median** | – | 1.41 | 1.36 | 1.36 | – | 1.41 |
 
 ## Mean error ratio over a job's run, mean over jobs (ground truth, sampled each feed min)
 
@@ -215,6 +237,17 @@ Everything is **simulated**: QPUs are HRES licenses (and GRES counters) on the D
 | 4 | – | 0.1852 | 0.1852 | 0.1481 | – | 0.1852 |
 | 5 | – | 0.2857 | 0.1905 | 0.1905 | – | 0.3333 |
 | **median** | – | 0.21 | 0.21 | 0.19 | – | 0.19 |
+
+## Fraction of QPU/hybrid jobs started above Q, starts corrected for 1 s sacct resolution
+
+| Seed | E0 predictive-pinned (26.11.0) | A1-pp-hidden (26.11.0) | A2-pp-drift (26.11.0) | B1-pp-announced (26.11.0) | E0 reservations-hres (26.11.0) | A3-rh-hidden (26.11.0) |
+|---|---|---|---|---|---|---|
+| 1 | – | 0.3125 | 0.3125 | 0.1875 | – | 0.3438 |
+| 2 | – | 0.1579 | 0.1579 | 0.1579 | – | 0.1579 |
+| 3 | – | 0.2083 | 0.2083 | 0.2083 | – | 0.1667 |
+| 4 | – | 0.1852 | 0.1481 | 0.1481 | – | 0.1852 |
+| 5 | – | 0.2857 | 0.1905 | 0.1905 | – | 0.3333 |
+| **median** | – | 0.21 | 0.19 | 0.19 | – | 0.19 |
 
 ## Jobs the gate kept held at least once
 
@@ -281,3 +314,14 @@ Everything is **simulated**: QPUs are HRES licenses (and GRES counters) on the D
 | 4 | n/a: no overlap saved (0 / 153) |
 | 5 | 214.6 (4.2 / 901.2) |
 | **median ratio** (seeds where defined) | 113.65 (n=2; excludes seeds 2 and 3, where B1-pp-announced waited less) |
+
+## Job starts corrected for 1 s sacct resolution
+
+Rule (the "corrected" rows): a QPU/hybrid job whose start, mapped to feed time, falls inside a true recal window of its QPU with at most 36 feed s (one wall second) left is evaluated at the recal's end + 1 s. sacct starts have 1 s resolution, and the error ratio keeps growing during a recal and resets only at its end, so such a start can show the pre-reset ratio although the job started after the reset. The raw rows are kept. Gate release and QPU_IN are the wall times logged by the loop (transitions.log), where present.
+
+| Run | Job | QPU | sacct start (wall) | Mapped start (feed) | Recal true end (feed) | Feed s before end | QPU_IN (wall) | Gate release (wall) | Ratio raw → corrected |
+|---|---|---|---|---|---|---|---|---|---|
+| A1-pp-hidden/seed2 | qpu-035 (8379) | qpu0 | 02:31:10 | 19:19:30 | 19:19:37 (quick) | 7.0 | 02:31:10 | 02:31:10 | 1.4372 → 1.0 |
+| A2-pp-drift/seed2 | hybrid-007 (8389) | qpu0 | 02:43:52 | 06:05:44 | 06:05:47 (full) | 3.0 | 02:43:52 | 02:43:52 | 1.6294 → 1.0 |
+| A2-pp-drift/seed4 | qpu-035 (8580) | qpu1 | 05:27:19 | 18:13:27 | 18:13:48 (quick) | 21.0 | 05:27:19 | 05:27:19 | 1.573 → 1.0 |
+| B1-pp-announced/seed3 | qpu-008 (8996) | qpu0 | 14:48:55 | 04:41:14 | 04:41:21 (full) | 7.0 | 14:48:55 | 14:48:55 | 1.1706 → 1.0 |

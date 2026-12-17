@@ -14,6 +14,8 @@ metrics of results/step2_table.md plus drift rows:
            quick/full ones; overlap from drift recals and from announced quick/full recals (true
            windows); paused fraction; summarize.py's drift_quality (ground-truth error ratio);
            gate counts and the jobs held by the drift rule alone (recomputed from the gate log).
+           The start-ratio and above-Q rows are also given with starts corrected for 1 s sacct
+           resolution (correct_starts()); the moved jobs are listed below the tables.
 
 Every run's manifest must match results/static/seed<N>/manifest.json byte for byte. Doesn't
 touch any other results table. Stdlib only.
@@ -25,12 +27,15 @@ import argparse
 import csv
 import json
 import sys
+from datetime import timedelta, timezone
+from functools import lru_cache
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "feed"))
 import step2_table as s2  # noqa: E402
+import summarize as sm  # noqa: E402
 import week5_table as w5  # noqa: E402
 from forecast_table import Run, ts  # noqa: E402
 
@@ -119,6 +124,99 @@ def drift_alone_holds(d: Path) -> int | None:
     return len(held)
 
 
+def correct_starts(jobs, windows, tol_s: float):
+    """Move job starts that 1 s sacct resolution can place inside the end of a recal (pure).
+
+    jobs: (job_id, qpu, start, end) in feed time; windows: (qpu, true_start, true_end, kind).
+    A start inside a TRUE window of the job's QPU with at most tol_s feed seconds left
+    (tol_s = one wall second at the feed speed) is evaluated at true_end + 1 s instead:
+    the 1 s sacct start can't separate it from the recal end, and the ratio keeps growing
+    during a recal and resets only at its end. Returns (corrected jobs, affected), where
+    affected rows are (job_id, qpu, start, true_end, kind)."""
+    out, affected = [], []
+    for jid, qpu, st, en in jobs:
+        hit = next(((te, k) for q, tst, te, k in windows
+                    if q == qpu and tst <= st < te and (te - st).total_seconds() <= tol_s), None)
+        if hit:
+            affected.append((jid, qpu, st, hit[0], hit[1]))
+            st = hit[0] + timedelta(seconds=1)
+        out.append((jid, qpu, st, en))
+    return out, affected
+
+
+@lru_cache(maxsize=None)
+def start_quality(d: Path):
+    """summarize.drift_quality recomputed from the run directory, raw and with
+    correct_starts() applied, plus the affected jobs (with the gate release and QPU_IN
+    wall times around them, where logged). None with drift off."""
+    cfg = json.loads((d / "run_config.json").read_text())
+    fcfg = sm.feed_config_for(cfg)
+    polls = sm.load_jsonl(d / "queue.log")
+    to_feed = sm.wall_to_feed(polls, float(cfg["feed_speed"]))
+    if fcfg is None or to_feed is None:
+        return None
+    import calibration_feed as f
+    aware = lambda t: t.replace(tzinfo=timezone.utc) if t.tzinfo is None else t
+    node_qpu = {n: q for q, n in (kv.split("=") for kv in cfg.get("map", "qpu0=c1,qpu1=c2").split(","))}
+    rows_csv = {j["job_id"]: j for j in csv.DictReader((d / "jobs.csv").read_text().splitlines())}
+    jobs = [(j["job_id"], node_qpu[j["node"]], aware(to_feed(sm.ts(j["start"]))), aware(to_feed(sm.ts(j["end"]))))
+            for j in rows_csv.values()
+            if j["type"] != "classical" and sm.ts(j["start"]) and sm.ts(j["end"]) and j["node"] in node_qpu]
+    wins = [(w["qpu"], ts(w["true_start"]), ts(w["true_end"]), w["kind"]) for w in Run("", d).recals()]
+    fixed, affected = correct_starts(jobs, wins, float(cfg["feed_speed"]))
+    ratio = lambda q, t: f.error_ratio(fcfg, q, t)
+    raw = sm.drift_quality([(q, s, e) for _, q, s, e in jobs], ratio, fcfg.drift_threshold)
+    cor = sm.drift_quality([(q, s, e) for _, q, s, e in fixed], ratio, fcfg.drift_threshold)
+    trans = sm.load_jsonl(d / "transitions.log")
+    rows = []
+    for jid, qpu, st, te, kind in affected:
+        rel = [e["wall"] for e in trans if e.get("event") == "gate_release" and e.get("job") == jid]
+        qin = [e["wall"] for e in trans if e.get("action") == "QPU_IN" and e.get("qpu") == qpu
+               and e.get("feed_time") and te - timedelta(minutes=5) <= ts(e["feed_time"]) <= te + timedelta(minutes=5)]
+        rows.append({"job": jid, "name": rows_csv[jid]["name"], "qpu": qpu, "kind": kind,
+                     "start_wall": rows_csv[jid]["start"], "start_feed": st, "recal_end": te,
+                     "before_end_s": round((te - st).total_seconds(), 1),
+                     "gate_release_wall": rel[-1] if rel else None, "qpu_in_wall": qin[0] if qin else None,
+                     "ratio_raw": round(ratio(qpu, st), 4),
+                     "ratio_corrected": round(ratio(qpu, te + timedelta(seconds=1)), 4)})
+    return {"raw": raw, "corrected": cor, "affected": rows}
+
+
+def sq(which, *path):
+    """A start_quality() field, for ("DIR", ...) rows."""
+    def f(d):
+        x = start_quality(d)
+        x = x and x[which]
+        for k in path:
+            x = x.get(k) if isinstance(x, dict) else None
+        return x
+    return f
+
+
+def affected_notes(b) -> list[str]:
+    """Below the tables: every job start that correct_starts() moved."""
+    rows = [(k, s, r) for k in KEYS for s in SEEDS if b.dirs[k, s] and start_quality(b.dirs[k, s])
+            for r in start_quality(b.dirs[k, s])["affected"]]
+    out = ["## Job starts corrected for 1 s sacct resolution", "",
+           "Rule (the \"corrected\" rows): a QPU/hybrid job whose start, mapped to feed time, falls inside a true "
+           "recal window of its QPU with at most 36 feed s (one wall second) left is evaluated at the recal's end "
+           "+ 1 s. sacct starts have 1 s resolution, and the error ratio keeps growing during a recal and resets "
+           "only at its end, so such a start can show the pre-reset ratio although the job started after the "
+           "reset. The raw rows are kept. Gate release and QPU_IN are the wall times logged by the loop "
+           "(transitions.log), where present.", ""]
+    if not rows:
+        return out + ["No job start was moved.", ""]
+    out += ["| Run | Job | QPU | sacct start (wall) | Mapped start (feed) | Recal true end (feed) | Feed s before end "
+            "| QPU_IN (wall) | Gate release (wall) | Ratio raw → corrected |", "|---|---|---|---|---|---|---|---|---|---|"]
+    hm = lambda t: t.strftime("%H:%M:%S") if t else "–"
+    wt = lambda w: w[11:19] if w else "–"
+    for k, s, r in rows:
+        out.append(f"| {k}/seed{s} | {r['name']} ({r['job']}) | {r['qpu']} | {r['start_wall'][11:19]} "
+                   f"| {hm(r['start_feed'])} | {hm(r['recal_end'])} ({r['kind']}) | {r['before_end_s']} "
+                   f"| {wt(r['qpu_in_wall'])} | {wt(r['gate_release_wall'])} | {r['ratio_raw']} → {r['ratio_corrected']} |")
+    return out + [""]
+
+
 def dq(*path):
     def f(s):
         x = s.get("drift_quality")
@@ -140,10 +238,16 @@ DRIFT_METRICS = [
     ("Overlap from announced quick/full recals (true windows, feed min)",
      ("DIR", lambda d: overlap_by_source(d)["schedule"])),
     ("Error ratio at job start, median over QPU/hybrid jobs (ground truth)", dq("start_ratio", "median")),
+    ("Error ratio at job start, median, starts corrected for 1 s sacct resolution (see the last section)",
+     ("DIR", sq("corrected", "start_ratio", "median"))),
     ("Error ratio at job start, p95 (ground truth)", dq("start_ratio", "p95")),
+    ("Error ratio at job start, p95, starts corrected for 1 s sacct resolution",
+     ("DIR", sq("corrected", "start_ratio", "p95"))),
     ("Mean error ratio over a job's run, mean over jobs (ground truth, sampled each feed min)",
      dq("run_mean_ratio", "mean")),
     ("Fraction of QPU/hybrid jobs started above Q = 1 + T/2 (ground truth)", dq("frac_started_above_q")),
+    ("Fraction of QPU/hybrid jobs started above Q, starts corrected for 1 s sacct resolution",
+     ("DIR", sq("corrected", "frac_started_above_q"))),
     ("Jobs the gate kept held at least once", lambda s: w5.g(s, "gate", "jobs_kept_held")),
     ("Gate releases", lambda s: w5.g(s, "gate", "releases")),
     ("Gate re-holds", lambda s: w5.g(s, "gate", "reholds")),
@@ -192,7 +296,9 @@ def main(argv: list[str] | None = None) -> int:
            "feed's true windows (job times mapped to feed time through queue.log; 1 s sacct resolution = 0.6 feed "
            "min), here split into drift recals and announced quick/full recals.",
            "- Error-ratio rows use the feed's noise-free error_ratio() at each job's feed time (summarize.py "
-           "drift_quality), never the noisy reading; E0 runs have no drift, so they show –.",
+           "drift_quality), never the noisy reading; E0 runs have no drift, so they show –. The \"corrected\" "
+           "rows move starts that 1 s sacct resolution places in the last 36 feed s of a recal to the recal's end "
+           "+ 1 s (rule and jobs in the last section); the raw rows are kept.",
            "- p95 is the value at index int(0.95·n), so for n ≤ 20 it is the maximum (one job).",
            "- **Trade vs X** = (extra QPU+hybrid wait X adds) / (recal overlap it saves, PR #5 metric), per seed; "
            "only defined where X both saves overlap and adds wait. It isn't a cost model.",
@@ -200,6 +306,7 @@ def main(argv: list[str] | None = None) -> int:
     out += b.metric_tables(w5.METRICS + DRIFT_METRICS, "##", rows, {"block": "step3", "scenario": "D"})
     out += b.trade_table("A2-pp-drift", ["A1-pp-hidden"], "##", rows, {"block": "step3", "scenario": "D"})
     out += b.trade_table("B1-pp-announced", ["A1-pp-hidden"], "##", rows, {"block": "step3", "scenario": "D"})
+    out += affected_notes(b)
     out += [*b.failed_notes("step 3"), ""] if b.failed else []
     marked = [f"{k}/seed{s}" for k in KEYS for s in SEEDS if b.dirs[k, s] and (b.dirs[k, s] / "KEPT_FAILED_CHECK3").exists()]
     if marked:

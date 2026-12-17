@@ -4,6 +4,7 @@ import json
 import shutil
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 
 import step3_table as st
@@ -83,6 +84,53 @@ class DriftRowTests(unittest.TestCase):
         self.assertIsNone(st.dq("start_ratio", "median")({}))
 
 
+class StartCorrectionTests(unittest.TestCase):
+    T = staticmethod(lambda s: datetime.fromisoformat(s).replace(tzinfo=timezone.utc))
+
+    def test_correct_starts_rule(self):
+        T = self.T
+        wins = [("qpu0", T("2026-11-01T06:00:00"), T("2026-11-01T06:40:00"), "quick"),
+                ("qpu1", T("2026-11-01T06:00:00"), T("2026-11-01T06:40:00"), "drift")]
+        end = T("2026-11-01T07:00:00")
+        jobs = [("1", "qpu0", T("2026-11-01T06:39:24"), end),   # 36 s left: moved
+                ("2", "qpu0", T("2026-11-01T06:39:23"), end),   # 37 s left: kept
+                ("3", "qpu0", T("2026-11-01T06:40:00"), end),   # at the end, not inside: kept
+                ("4", "qpu1", T("2026-11-01T06:39:50"), end),   # other QPU's window, 10 s left: moved
+                ("5", "qpu0", T("2026-11-01T05:59:59"), end)]   # before the window: kept
+        fixed, aff = st.correct_starts(jobs, wins, 36.0)
+        self.assertEqual([a[0] for a in aff], ["1", "4"])
+        self.assertEqual(aff[1][4], "drift")
+        moved = {j[0]: j[2] for j in fixed}
+        self.assertEqual(moved["1"], T("2026-11-01T06:40:01"))
+        self.assertEqual(moved["4"], T("2026-11-01T06:40:01"))
+        self.assertEqual([moved[k] for k in "235"], [jobs[1][2], jobs[2][2], jobs[4][2]])
+        self.assertEqual([j[3] for j in fixed], [end] * 5)            # ends unchanged
+        self.assertEqual(st.correct_starts(jobs, wins, 0.0)[1], [])   # no tolerance: nothing moves
+
+    def test_start_quality_on_a2_seed2(self):
+        """On the committed run (read only): the raw recompute equals summary.json's
+        drift_quality, and the one start inside the end of a recal is hybrid-007."""
+        d = REPO / "results" / "step3" / "A2-pp-drift" / "seed2"
+        if not (d / "summary.json").exists():
+            self.skipTest("run directory not present")
+        st.start_quality.cache_clear()
+        x = st.start_quality(d)
+        self.assertEqual(x["raw"], json.loads((d / "summary.json").read_text())["drift_quality"])
+        self.assertEqual([(r["name"], r["job"], r["kind"]) for r in x["affected"]], [("hybrid-007", "8389", "full")])
+        r = x["affected"][0]
+        self.assertLessEqual(r["before_end_s"], 36.0)
+        self.assertEqual((r["ratio_raw"], r["ratio_corrected"]), (1.6294, 1.0))
+        self.assertEqual(r["gate_release_wall"], r["qpu_in_wall"])
+        self.assertEqual(x["corrected"]["started_above_q"], x["raw"]["started_above_q"] - 1)
+        self.assertEqual(x["corrected"]["n_jobs"], x["raw"]["n_jobs"])
+
+    def test_start_quality_none_without_drift(self):
+        d = REPO / "results" / "pinned_predictive" / "seed1"
+        if not (d / "summary.json").exists():
+            self.skipTest("run directory not present")
+        self.assertIsNone(st.start_quality(d))
+
+
 class TableTests(unittest.TestCase):
     def test_writes_only_step3_table_and_reads_refs(self):
         """On a copy of results/ with the E0 references: the table and csv are written, the
@@ -101,6 +149,8 @@ class TableTests(unittest.TestCase):
             self.assertIn("not re-run", md)
             self.assertIn("Not run yet: A1-pp-hidden/seed1", md)
             self.assertIn("simulated", md)
+            self.assertIn("## Job starts corrected for 1 s sacct resolution", md)
+            self.assertIn("No job start was moved.", md)
             refs = [r for r in (res / "step3_table.csv").read_text().splitlines() if "E0 predictive-pinned" in r]
             self.assertTrue(refs)
 

@@ -44,8 +44,8 @@ Tables: `results/step3_table.md` (and `.csv`), built by `policy/step3_table.py`.
   - R was checked once against these feed-only counts and left at 0.07. It was never tuned from run outcomes.
 - **0c, cluster smoke** (`results/step3/step0_26.11.0.log`; RUN_MIN 4, seed 1, 26.11.0; not in the tables):
   - (i) predictive-pinned-drift passed all checks. The first gate hold (job 8223) logged `qpu0 err=1.5212`, `qpu1 err=1.2886`, and holds were released after qpu0's drift recal ended.
-  - (ii) reservations-hres with drift on and publish 0, as in A3: checks 0, 0b and 1 passed. 4 reservations were created (rc 0, 0 failed), and in 18 queue polls a job pended `HRESDisabled`. The plugin paused new license jobs during drift recals.
-  - (iii) reservations-hres with drift on and publish 1, so the feed state carries the extra `drift` key while the plugin polls it. This was added after the 20 runs, because (ii) had not tested the plugin with the key present. The feed served `"drift": {"error_ratio": 1.4517, "trigger_ratio": 1.5}` during the run. Checks 0, 0b and 1 passed, all 6 jobs completed, 4 reservations were created (rc 0), and in 17 queue polls a job pended `HRESDisabled`. So in this run the plugin worked with the extra key present, as expected from `qrmi.lua` reading fixed keys.
+  - (ii) reservations-hres with drift on and publish 0, as in A3: checks 0, 0b and 1 passed. 4 reservations were created (rc 0, 0 failed), and in 18 queue polls a job pended `HRESDisabled`. All 18 were for qpu0: 15 inside qpu0's announced full recal (feed 04:00–05:40) and 3 just after it ended (the plugin's lag). None falls in a drift recal, so this smoke shows the plugin pausing new license jobs for an announced recal only. The evidence for drift recals is from A3's runs (see Observations).
+  - (iii) reservations-hres with drift on and publish 1, so the feed state carries the extra `drift` key while the plugin polls it. This was added after the 20 runs, because (ii) had not tested the plugin with the key present. The feed served `"drift": {"error_ratio": 1.4517, "trigger_ratio": 1.5}` during the run. Checks 0, 0b and 1 passed, all 6 jobs completed, 4 reservations were created (rc 0), and in 17 queue polls a job pended `HRESDisabled`, all inside qpu0's announced full recal (feed 04:00–05:40). So in this run the plugin worked with the extra key present, as expected from `qrmi.lua` reading fixed keys.
 - **0d:** `make test` passes. `summarize.py` from main and from this branch gave byte-identical `summary.json` and `jobs.csv` on copies of five existing run directories (one each from `pinned_predictive`, `forecast_err_26.11` E0 and E2, `step2/lead`, `step2/timelimit`).
 
 **Parameters (all assumptions):**
@@ -81,40 +81,51 @@ Every manifest is byte-identical to `results/static/seed<N>/manifest.json`, and 
 | Hybrid wait p95 | 186.6 | 186.6 | 186.6 | 216 | 189.6 | 190.2 |
 | Completion p95 | 224.4 | 224.4 | 224.4 | 226.8 | 237.6 | 228.6 |
 | Ratio at start, median | – | 1.12 | 1.10 | 1.08 | – | 1.11 |
+| … with starts corrected for 1 s sacct resolution | – | 1.12 | 1.09 | 1.08 | – | 1.11 |
 | Mean ratio over a job's run | – | 1.17 | 1.15 | 1.13 | – | 1.15 |
 | Fraction started above Q | – | 0.21 | 0.21 | 0.19 | – | 0.19 |
+| … with starts corrected for 1 s sacct resolution | – | 0.21 | 0.19 | 0.19 | – | 0.19 |
 | Paused fraction | 0.14 | 0.16 | 0.16 | 0.16 | 0.14 | 0.16 |
 | Drift recals in the run, per seed | – | 4, 0, 0, 1, 2 | 4, 0, 0, 1, 2 | 4, 0, 0, 1, 2 (announced) | – | 4, 0, 0, 1, 2 |
 
 **Observations** (five seeds, simulated; the drift model and every parameter are assumptions, and the error ratio is a modelled quantity, not a fidelity):
 - **Drift recals reach only some seeds.** Drift recals started inside the run window on seeds 1, 4 and 5 only (4, 1 and 2 across both QPUs). On seeds 2 and 3 none did, and the drift rule held no job there. On those two seeds A2 differs from A1 by −12.0 and 0.0 feed min of summed QPU+hybrid wait, which gives a rough sense of run-to-run spread.
-- **A1 → A2, overlap (rests on 2 seeds):** drift-recal overlap goes 28.9 → 0 on seed 1 and 8.4 → 0 on seed 5. On seed 4 it is 0 in both: the one drift recal hit no running job in A1.
-- **A1 → A2, quality (3 seeds with drift recals):**
-  - Seed 5: jobs started above Q go 6 → 4 of 21 (median start ratio 1.130 → 1.053; mean ratio over a job's run 1.189 → 1.146).
+- **A1 → A2, overlap (rests on 2 seeds and 2 jobs):** drift-recal overlap goes 28.9 → 0 on seed 1 (one job, hybrid-001) and 8.4 → 0 on seed 5 (one job, qpu-030). On seed 4 it is 0 in both: the one drift recal hit no running job in A1.
+- **A1 → A2, quality (3 seeds with drift recals; counts with starts corrected for 1 s sacct resolution, see the last bullet):**
+  - Seed 5: jobs started above Q go 6 → 4 of 21 (median start ratio 1.130 → 1.053; mean ratio over a job's run 1.189 → 1.146). No start was corrected on this seed.
   - Seed 1: unchanged at 10 of 32 (start median 1.177 → 1.174; mean over run 1.217 → 1.204).
-  - Seed 4: unchanged at 5 of 27.
+  - Seed 4: 5 → 4 of 27. The raw count reads 5 → 5 because A2's qpu-035 is counted at its pre-reset ratio (1.573); the one fewer is qpu-030 (next bullet).
+  - Seed 2 (no drift recal in the run): 3 of 19 in both A1 and A2 (raw 4 in both; one start corrected in each).
   - So in these runs the gate mostly kept jobs out of drift recals. Whether it also kept jobs off a drifted QPU differed by seed: a job short enough to fit before the projected trigger still starts at a high ratio.
 - **A1 → A2, wait cost:** summed extra QPU+hybrid wait was 77.4 (seed 1), 147.6 (seed 4) and 128.4 (seed 5) feed min.
-  - Per seed, the QPU-only wait median changes only on seed 5 (30.0 → 51.9). The median-of-5 row moves from 30 to 51.9 only because seed 5 is the middle seed. The p95 waits do not move.
-  - On seed 4 the cost bought no overlap. Job qpu-030 started in A1 at a true ratio of 1.47 and finished 3 feed min before qpu0's drift recal. In A2 the gate held it (reading 1.42; projected 1.51 > 1.5), and it started 136 feed min later at 1.005, after the drift recal and the next quick recal. The seed's count above Q did not change (5 of 27).
+  - Per seed, the QPU-only wait median changes only on seed 5 (30.0 → 51.9). The median-of-5 row moves from 30 to 51.9 only because seed 5 is the middle seed. The p95 waits move by at most 3 feed min (QPU-only p95: 0, 0, 0, +0.6, −3.0; hybrid p95: 0, +0.6, 0, +0.6, 0).
+  - On seed 4 the cost bought no overlap. Job qpu-030 started in A1 at a true ratio of 1.47 and finished 3.8 feed min before qpu0's drift recal. In A2 the gate held it (reading 1.42; projected 1.51 > 1.5), and it started 136 feed min later at 1.005, after the drift recal and the next quick recal. With starts corrected, it is the one job fewer above Q on this seed (5 → 4 of 27); the raw count hid this (see seed 4 above).
   - Is that a trade worth making? It depends on what a high-ratio job costs, which this model does not say.
 - **B1 (drift recals announced) as the bracket:**
-  - Drift-recal overlap is 0 on every seed. Fewer jobs start above Q than in A1 on seeds 1, 2 and 4 (6 vs 10 of 32, 3 vs 4 of 19, 4 vs 5 of 27); seed 3 is unchanged, and seed 5 is the same as A2 (4 of 21).
+  - Drift-recal overlap is 0 on every seed.
+  - Raw, fewer jobs start above Q than in A1 on seeds 1, 2, 4 and 5 (6 vs 10 of 32, 3 vs 4 of 19, 4 vs 5 of 27, 4 vs 6 of 21); seed 3 is equal (5 of 24).
+  - With starts corrected: fewer on seeds 1, 4 and 5; seed 2 is a tie (3 of 19), and no drift recal started in seed 2's run.
   - The cost is larger: summed extra wait vs A1 is 359.4 (seed 1) and 901.2 (seed 5); seeds 2 and 3 wait less (−48.6, −12.6) and seed 4 waits 153.0 more.
   - Hybrid wait p95 on seeds 1 and 5 is 367.8 and 358.2 (vs 186.6 and 210 in A1), one job each. Example: job 8933 in seed 1 has a 180 feed min limit and was held from 14:13 to 19:09. The announced drift recal ended at 17:58, only 28 min before the next quick recal, so the job waited through both.
   - Announcing a random process this early is perfect foresight, so B1 bounds the information side, not a realistic feed.
-- **A3 (reservations-hres, drift hidden):** drift-recal overlap is 33.3 (seed 1) and 10.2 (seed 5), close to A1's 28.9 and 8.4. The plugin sees the drift recal only once the status is `paused`, which stops new license jobs but not jobs already running. This rests on 2 seeds. With the vendored plugin unedited, reservations-hres cannot read the published reading (one arm, as planned).
-- **One p95 value is a timing artifact.** A2 seed 2's start-ratio p95 (1.63, above the trigger) is hybrid job 8389.
-  - Its sacct start (1 s = ±36 feed s) maps to 3 feed s before the end of qpu0's full recal (06:05:47). The ratio keeps growing during a recal and resets only at its end.
-  - The gate released the job at 06:05:56 with a reading of 1.0234, so the job started after the reset.
+- **A3 (reservations-hres, drift hidden):** drift-recal overlap is 33.3 (seed 1) and 10.2 (seed 5), close to A1's 28.9 and 8.4. The plugin sees the drift recal only once the status is `paused`, which stops new license jobs but not jobs already running. This rests on 2 seeds and 3 jobs (hybrid-001 and qpu-051 on seed 1, qpu-030 on seed 5). With the vendored plugin unedited, reservations-hres cannot read the published reading (one arm, as planned).
+  - The plugin does pause new license jobs during drift recals. From A3's `queue.log`: on seed 1, hybrid-009 (pinned to qpu1) pended `HRESDisabled` in 11 polls inside qpu1's drift recal (feed 03:26:27–04:06:27). On seed 5, qpu-029 (qpu1) pended in 6 polls inside qpu1's drift recal (feed 15:28:58–16:08:58).
+- **Four start ratios are timing artifacts of 1 s sacct resolution (±36 feed s).**
+  - In each case the job's mapped start falls at most 36 feed s before the end of a recal on its QPU. The ratio keeps growing during a recal and resets only at its end.
+  - The loop logged the QPU's QPU_IN and the job's gate release in the same wall second as the job's sacct start, at or after the recal end in feed time.
+  - The corrected rows in `results/step3_table.md` evaluate these starts at the recal end + 1 s; the raw rows are kept. The four jobs:
+    - A1 seed 2 qpu-035 (8379): 7 feed s before the end of qpu0's quick recal; 1.437 → 1.0.
+    - A2 seed 2 hybrid-007 (8389): 3 feed s before the end of qpu0's full recal; 1.629 → 1.0. This was A2 seed 2's raw p95 (1.63), and the gate read 1.0234 at release.
+    - A2 seed 4 qpu-035 (8580): 21 feed s before the end of qpu1's quick recal; 1.573 → 1.0.
+    - B1 seed 3 qpu-008 (8996): 7 feed s before the end of qpu0's full recal; 1.171 → 1.0.
 
 **Known limits:**
-- 5 seeds and 2 simulated QPUs. Each 30-min run spans about 18–21 simulated hours, and only 3 of 5 seeds see any drift recal in the run, so the A1 vs A2 overlap result rests on 2 seeds.
+- 5 seeds and 2 simulated QPUs. Each 30-min run spans about 18–21 simulated hours, and only 3 of 5 seeds see any drift recal in the run, so the A1 vs A2 overlap result rests on 2 seeds and 2 jobs.
 - The drift process is an assumption: time-driven, not load-driven, and with no rate from the literature.
 - The gate projects with R0, the median rate. The true per-segment rate is random (S = 0.5), so the gate is not a calibrated predictor.
 - The ratio can exceed 1 + T when a crossing doesn't fit before the next announced recal.
-- The quality metric is a modelled ratio, not a fidelity, and the fraction above Q is coarse (21–32 jobs per seed).
-- Feed-time mapping uses 1 s sacct resolution (±36 feed s).
+- The quality metric is a modelled ratio, not a fidelity, and the fraction above Q is coarse (19–32 jobs per seed).
+- Feed-time mapping uses 1 s sacct resolution (±36 feed s); four starts fell in the last 36 feed s of a recal and are corrected in separate rows.
 - The E0 references are from earlier days, and B1's announcement is perfect foresight.
 
 **Literature (context only, not used as parameters; both papers opened):**
