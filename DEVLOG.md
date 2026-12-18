@@ -1,3 +1,26 @@
+# Devlog
+
+Newest first. Everything is **simulated** (Docker Slurm, Qiskit Aer, a simulated calibration feed); every model, schedule and drift parameter is an assumption. Result tables are indexed in [results/README.md](results/README.md).
+
+**Contents**
+
+- [2026-12-17: Step 3b: Step 3 drift arms on seeds 6-10 (simulated)](#2026-12-17-step-3b-step-3-drift-arms-on-seeds-6-10-simulated) ([PR #13](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/13))
+- [2026-12-15: Step 3: calibration drift and a drift-aware gate (simulated)](#2026-12-15-step-3-calibration-drift-and-a-drift-aware-gate-simulated) ([PR #12](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/12))
+- [2026-12-12: Step 2: reservations + live status, tighter time limits, announcement lead time (simulated)](#2026-12-12-step-2-reservations--live-status-tighter-time-limits-announcement-lead-time-simulated) ([PR #11](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/11))
+- [2026-12-09: Pinned predictive and forecast error on Slurm 26.11.0 (simulated)](#2026-12-09-pinned-predictive-and-forecast-error-on-slurm-26110-simulated) ([PR #10](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/10))
+- [2026-12-03: Week 5, part 2: hres and reservations baselines on Slurm 26.11.0 (simulated)](#2026-12-03-week-5-part-2-hres-and-reservations-baselines-on-slurm-26110-simulated) ([PR #9](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/9))
+- [2026-12-02: Slurm 26.11.0 + the vendor HRES plugin, driven by the feed (simulated)](#2026-12-02-slurm-26110--the-vendor-hres-plugin-driven-by-the-feed-simulated) ([PR #8](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/8))
+- [2026-11-23: Forecast error at N = 120, seeds 1–5, + fresh N = 0 control (simulated)](#2026-11-23-forecast-error-at-n--120-seeds-15--fresh-n--0-control-simulated) ([PR #6](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/6))
+- [2026-11-23: Forecast-error experiment (simulated, one seed)](#2026-11-23-forecast-error-experiment-simulated-one-seed) ([PR #6](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/6))
+- [2026-11-23: 5-seed sweep (simulated)](#2026-11-23-5-seed-sweep-simulated) ([PR #5](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/5))
+- [2026-11-22: Predictive (recal-timing) policy + 3-policy sweep runner](#2026-11-22-predictive-recal-timing-policy--3-policy-sweep-runner) ([PR #5](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/5))
+- [2026-11-18: Reactive up/down loop (HRES-like) on 26.05.2](#2026-11-18-reactive-updown-loop-hres-like-on-26052) ([PR #4](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/4))
+- [2026-11-03: Aer job through --gres=qpu:1 + toy VQE timing](#2026-11-03-aer-job-through---gresqpu1--toy-vqe-timing) ([PR #2](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/2))
+- [2026-11-02: Week 1 landscape: where QPU state is static](#2026-11-02-week-1-landscape-where-qpu-state-is-static) ([PR #1](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/1))
+- [2026-11-02: Cluster moved into the repo + calibration feed skeleton](#2026-11-02-cluster-moved-into-the-repo--calibration-feed-skeleton) ([PR #1](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/1))
+- [2026-10-26 — Fake QPU resource (GRES) + contention test](#2026-10-26--fake-qpu-resource-gres--contention-test) ([PR #1](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/1))
+- [2026-10-14 — Slurm from the inside + overcommit test](#2026-10-14--slurm-from-the-inside--overcommit-test) ([PR #1](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/1))
+
 ## 2026-12-17: Step 3b: Step 3 drift arms on seeds 6-10 (simulated)
 
 **Goal:** Step 3's drift-overlap result rested on 2 seeds and 2 jobs. Step 3b runs A1-pp-hidden and A2-pp-drift again on seeds 6–10, with the same parameters, so seeds 1–10 can be pooled. Everything is **simulated**, and every drift parameter is an **assumption**. No other arm (A3, B1) was run, and R, S, T and R0 were not changed.
@@ -61,7 +84,7 @@ Table: `results/step3b_table.md` (and `.csv`), built by `policy/step3b_table.py`
   - A1: 80 feed min on seed 7 (2 jobs: qpu-016 on qpu0 and hybrid-017 on qpu1, each 40 min, the whole drift recal) and 0 on seeds 6, 8, 9 and 10.
   - A2: 0 on all 5 seeds (seed 6 over 47 of its 48 jobs).
 - Overlap with announced quick/full recals (true windows): 0 on all 10 runs.
-- **PR #5 metric (poll-time windows):** seed 6 has 39.6 feed min in both arms. That is qpu-019 running on c2 when qpu1 went offline for a maintenance window, which the feed never publishes as a next recal. The true-window rows count recals only, so they show 0. Seed 7 A1 has 84.6.
+- **[PR #5](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/5) metric (poll-time windows):** seed 6 has 39.6 feed min in both arms. That is qpu-019 running on c2 when qpu1 went offline for a maintenance window, which the feed never publishes as a next recal. The true-window rows count recals only, so they show 0. Seed 7 A1 has 84.6.
 - **Summed QPU+hybrid wait, A2 − A1 (feed min):** 123.0§, 1572.6, −3.0, 349.8, 5.4.
   - Seed 6 with qpu-045 counted at its lower bound: at least 256.2.
   - Seed 7: the largest per-job increases are hybrid-036 +323.4, hybrid-017 +248.4 and qpu-016 +230.4. The last two are the jobs that overlapped drift recals in A1.
@@ -99,8 +122,8 @@ Table: `results/step3b_table.md` (and `.csv`), built by `policy/step3b_table.py`
 
 **Checks:**
 - **Independent recompute:** `policy/step3b_recompute.py` (output in `results/step3b/recompute.txt`) reads only sacct.txt, submitted.log, queue.log, forecast.log, transitions.log and run_config.json, not summary.json, jobs.csv or the table code. It recomputes 16 rows for all 20 runs plus the A2 − A1 sums: 330 values, all equal to `results/step3b_table.csv`. It also lists qpu-045 as the only job that never ran.
-- **Tests:** `make test` passes: 51 feed + 14 workload + 124 policy = 189 tests. The new tests are `test_step3b_feed_calibration.py` (6), `test_run_step3b.py` (4) and `test_step3b_table.py` (6).
-- `git diff origin/main --stat` adds files only, apart from the one `.gitignore` line.
+- **Tests:** `make test` passes: 51 feed + 14 workload + 125 policy = 190 tests. The new tests are `test_step3b_feed_calibration.py` (6), `test_run_step3b.py` (4) and `test_step3b_table.py` (7).
+- Step 3b ([PR #13](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/13)) only added files, apart from this DEVLOG entry and one `.gitignore` line; no existing run directory or table changed.
 
 **Limits:**
 - Still 10 seeds, one run per seed and arm, and one drift parameter set. Most rows differ between arms on only a few seeds, and the overlap difference rests on 4 jobs in 3 seeds.
@@ -114,7 +137,7 @@ Table: `results/step3b_table.md` (and `.csv`), built by `policy/step3b_table.py`
 
 Tables: `results/step3_table.md` (and `.csv`), built by `policy/step3_table.py`. The two E0 columns are earlier runs read from their directories, **not re-run**: E0 predictive-pinned = `results/pinned_predictive/seed<N>`, E0 reservations-hres = `results/forecast_err_26.11/E0/reservations-hres/seed<N>`. They are from earlier days. No existing results table, run directory or `policy/step2_checks.py` was changed.
 
-**Settings:** as in PR #10/#11. For seed N: workload seed N, feed seed 100+N, 36× (1 wall s = 0.6 feed min), 10 s poll, RUN_MIN 30, rate 1.5/min, DRAIN_MIN 15, seeds 1–5, default time limits (`ceil(hold × 1.5) + 30` s). Runs: `policy/run_step3.sh` (resumable; run and manifest checks in `policy/step3_checks.py`, which imports `step2_checks.py`).
+**Settings:** as in [PR #10](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/10)/[#11](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/11). For seed N: workload seed N, feed seed 100+N, 36× (1 wall s = 0.6 feed min), 10 s poll, RUN_MIN 30, rate 1.5/min, DRAIN_MIN 15, seeds 1–5, default time limits (`ceil(hold × 1.5) + 30` s). Runs: `policy/run_step3.sh` (resumable; run and manifest checks in `policy/step3_checks.py`, which imports `step2_checks.py`).
 
 **Facts re-checked in the code before starting:**
 - `FeedConfig` is a frozen dataclass, and feed state is a pure function of (seed, QPU, simulated time).
@@ -148,7 +171,7 @@ Tables: `results/step3_table.md` (and `.csv`), built by `policy/step3_table.py`.
   - Property tests: drift recals never overlap announced recals, maintenance or each other, and fit their segment. The ratio resets at every recal end. Results are deterministic and independent of query order, and segments are correct across day boundaries.
 - **0b, feed-only calibration** (`results/step3/step0_feed_calibration.txt`; R = 0.07, S = 0.5, T = 0.5; 100 simulated days, feed seeds 101–105):
   - 1.032 drift recals per QPU-day on average (0.84–1.29 per QPU).
-  - Paused fraction, median: 0.163 over 100 days (0.135 from announced recals only) and 0.171 over the first 20 feed h. E2 in PR #11 was 17.7%.
+  - Paused fraction, median: 0.163 over 100 days (0.135 from announced recals only) and 0.171 over the first 20 feed h. E2 in [PR #11](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/11) was 17.7%.
   - Drift recals in a run's first 20 feed h, both QPUs: seed 101: 4, 102: 0, 103: 0, 104: 1, 105: 2.
   - The run starts mid-segment. The ratio at the feed epoch is median 1.247 and max 1.564 (feed seed 105, qpu0, above 1 + T because that crossing did not fit before the next announced recal).
   - R was checked once against these feed-only counts and left at 0.07. It was never tuned from run outcomes.
@@ -156,7 +179,7 @@ Tables: `results/step3_table.md` (and `.csv`), built by `policy/step3_table.py`.
   - (i) predictive-pinned-drift passed all checks. The first gate hold (job 8223) logged `qpu0 err=1.5212`, `qpu1 err=1.2886`, and holds were released after qpu0's drift recal ended.
   - (ii) reservations-hres with drift on and publish 0, as in A3: checks 0, 0b and 1 passed. 4 reservations were created (rc 0, 0 failed), and in 18 queue polls a job pended `HRESDisabled`. All 18 were for qpu0: 15 inside qpu0's announced full recal (feed 04:00–05:40) and 3 just after it ended (the plugin's lag). None falls in a drift recal, so this smoke shows the plugin pausing new license jobs for an announced recal only. The evidence for drift recals is from A3's runs (see Observations).
   - (iii) reservations-hres with drift on and publish 1, so the feed state carries the extra `drift` key while the plugin polls it. This was added after the 20 runs, because (ii) had not tested the plugin with the key present. The feed served `"drift": {"error_ratio": 1.4517, "trigger_ratio": 1.5}` during the run. Checks 0, 0b and 1 passed, all 6 jobs completed, 4 reservations were created (rc 0), and in 17 queue polls a job pended `HRESDisabled`, all inside qpu0's announced full recal (feed 04:00–05:40). So in this run the plugin worked with the extra key present, as expected from `qrmi.lua` reading fixed keys.
-- **0d:** `make test` passes. `summarize.py` from main and from this branch gave byte-identical `summary.json` and `jobs.csv` on copies of five existing run directories (one each from `pinned_predictive`, `forecast_err_26.11` E0 and E2, `step2/lead`, `step2/timelimit`).
+- **0d:** `make test` passes. `summarize.py` from before and after the Step 3 changes gave byte-identical `summary.json` and `jobs.csv` on copies of five existing run directories (one each from `pinned_predictive`, `forecast_err_26.11` E0 and E2, `step2/lead`, `step2/timelimit`).
 
 **Parameters (all assumptions):**
 - R = 0.07 per feed hour (median drift rate), S = 0.5 (per-segment log-normal spread), T = 0.5 (drift recal at ratio 1.5), Q = 1.25 (the quality line).
@@ -244,18 +267,18 @@ Every manifest is byte-identical to `results/static/seed<N>/manifest.json`, and 
 
 **What broke during the runs:**
 - **Two machine restarts** interrupted A1 seed 5 twice. Nothing partial was committed. The second restart left 2 pending jobs from the interrupted run in the Slurm queue, and they were cancelled before relaunching. No check failed in any run.
-- **Code fixes found while building:** the predictive CLI test needed `--feed-speed`. An early byte-compare of `summarize.py` used a committed `summary.json` that an older `summarize.py` had written; comparing main's and this branch's `summarize.py` on the same copies is the correct check, and it showed no difference.
+- **Code fixes found while building:** the predictive CLI test needed `--feed-speed`. An early byte-compare of `summarize.py` used a committed `summary.json` that an older `summarize.py` had written; comparing the `summarize.py` from before and after this change on the same copies is the correct check, and it showed no difference.
 
 ## 2026-12-12: Step 2: reservations + live status, tighter time limits, announcement lead time (simulated)
 
-**Goal:** three follow-ups to PR #10, on the Slurm 26.11.0 cluster (`CLUSTER_ENV_FILE=.env.26.11`; 26.05.2 stays the default). Everything is **simulated**.
-- (A) The missing control from PR #10: **reservations + live status** (`reservations-hres`). PR #10's E1 compared reservations alone against predictive, which also reacts to the live `paused` status.
+**Goal:** three follow-ups to [PR #10](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/10), on the Slurm 26.11.0 cluster (`CLUSTER_ENV_FILE=.env.26.11`; 26.05.2 stays the default). Everything is **simulated**.
+- (A) The missing control from [PR #10](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/10): **reservations + live status** (`reservations-hres`). [PR #10](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/10)'s E1 compared reservations alone against predictive, which also reacts to the live `paused` status.
 - (B) **Tighter Slurm time limits.** Does a tighter limit shorten waits, and does it expose overlap from recals that came earlier than published?
 - (C) **Announcement lead time.** Replay the recal schedule with recals announced only L feed min ahead.
 
-Tables: `results/step2_table.md` (and `.csv`), built by `policy/step2_table.py`. PR #10's runs are read from their directories, not re-run (E0 predictive-pinned = `results/pinned_predictive/`). `results/week5_combined.md`, `results/sweep_table.md`, `results/forecast_err/table.md` and `results/pinned_forecast_table.md`/`.csv` are unchanged.
+Tables: `results/step2_table.md` (and `.csv`), built by `policy/step2_table.py`. [PR #10](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/10)'s runs are read from their directories, not re-run (E0 predictive-pinned = `results/pinned_predictive/`). `results/week5_combined.md`, `results/sweep_table.md`, `results/forecast_err/table.md` and `results/pinned_forecast_table.md`/`.csv` are unchanged.
 
-**Settings:** as in PR #10. For seed N: workload seed N, feed seed 100+N, 36× (1 wall s = 0.6 feed min), 10 s poll, RUN_MIN 30, rate 1.5/min, DRAIN_MIN 15, seeds 1–5. Runs: `policy/run_step2.sh` (resumable; its run and manifest checks are in `policy/step2_checks.py`, tested).
+**Settings:** as in [PR #10](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/10). For seed N: workload seed N, feed seed 100+N, 36× (1 wall s = 0.6 feed min), 10 s poll, RUN_MIN 30, rate 1.5/min, DRAIN_MIN 15, seeds 1–5. Runs: `policy/run_step2.sh` (resumable; its run and manifest checks are in `policy/step2_checks.py`, tested).
 
 **Facts re-checked in the code before starting:**
 - `gen.py`: `limit_s = ceil(hold_s * 1.5) + 30`, and `slurm_limit_s` rounds it up to whole minutes.
@@ -276,7 +299,7 @@ Tables: `results/step2_table.md` (and `.csv`), built by `policy/step2_table.py`.
 - So the shortest effective limit is 60 s, and the tight rule's per-second limits still become whole minutes.
 
 **What was added, and why.**
-- **`reservations-hres` policy** (`run_baseline.sh`): the same per-job license requests and `make_reservations.py` reservations as reservations, with the vendor plugin ON (`resources.yaml`) and an observe-only loop. This is the control PR #10 was missing: reservations plus Slurm's own reaction to the live `paused` status. `run_config.json` records `qpu_request`, `hres_config` and `reserve`.
+- **`reservations-hres` policy** (`run_baseline.sh`): the same per-job license requests and `make_reservations.py` reservations as reservations, with the vendor plugin ON (`resources.yaml`) and an observe-only loop. This is the control [PR #10](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/10) was missing: reservations plus Slurm's own reaction to the live `paused` status. `run_config.json` records `qpu_request`, `hres_config` and `reserve`.
 - **Time-limit rule options** (`workload/gen.py`): `--limit-factor F` (default 1.5) and `--limit-pad-s P` (default 30), through `limit_for(hold_s, F, P)`; F ≥ 1 and P > 0 are enforced. The defaults reproduce every `results/static` manifest byte for byte (test). `LIMIT_FACTOR`/`LIMIT_PAD_S` in `run_baseline.sh`, recorded in `run_config.json` (non-default runs also write the rule text).
 - **New summary check `0b_no_job_timeout`**, and `recal_margin_published` in `summary.json`: for each QPU/hybrid job that ended before the next announced recal on its QPU, margin = published start − job end (feed min).
 - **`--announce-lead-min L`** in the feed (`FeedConfig.announce_lead_min`, default None; `ANNOUNCE_LEAD_MIN` through compose and `run_baseline.sh`): `next_recal` is visible only from true start − L, and null before that. On-demand recals are never announced. It needs an exact forecast (FORECAST_ERR_MIN=0). `forecast_log()` adds `announce_time` only when L is set; with L unset the feed's output is byte-identical (golden hashes). Every consumer of `next_recal` was checked for null: the HTTP feed, the HRES shim, `make_reservations.py`, `predictive.py` (tests for each).
@@ -285,14 +308,14 @@ Tables: `results/step2_table.md` (and `.csv`), built by `policy/step2_table.py`.
 
 **Parameters (all assumptions).**
 - **Time-limit rules:** current = `ceil(hold_s × 1.5) + 30`; TIGHT = `ceil(hold_s × 1.1) + 10`. Slurm rounds both up to whole minutes. MID (1.25, 15) was not run.
-- **Lead times:** L = 30 and L = 120 feed min, on the E2 base (exact announced schedule, one unannounced 40 min on-demand recal per QPU per simulated day). L = ∞ is PR #10's E2 runs.
+- **Lead times:** L = 30 and L = 120 feed min, on the E2 base (exact announced schedule, one unannounced 40 min on-demand recal per QPU per simulated day). L = ∞ is [PR #10](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/10)'s E2 runs.
 - **Cadence (unchanged):** the feed's model has a daily 100 min full recal and a 40 min quick recal about every 6 h. Over the 15 E2-base runs each run spans 18.2–21.6 simulated hours and has a median of 4 recals per QPU (1 of them on-demand). A QPU is paused by a recal for a median 17.7% of the time. This cadence is **denser than real full-recal cadence**, so overlap per run is not a prediction for real systems.
-- **What the literature says (context only, not used as parameters):** LRZ reports a full recalibration about twice a week on its 5-qubit system (Deng et al., ISC 2024). The 20-qubit system there ran daily calibration cycles over 250 days (arXiv 2508.21231). The center schedules calibration slots, and benchmarks that deviate can trigger on-demand recalibrations; no announcement lead time is published (Mansfield et al., arXiv 2509.12949, sec. 3.2). The lead times here are therefore assumptions, not measured values.
+- **What the literature says (context only, not used as parameters):** LRZ reports a full recalibration about twice a week on its 5-qubit system (Deng et al., ISC 2024). The 20-qubit system there ran daily calibration cycles over 250 days (arXiv 2508.21231). The center controls when calibration runs, and deviating benchmark results can be a sign that a recalibration is needed; the paper does not say benchmarks trigger recalibrations automatically, and no announcement lead time is published (Mansfield et al., arXiv 2509.12949, sec. 3.2). The lead times here are therefore assumptions, not measured values.
 
-**Runs (Slurm 26.11.0, simulated).** 75 new runs: Part A 20 (E0–E3 × reservations-hres × seeds 1–5), Part B 25 (TIGHT × E1 × reservations, reservations-hres, predictive, predictive-pinned, reactive), Part C 30 (L30/L120 × reservations, reservations-hres, predictive-pinned). 77 attempts: one run was interrupted by hand and re-run, and one was retried (see "What broke"). Runner started 2026-12-12 18:22 UTC and finished 2026-12-14 13:24 UTC (about 43 h serial). The tables hold 195 run cells; the rest are PR #10's run directories.
+**Runs (Slurm 26.11.0, simulated).** 75 new runs: Part A 20 (E0–E3 × reservations-hres × seeds 1–5), Part B 25 (TIGHT × E1 × reservations, reservations-hres, predictive, predictive-pinned, reactive), Part C 30 (L30/L120 × reservations, reservations-hres, predictive-pinned). 77 attempts: one run was interrupted by hand and re-run, and one was retried (see "What broke"). Runner started 2026-12-12 18:22 UTC and finished 2026-12-14 13:24 UTC (about 43 h serial). The tables hold 195 run cells; the rest are [PR #10](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/10)'s run directories.
 - All jobs completed in every run, and no job hit TIMEOUT (check 0b), including all TIGHT runs.
 - Every manifest is byte-identical to `results/static/seed<N>/manifest.json` (Parts A and C). Every TIGHT manifest has the same `arrival_s`, `hold_s`, type, cpus and qpu per job as static, differs only in the limits, and is byte-identical across the five policies.
-- 74 of the 75 runs passed all of summarize.py's checks. **B E1 predictive TIGHT seed 2 failed check 3 on both attempts**; the second attempt is kept, marked `KEPT_FAILED_CHECK3` and ‡ in the table. PR #10's E1 predictive seed 2 (also ‡) fails the same way on the same seed: E1 seed 2's recal windows fall where classical jobs run on the other node, so it is structural to that seed, not a loop bug. The retried run's first attempt isn't kept. The check was not changed.
+- 74 of the 75 runs passed all of summarize.py's checks. **B E1 predictive TIGHT seed 2 failed check 3 on both attempts**; the second attempt is kept, marked `KEPT_FAILED_CHECK3` and ‡ in the table. [PR #10](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/10)'s E1 predictive seed 2 (also ‡) fails the same way on the same seed: E1 seed 2's recal windows fall where classical jobs run on the other node, so it is structural to that seed, not a loop bug. The retried run's first attempt isn't kept. The check was not changed.
 
 **Results.** Medians over seeds 1–5, in feed minutes; per-seed values are in `results/step2_table.md`. Overlap = overlap with the feed's true recal windows. QPU and hybrid p95 are one job each (n ≤ 20).
 
@@ -354,14 +377,14 @@ Tables: `results/step2_table.md` (and `.csv`), built by `policy/step2_table.py`.
   - **So the gain has a price.** The shorter waits come with exposure to early recals that the current 1.5× + 30 s slack hid; with five seeds the size of that exposure is not well measured.
 - **Part C: announcement lead time.**
   - **L = 120 is enough here.** No announced-recal overlap (reservations 0.4 on one seed), total overlap equal to L = ∞ in the median; seed 5 is ~26 feed min lower for all three policies, all from on-demand recals the lead time doesn't touch. Every announced recal was reserved before its start (0 failed creates in 20 watcher runs). Waits are shorter than at L = ∞ (QPU-only p95 about 170–177 vs 223–229). The shorter p95 comes from seeds 1–2 (about equal on 3–5), where the p95 job has a 144 feed-min limit that recals 120–144 min out no longer block.
-  - **L = ∞ is not a same-day control.** It is PR #10's runs, from another day, with reservations made up front by `create`, not `watch`. So the L = 120 vs L = ∞ differences have no same-day control.
+  - **L = ∞ is not a same-day control.** It is [PR #10](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/10)'s runs, from another day, with reservations made up front by `create`, not `watch`. So the L = 120 vs L = ∞ differences have no same-day control.
   - **L = 30 is not.** 40–105 feed min of announced-recal overlap in seeds 2, 3 and 5, the same for all three policies. Every one is a long hybrid job (hold 69–144 feed min; two at the 240 s hold cap) that started before its recal was announced: when the announcement comes 30 feed min ahead, the job is already running and will run into the recal. One exception, in seed 3: a job started 2 feed min after the announcement, inside the watcher's 5 s (3 feed min) poll and the loop's 10 s poll. Waits are much shorter (QPU-only median about 1–2).
   - **Does reservations + live status close the gap to predictive-pinned?** At L = 120 and L = ∞, not fully: 19.7 vs 10.8, the same on-demand gap as in Part A, from seeds 1 and 4. At L = 30 they are equal, because the overlap is then dominated by jobs that started before the announcement, which neither policy can avoid.
   - **The lead time matters relative to job length.** At L = 30 many hybrid jobs are longer than the lead, and announced recals hit them. At L = 120 only one run had any announced-recal overlap (0.4 feed min), although the longest hybrid jobs (about 150 feed min) are still longer than the lead: few long jobs started in the 120 min before a recal. Real job lengths and lead times would move this line.
 
 **What broke during the runs:**
 - **Runner stopped by hand once.** After the first run (A E1 reservations-hres seed 1) I stopped the runner to merge the lead-time code and test the watcher live. The interrupted seed 2 run had just started; `run_baseline.sh`'s trap cancelled its jobs and removed its reservations, and it was re-run from the start.
-- **Check 3 on predictive seed 2 again.** B E1 predictive TIGHT seed 2 failed check 3 (`3_classical_running_on_qpu_out_node`) on both attempts, like PR #10's E1 predictive seed 2. It fails the same way on the same seed in both PRs (E1 seed 2's recal windows fall where classical jobs run on the other node), so it is structural to that seed, not a loop bug. The retried run's first attempt isn't kept. The runner keeps a run when check 3 is the only failure on both attempts, marks it, and does not change the check.
+- **Check 3 on predictive seed 2 again.** B E1 predictive TIGHT seed 2 failed check 3 (`3_classical_running_on_qpu_out_node`) on both attempts, like [PR #10](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/10)'s E1 predictive seed 2. It fails the same way on the same seed in both PRs (E1 seed 2's recal windows fall where classical jobs run on the other node), so it is structural to that seed, not a loop bug. The retried run's first attempt isn't kept. The runner keeps a run when check 3 is the only failure on both attempts, marks it, and does not change the check.
 - **Smoke-test findings (not in the tables):** the first live test (reservations-hres, TIGHT, RUN_MIN 4) failed check 1 only because it ended before the first recal. The watcher test (L = 30, RUN_MIN 8) created both reservations about 45 wall s before their recals, and left no watcher process or reservation behind.
 - **Code fixes found while building:** `published_margins` compared offset-naive and offset-aware times when called from the table script (fixed, test added). A feed test assumed whole-second recal starts (true starts have sub-second parts; the test now checks ±1 s around the logged announce time). The watcher's end-to-end test counted a recal announced before the run's end but starting after it (now filtered on `announce_time`). In `run_step2.sh`, an unknown scenario name slipped past `params()` (fixed).
 
@@ -391,7 +414,7 @@ Tables: `results/pinned_forecast_table.md` (and `.csv`), built by `policy/pinned
 - **Why not `-w <node>`:** that pins too, but differently from hres and reservations, which pin through the license. Using the same license keeps the request identical apart from the GRES.
 
 **Forecast-error model (all parameters are assumptions).**
-- **Shifted announced recals** (`--forecast-err-min N`, from PR #5): the feed publishes `next_recal.start` = true start + U(−N, +N) feed min; the recal happens at the true start. Here N = 60.
+- **Shifted announced recals** (`--forecast-err-min N`, from [PR #5](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/5)): the feed publishes `next_recal.start` = true start + U(−N, +N) feed min; the recal happens at the true start. Here N = 60.
 - **Unannounced on-demand recals** (new, `--ondemand-per-day K`):
   - K per QPU per simulated day, kind `ondemand`, 40 feed min (`quick_recal_min`).
   - Start: seeded (stream `(seed, qpu, "ondemand", day)`), uniform over the free time between announced recals and maintenance, never overlapping them, ending within the day, at whole seconds.
@@ -413,7 +436,7 @@ Tables: `results/pinned_forecast_table.md` (and `.csv`), built by `policy/pinned
 | Metric | static | reactive | hres | reservations | predictive | predictive-pinned |
 |---|---|---|---|---|---|---|
 | Recal-overlap jobs | 6 | 2 | 3 | 2 | 0 | 0 |
-| Recal overlap (PR #5 metric, poll-time windows) | 102.6 | 62.4 | 65.4 | 6.6 | 0 | 0 |
+| Recal overlap ([PR #5](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/5) metric, poll-time windows) | 102.6 | 62.4 | 65.4 | 6.6 | 0 | 0 |
 | Recal overlap vs the feed's true windows | 110.4 | 72.9 | 65.1 | 0 | 0 | 0 |
 | QPU-only wait median | 0 | 0 | 1.2 | 25.8 | 1.8 | 24.9 |
 | QPU-only wait p95 | 25.8 | 38.4 | 60 | 229.2 | 114 | 223.2 |
@@ -430,7 +453,7 @@ Tables: `results/pinned_forecast_table.md` (and `.csv`), built by `policy/pinned
 | … from on-demand recals | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 28.9 / 17.3 / 10.7 / 0 | 28.9 / 16.8 / 12 / 4.2 |
 | … from recals EARLIER than published | – | 0 / 0 / 0 / 45.5 | – | 0 / 0 / 0 / 45.4 |
 | … from recals LATER than published | – | 42.1 / 0 / 0 / 18.6 | – | 40 / 0 / 0 / 18.6 |
-| Recal overlap (PR #5 metric) | 7.2 / 0 / 0 / 60.6 | 46.8 / 0 / 0 / 61.8 | 36 / 12 / 6 / 61.2 | 70.2 / 13.8 / 6 / 61.2 |
+| Recal overlap ([PR #5](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/5) metric) | 7.2 / 0 / 0 / 60.6 | 46.8 / 0 / 0 / 61.8 | 36 / 12 / 6 / 61.2 | 70.2 / 13.8 / 6 / 61.2 |
 | QPU-only wait median | 25.8 / 1.8 / 24.9 / 0 | 44.1 / 1.8 / 61.8 / 0 | 26.4 / 2.4 / 28.5 / 0.6 | 46.8 / 2.1 / 60.3 / 0 |
 | QPU-only wait p95 | 229.2 / 115.8 / 223.2 / 31.8 | 241.2 / 114.6 / 224.4 / 32.4 | 229.2 / 115.2 / 223.2 / 34.3 | 231.6 / 114 / 220.2 / 34.3 |
 | Hybrid wait p95 | 183.6 / 124.8 / 186.6 / 13.8 | 181.2 / 104.4 / 188.4 / 13.8 | 183 / 125.4 / 189 / 16.8 | 181.2 / 108.6 / 188.4 / 15 |
@@ -476,10 +499,10 @@ E0's reservations and predictive are reruns with the E0 settings, so they differ
 
 ## 2026-12-03: Week 5, part 2: hres and reservations baselines on Slurm 26.11.0 (simulated)
 
-**Goal:** two new baselines against predictive on the Slurm 26.11.0 cluster (`--env-file .env.26.11`), with the PR #5 sweep settings: feed seed 100+N, 36×, 10 s poll, exact forecast, RUN_MIN 30, seeds 1–5, same workload. Everything is **simulated**. Combined table: `results/week5_combined.md` (and `.csv`), built by `policy/week5_table.py`.
+**Goal:** two new baselines against predictive on the Slurm 26.11.0 cluster (`--env-file .env.26.11`), with the [PR #5](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/5) sweep settings: feed seed 100+N, 36×, 10 s poll, exact forecast, RUN_MIN 30, seeds 1–5, same workload. Everything is **simulated**. Combined table: `results/week5_combined.md` (and `.csv`), built by `policy/week5_table.py`.
 
 **Versions:**
-- Slurm 26.11.0 (image `slurm-docker-cluster:26.11.0` from PR #8), MariaDB 12.3.4 with `innodb_snapshot_isolation=OFF`.
+- Slurm 26.11.0 (image `slurm-docker-cluster:26.11.0` from [PR #8](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/8)), MariaDB 12.3.4 with `innodb_snapshot_isolation=OFF`.
 - Vendor plugin `qrmi_hres.lua` from `qrmi-community/slurm-hres-plugins` `72acb1d`, unmodified, through our `qrmi.lua` shim.
 
 **Step 0: feed recal windows reach the plugin with no override.** Yes (`results/hres/step0_recal_26.11.0.log`).
@@ -532,19 +555,19 @@ E0's reservations and predictive are reruns with the E0 settings, so they differ
 
 **A measurement caveat found while testing reservations.**
 - **What happened:** in a short test run, `qpu-005` started at 00:47:18, 4 s after its reservation and the feed's recal ended (00:47:14). It was still counted as 4 wall s (2.4 feed min) of recal overlap, because the sweep metric's window ends at the loop's next poll (`QPU_IN` logged at 00:47:22).
-- **Why:** the PR #5 metric uses poll times, so a policy that frees a QPU exactly at the true end can be charged up to one poll (≤ 10 s wall, ≤ 6 feed min) of overlap that didn't happen on the feed.
-- **What the table does:** it keeps the PR #5 metric for comparability, and adds a row measured against the feed's true windows.
+- **Why:** the [PR #5](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/5) metric uses poll times, so a policy that frees a QPU exactly at the true end can be charged up to one poll (≤ 10 s wall, ≤ 6 feed min) of overlap that didn't happen on the feed.
+- **What the table does:** it keeps the [PR #5](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/5) metric for comparability, and adds a row measured against the feed's true windows.
 
-**Build environment:** the images from PR #8 were reused; nothing was rebuilt.
+**Build environment:** the images from [PR #8](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/8) were reused; nothing was rebuilt.
 
 **Results (Slurm 26.11.0, all 25 runs; `results/week5_combined.md`, simulated).**
-- **Runs:** every run passed its checks, all jobs completed, and every manifest is byte-identical to that seed's PR #5 sweep run.
+- **Runs:** every run passed its checks, all jobs completed, and every manifest is byte-identical to that seed's [PR #5](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/5) sweep run.
 - **Values:** median across seeds 1–5 [per-seed values are in the table], in feed minutes. QPU and hybrid p95 are one job each (n ≤ 20).
 
 | Metric | static | reactive | hres | reservations | predictive |
 |---|---|---|---|---|---|
 | Recal-overlap jobs | 6 | 2 | 3 | 2 | 0 |
-| Recal overlap (PR #5 metric, poll-time windows) | 102.6 | 62.4 | 65.4 | 6.6 | 0 |
+| Recal overlap ([PR #5](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/5) metric, poll-time windows) | 102.6 | 62.4 | 65.4 | 6.6 | 0 |
 | Recal overlap vs the feed's true windows | 110.4 | 72.9 | 65.1 | 0 | 0 |
 | QPU-only wait median | 0 | 0 | 1.2 | 25.8 | 1.8 |
 | QPU-only wait p95 | 25.8 | 38.4 | 60 | 229.2 | 114 |
@@ -560,7 +583,7 @@ E0's reservations and predictive are reruns with the E0 settings, so they differ
   - That's expected, since both disable a QPU once the feed says it isn't online, on a ~10 s cycle.
   - hres waits were longer (QPU-only p95 60 vs 38.4, hybrid p95 78.6 vs 13.8). These runs can't separate how much of that comes from HRES and how much from each job being pinned to one QPU by round-robin. There is no GRES-pinned control.
 - **Reservations remove nearly all overlap with the true windows:** 0 on four seeds, 0.3 feed min (about 1 s, sacct resolution) on seed 1.
-  - The PR #5 metric still shows 0.6–7.2 feed min. That's the poll-time artifact: jobs that started within one poll after the reservation and the recal ended.
+  - The [PR #5](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/5) metric still shows 0.6–7.2 feed min. That's the poll-time artifact: jobs that started within one poll after the reservation and the recal ended.
   - They had the longest waits of all five: QPU-only p95 229.2, hybrid p95 183.6, completion p95 216.6. Again, pinning and reservation blocking can't be separated here.
 - **Trade vs predictive.**
   - Against static and reactive, predictive adds 2–13× as many QPU+hybrid wait minutes as the recal minutes it saves (per seed).
@@ -879,7 +902,7 @@ Everything here is **simulated**: the QPUs are Slurm GRES counters, the jobs run
 
 **A held submit is accepted while every QPU is out.** `sbatch --hold --gres=qpu:1` succeeded with `qpu:0` on both nodes, where the same submit without `--hold` is rejected ("Requested node configuration is not available", 2026-11-18). Released after the QPUs returned, the job ran normally. So predictive never sees submit rejections, while static and reactive can. The `submit_rejections` column isn't comparable across policies, and a rejected job's delay is still counted as QPU wait.
 
-**Policies in the sweep:** static = `reactive.py --observe-only` (logs the recal windows, never touches nodes, so its overlap is measured the same way); reactive = `reactive.py`; predictive = `predictive.py`. `make sweep SEEDS="…"` runs every policy for each seed with workload seed N and feed seed 100+N, so recal timing varies between seeds but not between policies. Output goes to `results/<policy>/seed<N>/`; `policy/aggregate.py` writes `results/sweep_summary.csv` and `sweep_table.md`, and `policy/plot_sweep.py` writes `results/sweep.png`. PR #4's seed-1 results used the old 10-minute limits and are archived under `results/archive/pr4-week4-reactive/`, not compared.
+**Policies in the sweep:** static = `reactive.py --observe-only` (logs the recal windows, never touches nodes, so its overlap is measured the same way); reactive = `reactive.py`; predictive = `predictive.py`. `make sweep SEEDS="…"` runs every policy for each seed with workload seed N and feed seed 100+N, so recal timing varies between seeds but not between policies. Output goes to `results/<policy>/seed<N>/`; `policy/aggregate.py` writes `results/sweep_summary.csv` and `sweep_table.md`, and `policy/plot_sweep.py` writes `results/sweep.png`. [PR #4](https://github.com/ArshMalik02/qpu-aware-scheduling/pull/4)'s seed-1 results used the old 10-minute limits and are archived under `results/archive/pr4-week4-reactive/`, not compared.
 
 **Smoke run (seed 1, feed seed 101, RUN_MIN=30, 36×; simulated, x86_64 Docker cluster).** All three runs PASS their checks. The manifest is byte-identical across policies (55 jobs: 19 QPU, 13 hybrid, 23 classical), and all 55 complete in each run. Waits and overlaps are in feed minutes (1 wall s = 0.6 feed min); `results/sweep_table.md` has the full table.
 

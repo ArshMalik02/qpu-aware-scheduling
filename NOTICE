@@ -1,0 +1,22 @@
+qpu-aware-scheduling
+Copyright 2026 Arsh Malik
+
+Licensed under the Apache License, Version 2.0 (see LICENSE), except for the third-party
+components below, which keep their own licenses.
+
+------------------------------------------------------------------------------
+cluster/
+------------------------------------------------------------------------------
+Derived from slurm-docker-cluster (https://github.com/giovtorres/slurm-docker-cluster),
+MIT License, Copyright (c) 2024 Giovanni Torres. The full license text is in cluster/LICENSE.
+Changes in this repository include the fake `qpu` GRES, the pinned Slurm versions, the feed
+sidecar and the Slurm 26.11.0 + HRES configuration.
+
+------------------------------------------------------------------------------
+cluster/config/26.11/hres/
+------------------------------------------------------------------------------
+qrmi_hres.lua is the Slurm HRES Lua plugin from qrmi-community/slurm-hres-plugins
+(https://github.com/qrmi-community/slurm-hres-plugins), used unmodified, Apache License 2.0.
+Its license text is in cluster/config/26.11/hres/LICENSE.slurm-hres-plugins, and its source
+commit is recorded in cluster/config/26.11/hres/SOURCE.md. The other files in that directory
+(qrmi.lua, qrmi_config.json, resources*.yaml) are this repository's own.

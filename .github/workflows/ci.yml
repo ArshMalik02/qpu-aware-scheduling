@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      # Everything below is stdlib-only Python: no install step, no Docker.
+      - name: Unit tests
+        run: make test
+      - name: Regenerate and verify the committed result tables
+        run: make verify

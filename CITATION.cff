@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite it as below."
+type: software
+title: "qpu-aware-scheduling"
+abstract: >-
+  Simulated experiments on scheduling hybrid quantum-classical jobs on a Slurm cluster using
+  QPU calibration state (recalibration schedules, forecast error, drift). Docker Slurm
+  26.05.2 and 26.11.0 with the HRES plugin, Qiskit Aer jobs, and a simulated calibration feed.
+  All results are simulated.
+authors:
+  - family-names: "Malik"
+    given-names: "Arsh"
+repository-code: "https://github.com/ArshMalik02/qpu-aware-scheduling"
+license: Apache-2.0
+version: "1.0.0"
+date-released: "2026-12-17"
+keywords:
+  - slurm
+  - hpc
+  - quantum computing
+  - scheduling
+  - simulation
